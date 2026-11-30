@@ -5,6 +5,11 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+## 1.0.86-rc (2026-11-30)
+
+Fourth release candidate for 1.0: a fix for charts that froze the page when a series got a new `Items` list on every
+render (#81). No breaking changes and no new API.
+
 - Fix: a series with a new `Items` list on every render, such as `Items="GetOrders()"` in markup, made the chart lay
   out for ever and freeze the page, without an error (#81). The chart no longer runs its series markup on its own
   renders (layout, resize, legend toggles), only when the page renders it; a new list then reprocesses the series once.
