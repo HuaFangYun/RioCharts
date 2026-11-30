@@ -429,6 +429,7 @@ public partial class RioChart<TItem> : IChartContext
     /// <inheritdoc />
     public override Task SetParametersAsync(ParameterView parameters)
     {
+        _childVersion++; // the page rendered the chart: run its series markup again
         parameters.SetParameterProperties(this);
         ApplyDefaults(parameters);
         return base.SetParametersAsync(ParameterView.Empty);
@@ -496,6 +497,17 @@ public partial class RioChart<TItem> : IChartContext
             Class = d?.Class ?? r?.Class;
         }
     }
+
+    // Bumped when the series markup must run again (see ChartChildren); the chart's own renders keep it.
+    private int _childVersion;
+
+    private RenderFragment Children => builder =>
+    {
+        builder.OpenComponent<ChartChildren>(0);
+        builder.AddComponentParameter(1, ChartChildren.ContentName, ChildContent);
+        builder.AddComponentParameter(2, ChartChildren.VersionName, _childVersion);
+        builder.CloseComponent();
+    };
 
     private void Invalidate()
     {
@@ -845,7 +857,12 @@ public partial class RioChart<TItem> : IChartContext
                 }
 
                 // "local" is the browser's zone: series that bucket by time group again in it.
-                changed |= info.TimeZone != _viewerZone && string.Equals(TimeZone, "local", StringComparison.OrdinalIgnoreCase);
+                if (info.TimeZone != _viewerZone && string.Equals(TimeZone, "local", StringComparison.OrdinalIgnoreCase))
+                {
+                    _childVersion++; // the series read BucketZone when their parameters are set
+                    changed = true;
+                }
+
                 _viewerZone = info.TimeZone;
                 if (info.Width > 0 && Width is null)
                 {

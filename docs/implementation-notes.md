@@ -1202,6 +1202,22 @@ Design.md "Treemap" (milestone 7).
 - **Not yet:** color by a separate value on a sequential scale, and listing an "Other" item's parts
   in its tooltip.
 
+## Series markup and the chart's own renders
+
+- Design.md reprocesses a series on a new `Items` reference. `Items="GetOrders()"` in markup gives a new
+  list each time the page's markup runs, and the chart used to run it on its own renders too (layout,
+  measurement, legend toggles), since `ChildContent` was rendered in its tree: each run made a new list,
+  the series reported a change, the chart rendered again, for ever and without an error (issue 81).
+- The chart renders `ChildContent` through `ChartChildren`, which runs it again only when the chart's
+  `_childVersion` changes: on every `SetParametersAsync` (the page rendered the chart, or a cascaded
+  default changed) and when the browser's zone arrives for `TimeZone="local"` (series read `BucketZone`
+  when their parameters are set). The chart's other renders leave the series as they are.
+- It counts versions rather than comparing the `ChildContent` delegate: a fragment that only uses
+  static members is a cached delegate, the same instance on every page render, and would never update.
+- A new list per page render still reprocesses the series once per page render; that is Design.md's
+  rule, and `DataVersion` or a field avoids it. No loop breaker: with the chart's own renders out of the
+  cycle, a series change can no longer cause the next one.
+
 ## Target frameworks
 
 Design.md: "current LTS plus the latest .NET". The libraries (Core, Blazor, Skia, AI) target

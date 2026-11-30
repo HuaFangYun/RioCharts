@@ -5,6 +5,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+- Fix: a series with a new `Items` list on every render, such as `Items="GetOrders()"` in markup, made the chart lay
+  out for ever and freeze the page, without an error (#81). The chart no longer runs its series markup on its own
+  renders (layout, resize, legend toggles), only when the page renders it; a new list then reprocesses the series once.
 - Guide for coding agents (`llms-full.txt`, `get_usage`): the "All chart types with live examples" link goes to the
   gallery instead of the Lines and areas page. So does Examples in the docs site header.
 

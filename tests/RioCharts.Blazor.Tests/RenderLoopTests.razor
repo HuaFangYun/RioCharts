@@ -1,0 +1,60 @@
+@inherits ChartTestBase
+
+@code {
+    // Items="GetAlarms()" in markup: a new list each time the page's markup runs (issue 81).
+    private int _calls;
+    private Alarm[] _alarms = Alarms;
+
+    private IEnumerable<Alarm> GetAlarms()
+    {
+        if (++_calls > 50)
+        {
+            throw new InvalidOperationException("The chart keeps re-running its series markup.");
+        }
+
+        return _alarms.ToList();
+    }
+
+    [Fact]
+    public void A_new_items_list_per_render_does_not_lay_out_forever()
+    {
+        var cut = Render<RioChart<Alarm>>(@<RioChart TItem="Alarm" Title="Alarm time">
+            <PieSeries Items="GetAlarms()" Name="Alarm time" XValue="a => a.Store" YValue="a => a.Minutes" Aggregate="Aggregate.Sum" />
+        </RioChart>);
+
+        // Once for the first render; the chart's own layout and measurement renders do not run it again.
+        Assert.Equal(1, _calls);
+        Assert.Contains("Store 1,15", cut.Instance.ExportCsv());
+    }
+
+    [Fact]
+    public void A_page_render_still_brings_new_data()
+    {
+        var cut = Render<RioChart<Alarm>>(@<RioChart TItem="Alarm" Title="Alarm time">
+            <PieSeries Items="GetAlarms()" Name="Alarm time" XValue="a => a.Store" YValue="a => a.Minutes" Aggregate="Aggregate.Sum" />
+        </RioChart>);
+
+        _alarms = [new("Store 1", 40), new("Store 3", 20)];
+        cut.Render(p => p.Add(c => c.Title, "Alarm time"));
+
+        Assert.Equal(2, _calls);
+        var csv = cut.Instance.ExportCsv();
+        Assert.Contains("Store 1,40", csv);
+        Assert.Contains("Store 3,20", csv);
+        Assert.DoesNotContain("Store 2", csv);
+    }
+
+    [Fact]
+    public async Task Hiding_a_series_does_not_run_the_series_markup()
+    {
+        var cut = Render<RioChart<Alarm>>(@<RioChart TItem="Alarm">
+            <BarSeries Id="minutes" Items="GetAlarms()" Name="Minutes" XValue="a => a.Store" YValue="a => a.Minutes" Aggregate="Aggregate.Sum" />
+            <BarSeries Id="count" Items="Alarms" Name="Count" XValue="a => a.Store" YValue="a => 1" Aggregate="Aggregate.Sum" />
+        </RioChart>);
+
+        await cut.InvokeAsync(() => cut.Instance.HideSeriesAsync("count"));
+
+        Assert.False(cut.Instance.IsSeriesVisible("count"));
+        Assert.Equal(1, _calls);
+    }
+}
