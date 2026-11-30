@@ -6,7 +6,7 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 ## Unreleased
 
 - Guide for coding agents (`llms-full.txt`, `get_usage`): the "All chart types with live examples" link goes to the
-  gallery instead of the Lines and areas page.
+  gallery instead of the Lines and areas page. So does Examples in the docs site header.
 
 ## 1.0.77-rc (2026-11-27)
 
