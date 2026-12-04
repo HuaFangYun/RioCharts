@@ -7,15 +7,13 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 - Docs site: the From AI agents card on the front page names the `RioCharts.AI` package, like the other cards name
   the package you add to your app; `riocharts-mcp` stays in its text.
-- Docs: MudBlazor dark mode. MudBlazor switches theme only through its own CSS variables, so charts kept following
-  the OS (pale text in a light app on a dark OS). The Theming page and the guide for coding agents show the fix: class
-  `rio-theme-dark` or `rio-theme-light` on a wrapper around the layout and the providers.
-- Docs: Fluent UI Blazor's Light mode. Fluent UI (v5) removes `data-theme` in Light mode instead of setting `light`, so on
-  a dark OS the charts turned dark in a light app; Dark and System already worked. The Theming page and the guide show
-  `rio-theme-light` on a wrapper while the app is in Light mode.
-- Docs: Radzen dark themes. Radzen switches theme by loading another stylesheet and sets nothing the chart can see,
-  so charts kept following the OS. The Theming page and the guide show the wrapper class, set from `ThemeService.Theme`
-  and updated on `ThemeChanged`.
+- Docs: a Component libraries page (Start group) for the six most-starred Blazor component libraries: MudBlazor,
+  Ant Design Blazor, BootstrapBlazor, Fluent UI Blazor, Radzen and Blazorise. Charts work in their cards, tabs, panels
+  and dialogs; most switch dark mode in a way charts can't see, so they kept following the OS (pale text in a light
+  app on a dark OS). The page shows what each needs: class `rio-theme-dark`/`rio-theme-light` on a wrapper
+  (MudBlazor, Radzen; Fluent UI only in Light mode) or on `<html>` (Ant Design, whose modals sit at the end of
+  `<body>`), Bootstrap's `data-bs-theme` (Blazorise), or nothing (BootstrapBlazor). The guide for coding agents says
+  the same, and Theming links to the page.
 
 ## 1.0.86-rc (2026-11-30)
 

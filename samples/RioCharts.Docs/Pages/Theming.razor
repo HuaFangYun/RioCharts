@@ -35,39 +35,13 @@
 
 <p>Charts inherit the page font and use tabular numbers.</p>
 
-<h2 id="component-libraries">MudBlazor, Radzen, Fluent UI and other theme switches</h2>
+<h2 id="component-libraries">Component libraries</h2>
 <p>
-    Some component libraries switch theme without a class or attribute the chart can see, so the charts keep following
-    the OS: light charts in a dark app, or dark charts with pale text in a light app. Tell the charts the theme with class
-    <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them. Put it on a wrapper in
-    <code>MainLayout.razor</code> that holds the library's providers as well as the layout: dialogs and popovers are drawn
-    by the providers, outside the layout.
+    Some component libraries switch to dark mode in a way the chart can't see, so the charts keep following the OS. Tell
+    them the theme with class <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them.
+    <a href="component-libraries">Component libraries</a> shows what MudBlazor, Ant Design, BootstrapBlazor, Fluent UI,
+    Radzen and Blazorise each need.
 </p>
-
-<h3 id="mudblazor">MudBlazor</h3>
-<p>
-    MudBlazor only changes its own CSS variables, and starts light whatever the OS uses. Set the class from
-    <code>IsDarkMode</code>, the light class too, so a dark OS doesn't win.
-</p>
-<CodeBlock Code="@MudBlazorCode" />
-
-<h3 id="radzen">Radzen</h3>
-<p>
-    Radzen switches theme by loading another stylesheet (<code>material-dark</code> for <code>material</code>) and sets
-    nothing on the page. Set the class from <code>ThemeService.Theme</code>, and render again on its
-    <code>ThemeChanged</code> event so that <code>RadzenAppearanceToggle</code> switches the charts too.
-    <code>RadzenComponents</code> draws the dialogs, so it goes inside the wrapper.
-</p>
-<CodeBlock Code="@RadzenCode" />
-
-<h3 id="fluentui">Fluent UI Blazor</h3>
-<p>
-    Dark and System modes work as they are: Fluent UI (version 5) sets <code>data-theme="dark"</code> on the body. Light
-    mode removes the attribute instead, so on a dark OS the charts turn dark. Set the light class only while the app is
-    in Light mode; a dark class isn't needed. Fluent sets the theme in the browser, so read the stored mode after the first
-    render and update the class wherever the app changes it.
-</p>
-<CodeBlock Code="@FluentUiCode" />
 
 <h2 id="motion">Motion</h2>
 <p>
@@ -93,69 +67,6 @@
 
         @* A quicker fade for every chart on the page *@
         <div style="--rio-enter-duration: 0.15s">…</div>
-        """;
-
-    private const string MudBlazorCode = """
-        <MudThemeProvider @bind-IsDarkMode="dark" />
-        <div class="@(dark ? "rio-theme-dark" : "rio-theme-light")">
-            <MudPopoverProvider />
-            <MudDialogProvider />
-            <MudSnackbarProvider />
-            <MudLayout>…</MudLayout>
-        </div>
-
-        @code {
-            private bool dark;
-        }
-        """;
-
-    private const string RadzenCode = """
-        @implements IDisposable
-
-        <div class="@(Dark ? "rio-theme-dark" : "rio-theme-light")">
-            <RadzenComponents />
-            <RadzenLayout>…</RadzenLayout>
-        </div>
-
-        @code {
-            [Inject] ThemeService Theme { get; set; } = default!;
-            private bool Dark => Theme.Theme?.EndsWith("dark") == true;
-
-            protected override void OnInitialized() =>
-                Theme.ThemeChanged += OnThemeChanged;
-
-            private void OnThemeChanged() => InvokeAsync(StateHasChanged);
-
-            public void Dispose() => Theme.ThemeChanged -= OnThemeChanged;
-        }
-        """;
-
-    private const string FluentUiCode = """
-        <div class="@(forcedLight ? "rio-theme-light" : null)">
-            <FluentLayout>…</FluentLayout>
-            <FluentProviders />
-        </div>
-
-        @code {
-            [Inject] IThemeService Theme { get; set; } = default!;
-            private bool forcedLight;
-
-            protected override async Task OnAfterRenderAsync(bool firstRender)
-            {
-                if (firstRender)
-                {
-                    var settings = await Theme.GetThemeSettingsAsync();
-                    forcedLight = settings?.Mode == ThemeMode.Light;
-                    StateHasChanged();
-                }
-            }
-
-            private async Task SetThemeAsync(ThemeMode mode)
-            {
-                await Theme.SetThemeAsync(mode);
-                forcedLight = mode == ThemeMode.Light;
-            }
-        }
         """;
 
     private const string PaletteCode = """
