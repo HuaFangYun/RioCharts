@@ -7,6 +7,10 @@
     Theme charts with CSS: every color is a CSS variable. Light and dark defaults follow <code>prefers-color-scheme</code>, or an ancestor
     with <code>data-theme="dark"</code>, Bootstrap's <code>data-bs-theme="dark"</code> or class <code>dark</code>. Use the toggle at the top to switch this site.
 </p>
+<p>
+    An app without a dark mode should say so: <code>class="rio-theme-light"</code> on <code>&lt;html&gt;</code> keeps the
+    charts light when the visitor's OS is dark. Class <code>rio-theme-dark</code> does the opposite.
+</p>
 
 <Example Title="Your own palette" Code="@PaletteCode">
     <Description><p>Set any token anywhere above the chart, e.g. on <code>:root</code> or a wrapper element.</p></Description>
