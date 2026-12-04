@@ -10,6 +10,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 - Docs: MudBlazor dark mode. MudBlazor switches theme only through its own CSS variables, so charts kept following
   the OS (pale text in a light app on a dark OS). The Theming page and the guide for coding agents show the fix: class
   `rio-theme-dark` or `rio-theme-light` on a wrapper around the layout and the providers.
+- Docs: Fluent UI Blazor's Light mode. Fluent UI (v5) removes `data-theme` in Light mode instead of setting `light`, so on
+  a dark OS the charts turned dark in a light app; Dark and System already worked. The Theming page and the guide show
+  `rio-theme-light` on a wrapper while the app is in Light mode.
 
 ## 1.0.86-rc (2026-11-30)
 

@@ -35,19 +35,30 @@
 
 <p>Charts inherit the page font and use tabular numbers.</p>
 
-<h2 id="mudblazor">MudBlazor and other theme switches</h2>
+<h2 id="component-libraries">MudBlazor, Fluent UI and other theme switches</h2>
 <p>
-    Some component libraries switch to dark mode without a class or attribute the chart can see. MudBlazor, for one, only
-    changes its own CSS variables. Its charts then keep following the OS: light charts in a dark app, or, since MudBlazor
-    starts light whatever the OS uses, dark charts with pale text in a light app.
+    Some component libraries switch theme without a class or attribute the chart can see, so the charts keep following
+    the OS: light charts in a dark app, or dark charts with pale text in a light app. Tell the charts the theme with class
+    <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them. Put it on a wrapper in
+    <code>MainLayout.razor</code> that holds the library's providers as well as the layout: dialogs and popovers are drawn
+    by the providers, outside the layout.
 </p>
+
+<h3 id="mudblazor">MudBlazor</h3>
 <p>
-    Tell the charts the theme with class <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above
-    them. In MudBlazor, put it on a wrapper in <code>MainLayout.razor</code> that holds the providers as well as the
-    layout: dialogs and popovers are drawn by the providers, outside <code>MudLayout</code>. Set the light class too, so
-    a dark OS doesn't win.
+    MudBlazor only changes its own CSS variables, and starts light whatever the OS uses. Set the class from
+    <code>IsDarkMode</code>, the light class too, so a dark OS doesn't win.
 </p>
 <CodeBlock Code="@MudBlazorCode" />
+
+<h3 id="fluentui">Fluent UI Blazor</h3>
+<p>
+    Dark and System modes work as they are: Fluent UI (version 5) sets <code>data-theme="dark"</code> on the body. Light
+    mode removes the attribute instead, so on a dark OS the charts turn dark. Set the light class only while the app is
+    in Light mode; a dark class isn't needed. Fluent sets the theme in the browser, so read the stored mode after the first
+    render and update the class wherever the app changes it.
+</p>
+<CodeBlock Code="@FluentUiCode" />
 
 <h2 id="motion">Motion</h2>
 <p>
@@ -86,6 +97,33 @@
 
         @code {
             private bool dark;
+        }
+        """;
+
+    private const string FluentUiCode = """
+        <div class="@(forcedLight ? "rio-theme-light" : null)">
+            <FluentLayout>…</FluentLayout>
+            <FluentProviders />
+        </div>
+
+        @code {
+            [Inject] IThemeService Theme { get; set; } = default!;
+            private bool forcedLight;
+
+            protected override async Task OnAfterRenderAsync(bool firstRender)
+            {
+                if (firstRender)
+                {
+                    forcedLight = (await Theme.GetThemeSettingsAsync())?.Mode == ThemeMode.Light;
+                    StateHasChanged();
+                }
+            }
+
+            private async Task SetThemeAsync(ThemeMode mode)
+            {
+                await Theme.SetThemeAsync(mode);
+                forcedLight = mode == ThemeMode.Light;
+            }
         }
         """;
 
