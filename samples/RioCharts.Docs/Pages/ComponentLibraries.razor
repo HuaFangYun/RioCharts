@@ -25,8 +25,7 @@
     collapsible panels and dialogs, the tooltip inside a dialog, and every mix of the app's theme and the OS setting.
 </p>
 <p>
-    Do you maintain a component library and want it on this list? <a href="https://github.com/joadan/RioCharts/issues">Open
-    an issue on GitHub</a> and we'll test it and add it here.
+    Do you maintain a component library? See <a href="component-libraries#maintainers">For library maintainers</a>.
 </p>
 
 <h2 id="dark-mode">Why dark mode needs a hand</h2>
@@ -97,6 +96,33 @@
     current UI culture when it has none. Some libraries set the UI culture themselves: in our Ant Design app it was the
     app's culture, so the texts came out in that language. To pin it, set <code>Culture</code> or register defaults; see
     <a href="languages">Languages and texts</a>.
+</p>
+
+<h2 id="maintainers">For library maintainers</h2>
+<p>
+    The fixes on this page all make up for one thing: the library switches to dark without saying so on the page. A
+    library that says so lets charts, and any other component that follows the page's theme, match it with no code in the
+    app. That is why BootstrapBlazor needs nothing.
+</p>
+<ul>
+    <li>
+        Put the theme on <code>&lt;html&gt;</code> with a convention others already read: <code>data-theme</code>,
+        Bootstrap's <code>data-bs-theme</code>, or class <code>dark</code>. On <code>&lt;html&gt;</code> it covers
+        dialogs drawn at the end of <code>&lt;body&gt;</code> too.
+    </li>
+    <li>
+        Say <code>light</code> when the app is light, rather than removing the attribute. With nothing set, components
+        fall back to the OS setting, and a light app on a dark OS gets dark charts.
+    </li>
+    <li>
+        Keep it in step with the theme: set it when the theme loads and on every switch, also in a mode that follows the
+        system.
+    </li>
+</ul>
+<CodeBlock Code="@MaintainerCode" />
+<p>
+    Want your library on this page? <a href="https://github.com/joadan/RioCharts/issues">Open an issue on GitHub</a> and
+    we'll test it and add it.
 </p>
 
 @code {
@@ -191,6 +217,10 @@
 
             public void Dispose() => Theme.ThemeChanged -= OnThemeChanged;
         }
+        """;
+
+    private const string MaintainerCode = """
+        <html data-theme="dark">  <!-- or "light" -->
         """;
 
     private const string BlazoriseCode = """
