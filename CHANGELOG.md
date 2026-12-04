@@ -7,6 +7,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 - Docs site: the From AI agents card on the front page names the `RioCharts.AI` package, like the other cards name
   the package you add to your app; `riocharts-mcp` stays in its text.
+- Docs: MudBlazor dark mode. MudBlazor switches theme only through its own CSS variables, so charts kept following
+  the OS (pale text in a light app on a dark OS). The Theming page and the guide for coding agents show the fix: class
+  `rio-theme-dark` or `rio-theme-light` on a wrapper around the layout and the providers.
 
 ## 1.0.86-rc (2026-11-30)
 
