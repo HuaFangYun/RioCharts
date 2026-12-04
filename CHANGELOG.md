@@ -13,7 +13,8 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   app on a dark OS). The page shows what each needs: class `rio-theme-dark`/`rio-theme-light` on a wrapper
   (MudBlazor, Radzen; Fluent UI only in Light mode) or on `<html>` (Ant Design, whose modals sit at the end of
   `<body>`), Bootstrap's `data-bs-theme` (Blazorise), or nothing (BootstrapBlazor). The guide for coding agents says
-  the same, and Theming links to the page.
+  the same, and Theming links to the page. The page says charts work with any component library (these six are the
+  ones tested) and invites library maintainers to open an issue to be added.
 - Docs: apps without a dark mode, such as the Blazor templates, should put `class="rio-theme-light"` on `<html>`.
   Charts follow the OS setting, so on a dark OS they turned dark, with pale text, on the app's white page (checked in
   a `dotnet new blazor` app). Getting started, Theming, the guide for coding agents and the agent snippets in the
