@@ -5,6 +5,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+- Docs site: the From AI agents card on the front page names the `RioCharts.AI` package, like the other cards name
+  the package you add to your app; `riocharts-mcp` stays in its text.
+
 ## 1.0.86-rc (2026-11-30)
 
 Fourth release candidate for 1.0: a fix for charts that froze the page when a series got a new `Items` list on every
