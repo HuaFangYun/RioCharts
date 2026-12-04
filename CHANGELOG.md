@@ -13,6 +13,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 - Docs: Fluent UI Blazor's Light mode. Fluent UI (v5) removes `data-theme` in Light mode instead of setting `light`, so on
   a dark OS the charts turned dark in a light app; Dark and System already worked. The Theming page and the guide show
   `rio-theme-light` on a wrapper while the app is in Light mode.
+- Docs: Radzen dark themes. Radzen switches theme by loading another stylesheet and sets nothing the chart can see,
+  so charts kept following the OS. The Theming page and the guide show the wrapper class, set from `ThemeService.Theme`
+  and updated on `ThemeChanged`.
 
 ## 1.0.86-rc (2026-11-30)
 
