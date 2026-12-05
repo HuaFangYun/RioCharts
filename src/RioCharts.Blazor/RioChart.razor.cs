@@ -241,9 +241,10 @@ public partial class RioChart<TItem> : IChartContext
     [Parameter] public bool? KeyboardNavigation { get; set; }
 
     /// <summary>
-    /// How much the chart moves. <see cref="ChartAnimation.Fade"/> (default): the series fade in when they first
-    /// appear, and the tooltip, buttons and dimmed series fade. <see cref="ChartAnimation.Entry"/>: the series move in
-    /// when the chart first appears (bars grow, lines and areas are drawn from left to right, pies turn in).
+    /// How much the chart moves. <see cref="ChartAnimation.Fade"/> (default): a series fades in when it appears (when
+    /// the chart is first drawn, and when a series is added or shown again from the legend), and the tooltip, buttons and
+    /// dimmed series fade. <see cref="ChartAnimation.Entry"/>: a series moves in when it appears (bars grow, lines and
+    /// areas are drawn from left to right, pies turn in).
     /// <see cref="ChartAnimation.None"/>: nothing moves. Charts don't animate data changes, zoom or streaming. When
     /// the user asks for reduced motion, <c>Entry</c> becomes a fade and <c>Fade</c> nothing. The CSS variables
     /// <c>--rio-enter-duration</c> (the fade, default <c>0.35s</c>) and <c>--rio-animation-duration</c> (entry, default

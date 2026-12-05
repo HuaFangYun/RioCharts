@@ -364,7 +364,8 @@
     }
 }
 
-/* ChartAnimation.Entry: the series move in once, when they first appear. The renderer sets each group's
+/* ChartAnimation.Entry: a series moves in when its group appears (first draw, added, shown again from the
+   legend); data changes keep the group, so they don't replay it. The renderer sets each group's
    transform-origin (the zero line, the center of a pie). "backwards" so that nothing stays behind
    afterwards: the group's own clip-path and transform are back once the animation ends. */
 .rio-chart.rio-entry ::deep .rio-enter-grow-y,

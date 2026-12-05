@@ -4,8 +4,9 @@
 
 <h1>Animations</h1>
 <p class="lead">
-    Charts can move in when they first appear: bars grow, lines draw on and pies turn in. It's opt-in with
-    <code>Animation="ChartAnimation.Entry"</code>; by default the series only fade in. Data changes are always drawn in place.
+    Series can move in when they appear: bars grow, lines draw on and pies turn in, when the chart loads and when a
+    series is shown from the legend. It's opt-in with <code>Animation="ChartAnimation.Entry"</code>; by default the series
+    only fade in. Changed values are always drawn in place.
 </p>
 
 <Example Title="Entry animations" Code="@EntryCode">
@@ -43,8 +44,8 @@
 <table class="docs">
     <tr><th>Value</th><th>What moves</th></tr>
     <tr><td><code>ChartAnimation.None</code></td><td>Nothing.</td></tr>
-    <tr><td><code>ChartAnimation.Fade</code> (default)</td><td>The series fade in when they first appear (0.35 seconds), and the tooltip, the buttons and the series that dim on legend hover fade.</td></tr>
-    <tr><td><code>ChartAnimation.Entry</code></td><td>The fades, and the series move in when the chart first appears.</td></tr>
+    <tr><td><code>ChartAnimation.Fade</code> (default)</td><td>A series fades in when it appears (0.35 seconds), and the tooltip, the buttons and the series that dim on legend hover fade.</td></tr>
+    <tr><td><code>ChartAnimation.Entry</code></td><td>The fades, and a series moves in when it appears.</td></tr>
 </table>
 
 <h2 id="entry">What each chart does</h2>
@@ -58,11 +59,16 @@
 </table>
 <p>Data labels appear once the shapes are nearly in place.</p>
 
-<h2 id="updates">Data changes, zoom and live data</h2>
+<h2 id="updates">When a series moves in</h2>
 <p>
-    Only the first appearance moves. Changed data is drawn in its new place right away, and zoom, pan and live data
-    follow the pointer and the data without delay. A transition there would show values that aren't in the data, and
-    the chart would lag behind what you do. A series shown again from the legend moves in again.
+    A series moves in when it appears: when the chart is first drawn, when you click its legend item to show it again,
+    and when a new series is added. Click a legend item in the example above twice to see it. Slices of a pie that
+    are shown again from the legend don't move in; the pie redraws around them.
+</p>
+<p>
+    Everything else is drawn in its new place right away: changed values, the other series and the axes when a series
+    is hidden or shown, zoom, pan and live data. A transition there would show values that aren't in the data, and the
+    chart would lag behind what you do.
 </p>
 
 <h2 id="reduced-motion">Reduced motion</h2>

@@ -78,13 +78,15 @@ public enum ChartAnimation
     None,
 
     /// <summary>
-    /// The series fade in when they first appear, and the tooltip, buttons and dimmed series fade. Data changes,
+    /// A series fades in when it appears: when the chart is first drawn, and when a series is added or shown again
+    /// from the legend. The tooltip, buttons and dimmed series fade. Data changes,
     /// zoom and streaming are drawn at once.
     /// </summary>
     Fade,
 
     /// <summary>
-    /// <see cref="Fade"/>, and the series move in when the chart first appears: bars and columns grow from the zero
+    /// <see cref="Fade"/>, and a series moves in when it appears (the chart is first drawn, a series is added or shown
+    /// again from the legend): bars and columns grow from the zero
     /// line, lines, areas and points are drawn from left to right, pies and radial bars turn in, radar shapes grow
     /// out from the center. Other charts fade. With reduced motion, the series only fade in.
     /// </summary>
