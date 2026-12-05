@@ -350,7 +350,7 @@
 }
 
 /* ---------- Motion: short entry fade; nothing on updates ----------
-   --rio-enter-duration sets the fade (0s turns it off). Animate="false" (.rio-still) and
+   --rio-enter-duration sets the fade (0s turns it off). Animation="ChartAnimation.None" (.rio-still) and
    prefers-reduced-motion turn off every animation and transition in the chart (end of file). */
 
 .rio-chart ::deep .rio-series {
@@ -548,7 +548,7 @@
     opacity: 0.2;
 }
 
-/* No motion: Animate="false" or the user's reduced-motion setting. */
+/* No motion: Animation="ChartAnimation.None" or the user's reduced-motion setting. */
 .rio-chart.rio-still ::deep *,
 .rio-chart.rio-still ::deep *::before,
 .rio-chart.rio-still ::deep *::after {

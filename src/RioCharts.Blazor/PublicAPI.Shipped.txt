@@ -375,8 +375,6 @@ RioCharts.Blazor.ReferenceLine<TValue>.Value.set -> void
 RioCharts.Blazor.ReferenceLine<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
 RioCharts.Blazor.ReferenceLine<TValue>.ValueChanged.set -> void
 RioCharts.Blazor.RioChart<TItem>
-RioCharts.Blazor.RioChart<TItem>.Animate.get -> bool
-RioCharts.Blazor.RioChart<TItem>.Animate.set -> void
 RioCharts.Blazor.RioChart<TItem>.Annotations.get -> System.Collections.Generic.IReadOnlyList<RioCharts.Core.Annotation!>?
 RioCharts.Blazor.RioChart<TItem>.Annotations.set -> void
 RioCharts.Blazor.RioChart<TItem>.ApplyAsync(System.Func<System.Threading.Tasks.Task!>! changes) -> System.Threading.Tasks.Task!
@@ -523,8 +521,6 @@ RioCharts.Blazor.RioChart<TItem>.Zoomable.get -> bool
 RioCharts.Blazor.RioChart<TItem>.Zoomable.set -> void
 RioCharts.Blazor.RioChartDefaults
 RioCharts.Blazor.RioChartDefaults.<Clone>$() -> RioCharts.Blazor.RioChartDefaults!
-RioCharts.Blazor.RioChartDefaults.Animate.get -> bool?
-RioCharts.Blazor.RioChartDefaults.Animate.init -> void
 RioCharts.Blazor.RioChartDefaults.Class.get -> string?
 RioCharts.Blazor.RioChartDefaults.Class.init -> void
 RioCharts.Blazor.RioChartDefaults.Culture.get -> System.Globalization.CultureInfo?

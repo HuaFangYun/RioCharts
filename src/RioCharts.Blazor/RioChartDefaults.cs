@@ -40,8 +40,8 @@ public sealed record RioChartDefaults
     /// <summary>Tooltip settings.</summary>
     public TooltipOptions? Tooltip { get; init; }
 
-    /// <summary>False turns off the fades on every chart. Null: on.</summary>
-    public bool? Animate { get; init; }
+    /// <summary>How much every chart moves, e.g. <c>ChartAnimation.None</c>. Null: <see cref="ChartAnimation.Fade"/>.</summary>
+    public ChartAnimation? Animation { get; init; }
 
     /// <summary>Keyboard navigation of points. Null: on for charts that are not compact.</summary>
     public bool? KeyboardNavigation { get; init; }
@@ -69,4 +69,17 @@ public enum ChartTheme
 
     /// <summary>Always the dark colors, whatever the page or the OS says.</summary>
     Dark,
+}
+
+/// <summary>How much a chart moves. Nothing moves when the user asks for reduced motion, whatever the setting.</summary>
+public enum ChartAnimation
+{
+    /// <summary>Nothing moves: no fades, no transitions.</summary>
+    None,
+
+    /// <summary>
+    /// The series fade in when they first appear, and the tooltip, buttons and dimmed series fade. Data changes,
+    /// zoom and streaming are drawn at once.
+    /// </summary>
+    Fade,
 }

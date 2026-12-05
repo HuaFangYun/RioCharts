@@ -107,12 +107,12 @@
     }
 
     [Fact]
-    public void Animate_false_marks_the_chart_still()
+    public void Animation_None_marks_the_chart_still()
     {
         var moving = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Class="mine">
             <LineSeries Items="London" Name="London" XValue="r => r.Time" YValue="r => r.Value" />
         </RioChart>);
-        var still = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Class="mine" Animate="false">
+        var still = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Class="mine" Animation="ChartAnimation.None">
             <LineSeries Items="London" Name="London" XValue="r => r.Time" YValue="r => r.Value" />
         </RioChart>);
 

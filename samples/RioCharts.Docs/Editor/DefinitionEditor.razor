@@ -116,7 +116,7 @@
                             <div class="ce-suggestion-chart" aria-hidden="true">
                                 @if (preview is not null)
                                 {
-                                    <RioChart TItem="object" Definition="preview" Datasets="Datasets" Height="84" Compact="true" Interactive="false" Animate="false" />
+                                    <RioChart TItem="object" Definition="preview" Datasets="Datasets" Height="84" Compact="true" Interactive="false" Animation="ChartAnimation.None" />
                                 }
                             </div>
                             <button type="button" class="ce-pick" aria-pressed="@(current ? "true" : "false")" @onclick="() => UseSuggestion(suggestion, kind, series, dataset)">
