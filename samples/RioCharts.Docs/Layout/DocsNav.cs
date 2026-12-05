@@ -24,7 +24,7 @@ public static class DocsNav
         [
             new("axes", "Axes and time"), new("annotations", "Annotations"), new("error-bars", "Error bars"), new("tooltips", "Tooltips"),
             new("clicks-and-selection", "Clicks and selection"), new("zoom", "Zoom and pan"), new("keyboard", "Keyboard access"),
-            new("live-data", "Live data"), new("large-data", "Large data"), new("compact", "Compact charts"), new("theming", "Theming"),
+            new("live-data", "Live data"), new("large-data", "Large data"), new("compact", "Compact charts"), new("theming", "Theming"), new("animations", "Animations"),
             new("languages", "Languages and texts"), new("export", "Export and download"),
         ]),
         new("Beyond Blazor", [new("definitions", "Chart definitions"), new("dashboards", "Dashboards and the editor"), new("server-export", "Server-side export"), new("ai", "AI agents and MCP")]),
