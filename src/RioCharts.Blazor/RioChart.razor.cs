@@ -241,12 +241,13 @@ public partial class RioChart<TItem> : IChartContext
     [Parameter] public bool? KeyboardNavigation { get; set; }
 
     /// <summary>
-    /// False turns off all motion: the short fade when the series first appear, and the fades of the
-    /// tooltip, buttons and dimmed series. Charts never animate data changes, zoom or streaming either
-    /// way, and motion is always off when the user asks for reduced motion. To change only the fade's
-    /// length, set the CSS variable <c>--rio-enter-duration</c> (default <c>0.35s</c>; <c>0s</c> turns it off).
+    /// How much the chart moves. <see cref="ChartAnimation.Fade"/> (default): the series fade in when they first
+    /// appear, and the tooltip, buttons and dimmed series fade. <see cref="ChartAnimation.None"/>: nothing moves.
+    /// Charts don't animate data changes, zoom or streaming, and nothing moves when the user asks for reduced
+    /// motion. To change only the fade's length, set the CSS variable <c>--rio-enter-duration</c> (default
+    /// <c>0.35s</c>; <c>0s</c> turns it off).
     /// </summary>
-    [Parameter] public bool Animate { get; set; } = true;
+    [Parameter] public ChartAnimation Animation { get; set; } = ChartAnimation.Fade;
 
     /// <summary>Extra CSS class on the container.</summary>
     [Parameter] public string? Class { get; set; }
@@ -265,7 +266,7 @@ public partial class RioChart<TItem> : IChartContext
             ChartTheme.Dark => " rio-theme-dark",
             _ => "",
         }
-        + (Animate ? "" : " rio-still")
+        + (Animation == ChartAnimation.None ? " rio-still" : "")
         + (Class is null ? "" : " " + Class);
 
     /// <summary>The latest layout: scene, scales, hit-test index and warnings.</summary>
@@ -499,9 +500,9 @@ public partial class RioChart<TItem> : IChartContext
             Tooltip = d?.Tooltip ?? r?.Tooltip;
         }
 
-        if (Unset<bool>(nameof(Animate)))
+        if (Unset<ChartAnimation>(nameof(Animation)))
         {
-            Animate = d?.Animate ?? r?.Animate ?? true;
+            Animation = d?.Animation ?? r?.Animation ?? ChartAnimation.Fade;
         }
 
         if (Unset<bool?>(nameof(KeyboardNavigation)))

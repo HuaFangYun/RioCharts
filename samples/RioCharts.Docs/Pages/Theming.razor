@@ -80,13 +80,14 @@
     plus brief fades when the tooltip, the buttons and the series that dim on legend hover appear.
 </p>
 <p>
-    There are no animation options: bars don't grow, lines don't draw on and pies don't sweep in. Changed data is drawn in
+    Bars don't grow, lines don't draw on and pies don't sweep in. Changed data is drawn in
     its new place right away, and zoom, pan and live data follow the pointer and the data without delay. A
     transition there would show values that aren't in the data, and the chart would lag behind what you do.
 </p>
 <p>
     When the user asks for reduced motion (<code>prefers-reduced-motion</code>), nothing moves. To turn motion off
-    yourself, set <code>Animate="false"</code>. To change only the fade's length, set
+    yourself, set <code>Animation="ChartAnimation.None"</code> on a chart, or in
+    <code>RioChartDefaults</code> for every chart. To change only the fade's length, set
     <code>--rio-enter-duration</code> (<code>0s</code> turns it off) anywhere above the chart.
 </p>
 <CodeBlock Code="@MotionCode" />
@@ -104,7 +105,10 @@
 
     private const string MotionCode = """
         @* No motion at all *@
-        <RioChart TItem="Sales" Animate="false">…</RioChart>
+        <RioChart TItem="Sales" Animation="ChartAnimation.None">…</RioChart>
+
+        @* No motion on any chart (Program.cs) *@
+        builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.None });
 
         @* A quicker fade for every chart on the page *@
         <div style="--rio-enter-duration: 0.15s">…</div>

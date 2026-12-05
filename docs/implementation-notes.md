@@ -1507,9 +1507,13 @@ Design.md "Visual design": an entry fade only, no update animations. How it is d
   have to run frame by frame in the JS module (a Blazor Server round trip per frame is too slow),
   for both the SVG and the canvas layers. Morphing a path whose point count changes (LTTB,
   zoom, a sliding window) has no clean answer, and CSS transitions of `d` and SVG geometry are
-  not supported in every browser. Animation is not supported, by decision (Design.md), and there
-  are no animation options.
-- **Off switch:** `Animate="false"` puts `rio-still` on the container, and `prefers-reduced-motion`
+  not supported in every browser. Update animations are not supported, by decision (Design.md).
+- **The setting:** `Animation` (`ChartAnimation`: `None`, `Fade`, default `Fade`) replaced the
+  `bool Animate` (true by default) in a 1.0 release candidate (December 2026). `Animate="true"` read as if charts animated, when it only
+  switched the fades. The values are levels ordered by how much moves, so entry animations (bars
+  grow, lines draw on) or update animations can be added later as new values without breaking
+  anything; they would be opt-in, `Fade` stays the default.
+- **Off switch:** `Animation="ChartAnimation.None"` puts `rio-still` on the container, and `prefers-reduced-motion`
   does the same: every animation and transition inside the chart is turned off
   (`!important`, so later rules cannot bring one back). Animation is a component parameter,
   not part of `ChartDefinition`: exports are static anyway.

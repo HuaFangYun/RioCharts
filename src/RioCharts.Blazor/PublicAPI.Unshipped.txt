@@ -1,1 +1,8 @@
 #nullable enable
+RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.ChartAnimation.Fade = 1 -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.ChartAnimation.None = 0 -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.RioChart<TItem>.Animation.get -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.RioChart<TItem>.Animation.set -> void
+RioCharts.Blazor.RioChartDefaults.Animation.get -> RioCharts.Blazor.ChartAnimation?
+RioCharts.Blazor.RioChartDefaults.Animation.init -> void

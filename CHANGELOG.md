@@ -5,6 +5,14 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+### Breaking
+
+- Blazor: `Animate` on `RioChart` and `RioChartDefaults` is replaced by `Animation`, a `ChartAnimation`: `Fade`
+  (default, the fades as before) or `None` (nothing moves). `Animate="true"` read as if charts animated, when it only
+  switched the fades, and the levels leave room for opt-in animations later. Replace `Animate="false"` with
+  `Animation="ChartAnimation.None"`, and `new RioChartDefaults { Animate = false }` with
+  `new RioChartDefaults { Animation = ChartAnimation.None }`. This is the one breaking change during the 1.0 freeze.
+
 ## 1.0.111-rc (2026-12-05)
 
 Fifth release candidate for 1.0: a `Theme` setting for apps without a dark mode, and a console warning when the
