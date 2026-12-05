@@ -1,0 +1,116 @@
+@page "/animations"
+
+<PageTitle>Animations · RioCharts for Blazor and .NET</PageTitle>
+
+<h1>Animations</h1>
+<p class="lead">
+    Charts can move in when they first appear: bars grow, lines draw on and pies turn in. It's opt-in with
+    <code>Animation="ChartAnimation.Entry"</code>; by default the series only fade in. Data changes are always drawn in place.
+</p>
+
+<Example Title="Entry animations" Code="@EntryCode">
+    <Description><p><code>Animation="ChartAnimation.Entry"</code> on each chart. Replay draws them again.</p></Description>
+    <ChildContent>
+        <div class="size-picker">
+            <button type="button" @onclick="() => _replay++">Replay</button>
+        </div>
+        <div class="row" @key="_replay">
+            <RioChart TItem="Monthly" Title="Revenue per product group" Height="240" Animation="ChartAnimation.Entry">
+                <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
+                <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
+                <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+            </RioChart>
+            <RioChart TItem="Reading" Title="Sessions per hour" Height="240" Animation="ChartAnimation.Entry">
+                <AreaSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+                <LineSeries Items="AppSessions" Name="App" XValue="r => r.Time" YValue="r => r.Value" />
+            </RioChart>
+            <RioChart TItem="Share" Items="_ranking" Horizontal="true" Title="Revenue per category" Height="240" Animation="ChartAnimation.Entry">
+                <BarSeries Name="Revenue" XValue="s => s.Name" YValue="s => s.Value" Format="0 k€" />
+            </RioChart>
+            <RioChart TItem="Sales" Title="2026 by quarter" Height="240" Animation="ChartAnimation.Entry">
+                <PieSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" InnerRadius="0.55" />
+            </RioChart>
+            <RioChart TItem="LaptopScore" Items="LaptopScores" Title="Test scores" Height="240" Animation="ChartAnimation.Entry">
+                <RadarSeries Name="New laptop" XValue="s => s.Measure" YValue="s => s.Laptop" />
+                <RadarSeries Name="Old laptop" XValue="s => s.Measure" YValue="s => s.OldLaptop" />
+            </RioChart>
+        </div>
+    </ChildContent>
+</Example>
+
+<h2 id="levels">How much moves</h2>
+<p><code>Animation</code> on a chart, or in <code>RioChartDefaults</code> for every chart:</p>
+<table class="docs">
+    <tr><th>Value</th><th>What moves</th></tr>
+    <tr><td><code>ChartAnimation.None</code></td><td>Nothing.</td></tr>
+    <tr><td><code>ChartAnimation.Fade</code> (default)</td><td>The series fade in when they first appear (0.35 seconds), and the tooltip, the buttons and the series that dim on legend hover fade.</td></tr>
+    <tr><td><code>ChartAnimation.Entry</code></td><td>The fades, and the series move in when the chart first appears.</td></tr>
+</table>
+
+<h2 id="entry">What each chart does</h2>
+<table class="docs">
+    <tr><th>Chart</th><th>Entry</th></tr>
+    <tr><td>Bars and columns</td><td>Grow from the zero line: up, down for negative values, sideways for horizontal bars. Stacks grow as a whole.</td></tr>
+    <tr><td>Lines, areas, scatter, bubbles, range areas, candlesticks</td><td>Drawn from left to right, also on the canvas layer.</td></tr>
+    <tr><td>Pie, donut and radial bars</td><td>Turn in and grow around their center.</td></tr>
+    <tr><td>Radar</td><td>Grows out from the center.</td></tr>
+    <tr><td>Other chart types</td><td>Fade in.</td></tr>
+</table>
+<p>Data labels appear once the shapes are nearly in place.</p>
+
+<h2 id="updates">Data changes, zoom and live data</h2>
+<p>
+    Only the first appearance moves. Changed data is drawn in its new place right away, and zoom, pan and live data
+    follow the pointer and the data without delay. A transition there would show values that aren't in the data, and
+    the chart would lag behind what you do. A series shown again from the legend moves in again.
+</p>
+
+<h2 id="reduced-motion">Reduced motion</h2>
+<p>
+    When the user asks for reduced motion (<code>prefers-reduced-motion</code>), <code>Entry</code> becomes a fade and
+    <code>Fade</code> nothing. There is no setting to override it: it is there for people who get dizzy or distracted
+    by movement.
+</p>
+<p>
+    Windows reports reduced motion when <strong>Animation effects</strong> is off (Settings, Accessibility, Visual
+    effects), which is common in remote desktop and Citrix sessions and on machines tuned for speed. If entry animations
+    don't play, check that setting first.
+</p>
+
+<h2 id="length">Length</h2>
+<p>
+    Set <code>--rio-animation-duration</code> (entry, default 0.7 seconds) or <code>--rio-enter-duration</code> (the
+    fade, default 0.35 seconds) anywhere above the chart; <code>0s</code> turns it off.
+</p>
+<CodeBlock Code="@SettingsCode" />
+
+<h2 id="prerendering">Prerendering</h2>
+<p>
+    A chart that is prerendered on the server stands still until it is interactive, then moves in, so the animation
+    plays once. Charts on static server-rendered pages, which never become interactive, move in as the page loads.
+</p>
+
+@code {
+    private int _replay;
+
+    private static readonly List<Share> _ranking = [.. CategoryRevenue.OrderByDescending(s => s.Value).Take(6)];
+
+    private const string EntryCode = """
+        <RioChart TItem="Monthly" Title="Revenue per product group" Animation="ChartAnimation.Entry">
+            <BarSeries Items="mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+        </RioChart>
+        """;
+
+    private const string SettingsCode = """
+        @* Entry animations on every chart (Program.cs) *@
+        builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.Entry });
+
+        @* No motion at all on one chart *@
+        <RioChart TItem="Sales" Animation="ChartAnimation.None">…</RioChart>
+
+        @* A quicker fade and a slower entry for every chart on the page *@
+        <div style="--rio-enter-duration: 0.15s; --rio-animation-duration: 1.2s">…</div>
+        """;
+}

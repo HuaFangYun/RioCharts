@@ -21,6 +21,9 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   types fade, and data labels appear once the shapes are nearly in place. Data changes, zoom and streaming are still
   drawn at once. With reduced motion the series only fade in. A prerendered chart stands still until it is
   interactive, so the animation plays once. `--rio-animation-duration` sets the length (default `0.7s`).
+- Docs site: an Animations page (Features, after Theming) with every chart type moving in, the levels, what each
+  chart does, reduced motion (and why Windows under Citrix or remote desktop may report it), length and prerendering.
+  Theming's Motion section points to it.
 
 ## 1.0.111-rc (2026-12-05)
 

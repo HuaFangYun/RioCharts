@@ -51,6 +51,7 @@ Tooltips, zoom and clicks need an interactive render mode. Set `TItem` on `<RioC
 - [Large data](https://riocharts.com/large-data)
 - [Compact charts](https://riocharts.com/compact): sparklines
 - [Theming](https://riocharts.com/theming)
+- [Animations](https://riocharts.com/animations)
 - [Languages and texts](https://riocharts.com/languages)
 - [Export and download](https://riocharts.com/export)
 

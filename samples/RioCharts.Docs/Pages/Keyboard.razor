@@ -47,7 +47,8 @@
 <p>
     In Windows High Contrast (forced colors) the page takes the system colors, but the data keeps its own: series, the
     canvas layer and the tooltip's color dots stay in their colors, so the legend still matches. With
-    <code>prefers-reduced-motion</code>, or <code>Animation="ChartAnimation.None"</code>, nothing fades or moves.
+    <code>prefers-reduced-motion</code> nothing moves; charts with entry animations only fade in (see
+    <a href="animations#reduced-motion">Animations</a>). <code>Animation="ChartAnimation.None"</code> turns all motion off.
 </p>
 
 @code {
