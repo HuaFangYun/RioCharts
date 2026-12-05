@@ -48,4 +48,25 @@ public sealed record RioChartDefaults
 
     /// <summary>Extra CSS class on every chart's container.</summary>
     public string? Class { get; init; }
+
+    /// <summary>
+    /// Light or dark charts, e.g. <c>ChartTheme.Light</c> in an app without a dark mode. Null: <see cref="ChartTheme.Auto"/>.
+    /// </summary>
+    public ChartTheme? Theme { get; init; }
+}
+
+/// <summary>Whether a chart is drawn in its light or dark colors.</summary>
+public enum ChartTheme
+{
+    /// <summary>
+    /// Follows the page: a theme set on the page (<c>data-theme</c>, <c>data-bs-theme</c>, or a class <c>dark</c>,
+    /// <c>light</c>, <c>rio-theme-dark</c> or <c>rio-theme-light</c> on an ancestor), else the OS's light or dark setting.
+    /// </summary>
+    Auto,
+
+    /// <summary>Always the light colors, whatever the page or the OS says.</summary>
+    Light,
+
+    /// <summary>Always the dark colors, whatever the page or the OS says.</summary>
+    Dark,
 }

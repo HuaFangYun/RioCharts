@@ -21,7 +21,7 @@ This is the complete guide for coding agents: setup, rules, examples that compil
 
 3. There are no services to register (`AddRioCharts` is optional, for app-wide defaults) and no script or stylesheet tags: the styles come with the app's `{AssemblyName}.styles.css` bundle (already linked by the Blazor templates) and the JS module loads itself. If the app's `<head>` doesn't link that bundle (some component-library setups leave it out), add `<link rel="stylesheet" href="@Assets["YourApp.styles.css"]" />` with the app's assembly name: without it tooltips show as a black box, series without a `Color` don't show and animations don't run.
 
-4. If the app has no dark mode (the Blazor templates don't), add `class="rio-theme-light"` to `<html>` in `App.razor` (`wwwroot/index.html` in a standalone WebAssembly app). Charts follow the OS's light or dark setting, so without it a dark OS gives dark charts with pale text on the app's white page.
+4. If the app has no dark mode (the Blazor templates don't), add `builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });` to `Program.cs` (reaches every chart in every render mode; `class="rio-theme-light"` on `<html>` does the same in CSS). Charts follow the OS's light or dark setting, so without it a dark OS gives dark charts with pale text on the app's white page.
 
 Tooltips, zoom, clicks, selection, keyboard navigation and downloads need an interactive page (`@rendermode InteractiveServer`, `InteractiveWebAssembly` or `InteractiveAuto`, or a global interactive render mode). On a static page the chart renders as plain SVG without interaction.
 
@@ -53,7 +53,7 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 - Number formats are .NET format strings (`Format="#,0 €"`, `"0.0 °C"`, `"0'%'"`) in the chart's `Culture` (default: the current culture). A series without `Format` uses its axis' `Format` in tooltips, data labels and the screen reader text, so setting it on the axis alone is enough; a series' `Format` never changes the axis. Ticks are never closer than the format can tell apart (`"#,0"` gives whole numbers).
 - Labels a format string cannot write (bytes as KB/MB/GB, durations): `YAxis="@(new AxisOptions { LabelFormatter = v => ... })"`, a `Func<double, string>` that also writes the tooltips of series without a `Format`. Keep the values unscaled. For 1024-based units add `TickBase = 1024`, so ticks land on 20 MB, 40 MB rather than 47.7 MB.
 - Settings shared by every chart (Culture, TimeZone, Height, Legend, Tooltip, XAxis, YAxis, Animate, Class): register them once in Program.cs, `builder.Services.AddRioCharts(new RioChartDefaults { Culture = ..., Height = 260 })` (optional; reaches every render mode). A cascaded `RioChartDefaults` (`<CascadingValue Value="sectionDefaults">`) overrides it for part of the app, or changes at runtime. Each setting: the chart's own parameter, else the cascade, else the registered one. A chart's `YAxis` replaces the default axis as a whole (`defaults.YAxis with { Title = "kWh" }` keeps the rest).
-- Colors: CSS colors or theme variables, e.g. `Color="#2563eb"` or `Color="--rio-negative"`. The palette and light/dark theme come from CSS variables (`--rio-series-1` ... `--rio-series-10`, `--rio-text`, ...). The dark theme follows the OS, or an ancestor with `data-theme="dark"`, Bootstrap's `data-bs-theme="dark"` or class `dark` (and `light` the same way), so an app's theme toggle works without extra code. Charts work with any component library; only dark mode may need a class. Tested in a Blazor Web App (details on the docs site's Component libraries page): BootstrapBlazor works as it is (it sets `data-bs-theme` on `<html>`). MudBlazor and Radzen need class `rio-theme-dark` or `rio-theme-light` on a wrapper in `MainLayout.razor` around the layout and the providers (`<div class="@(dark ? "rio-theme-dark" : "rio-theme-light")">`), from MudBlazor's `IsDarkMode`, or for Radzen `ThemeService.Theme` ending in `dark` (re-render on `ThemeChanged`). Ant Design Blazor draws modals at the end of `<body>`, so put the class on `<html>` with `JS.InvokeVoidAsync("document.documentElement.classList.toggle", "rio-theme-dark", dark)` (and `rio-theme-light` with `!dark`) where the app switches its stylesheet. Fluent UI Blazor (v5) sets `data-theme="dark"` itself; only its Light mode on a dark OS needs `rio-theme-light` on a wrapper around `FluentLayout` and `<FluentProviders />` while the mode is Light. Blazorise has no dark switch: set Bootstrap's `data-bs-theme` on `<html>` (`data-bs-theme="light"` in `App.razor` for a light-only app).
+- Colors: CSS colors or theme variables, e.g. `Color="#2563eb"` or `Color="--rio-negative"`. The palette and light/dark theme come from CSS variables (`--rio-series-1` ... `--rio-series-10`, `--rio-text`, ...). The dark theme follows the OS, or an ancestor with `data-theme="dark"`, Bootstrap's `data-bs-theme="dark"` or class `dark` (and `light` the same way), so an app's theme toggle works without extra code. A chart's `Theme` (`ChartTheme.Auto` default, `Light`, `Dark`; also in `RioChartDefaults`) wins over the page and the OS. Charts work with any component library; only dark mode may need a class. Tested in a Blazor Web App (details on the docs site's Component libraries page): BootstrapBlazor works as it is (it sets `data-bs-theme` on `<html>`). MudBlazor and Radzen need class `rio-theme-dark` or `rio-theme-light` on a wrapper in `MainLayout.razor` around the layout and the providers (`<div class="@(dark ? "rio-theme-dark" : "rio-theme-light")">`), from MudBlazor's `IsDarkMode`, or for Radzen `ThemeService.Theme` ending in `dark` (re-render on `ThemeChanged`). Ant Design Blazor draws modals at the end of `<body>`, so put the class on `<html>` with `JS.InvokeVoidAsync("document.documentElement.classList.toggle", "rio-theme-dark", dark)` (and `rio-theme-light` with `!dark`) where the app switches its stylesheet. Fluent UI Blazor (v5) sets `data-theme="dark"` itself; only its Light mode on a dark OS needs `rio-theme-light` on a wrapper around `FluentLayout` and `<FluentProviders />` while the mode is Light. Blazorise has no dark switch: set Bootstrap's `data-bs-theme` on `<html>` (`data-bs-theme="light"` in `App.razor` for a light-only app).
 - Namespaces beyond the two usings: `RioCharts.Core.Data` (`SeriesData`, `SeriesBuffer`), `RioCharts.Core.Definitions` (`ChartDataset`, `ChartDefinitionJson`).
 
 ## Choosing a series
@@ -284,7 +284,7 @@ A ChartDefinition (the same model as a chart definition in JSON) with datasets i
 - Types not found (`SeriesData`, `SeriesBuffer`, `ChartDataset`): add `@using RioCharts.Core.Data` or `@using RioCharts.Core.Definitions`.
 - Repeating `Culture`, `TimeZone`, `Height` or axis settings on every chart: register a `RioChartDefaults` with `AddRioCharts` instead (ApexCharts' `AddApexCharts` global options).
 - Fake values to get stepped heatmap colors (ApexCharts `colorScale.ranges`): use `ColorBands` on the first `HeatmapSeries`.
-- Pale chart text on a white page: the visitor's OS is dark and the app has no dark mode. Add `class="rio-theme-light"` to `<html>`.
+- Pale chart text on a white page: the visitor's OS is dark and the app has no dark mode. Set `Theme = ChartTheme.Light` in `AddRioCharts` (or `class="rio-theme-light"` on `<html>`).
 - Hard-coded colors for light and dark: use theme variables such as `--rio-negative` and `--rio-positive`; they follow the theme.
 
 ## Reference
@@ -333,6 +333,7 @@ A chart. Series are added as child components: `<RioChart Items="readings"><Line
 - `KeyboardNavigation`: `bool?` — Keyboard navigation (default on, off for compact charts): the chart is a tab stop, and with it focused the arrow keys move between points (Up/Down: between series; pies: between slices), showing the tooltip and announcing the point to screen readers; Enter clicks it, Escape leaves. With `RioChart.Zoomable`, + and - zoom around the focused point, Shift+Left/Right pans and 0 resets. Handled in the browser.
 - `Animate`: `bool` = `true` — False turns off all motion: the short fade when the series first appear, and the fades of the tooltip, buttons and dimmed series. Charts never animate data changes, zoom or streaming either way, and motion is always off when the user asks for reduced motion. To change only the fade's length, set the CSS variable `--rio-enter-duration` (default `0.35s`; `0s` turns it off).
 - `Class`: `string?` — Extra CSS class on the container.
+- `Theme`: `ChartTheme` — Light or dark colors. `ChartTheme.Auto` (default) follows the page's theme, else the OS; `Light` suits an app without a dark mode (set it for every chart with `AddRioCharts`), and an app with its own switch can pass `Theme="@(dark ? ChartTheme.Dark : ChartTheme.Light)"`.
 - `Definition`: `ChartDefinition?` — A chart definition (e.g. from JSON or an AI agent) instead of child components: series read their x and y fields from `RioChart.Datasets` or the definition's inline data. Layout options such as Height, Culture and HiddenSeries still come from the component.
 - `Datasets`: `IReadOnlyDictionary<string, ChartDataset>?` — Datasets that a `RioChart.Definition` refers to, by name.
 - `Selection`: `ChartSelectionMode` — What the user can select: points (click) or an x range (drag). Default none. Selections from code (`RioChart.SelectedItems`, `RioChart.SelectedRange`, `RioChart.SelectItemsAsync`) show either way. Points need items (not columnar data). Drawn on vertical cartesian charts.
@@ -886,6 +887,14 @@ How a map draws the round world flat.
 - `EqualEarth` — Equal Earth: equal-area, so every country keeps its true relative size; the outline of the world is rounded.
 - `Mercator` — Mercator, as on web maps: familiar shapes on a rectangle, but areas grow toward the poles; cut at ±85° latitude.
 
+#### `ChartTheme` (enum, RioCharts.Blazor)
+
+Whether a chart is drawn in its light or dark colors.
+
+- `Auto` — Follows the page: a theme set on the page (`data-theme`, `data-bs-theme`, or a class `dark`, `light`, `rio-theme-dark` or `rio-theme-light` on an ancestor), else the OS's light or dark setting.
+- `Light` — Always the light colors, whatever the page or the OS says.
+- `Dark` — Always the dark colors, whatever the page or the OS says.
+
 #### `ChartDefinition` (record, RioCharts.Core)
 
 The chart model. Plain, serializable data: Razor components and (later) JSON definitions both compile to this. Data is not part of the definition; it is passed separately by series id.
@@ -1130,6 +1139,7 @@ Settings shared by charts instead of repeated on each one, e.g. `new RioChartDef
 - `Animate`: `bool?` — False turns off the fades on every chart. Null: on.
 - `KeyboardNavigation`: `bool?` — Keyboard navigation of points. Null: on for charts that are not compact.
 - `Class`: `string?` — Extra CSS class on every chart's container.
+- `Theme`: `ChartTheme?` — Light or dark charts, e.g. `ChartTheme.Light` in an app without a dark mode. Null: `ChartTheme.Auto`.
 
 #### `ExportFormat` (enum, RioCharts.Blazor)
 

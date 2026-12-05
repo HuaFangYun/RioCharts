@@ -8,9 +8,35 @@
     with <code>data-theme="dark"</code>, Bootstrap's <code>data-bs-theme="dark"</code> or class <code>dark</code>. Use the toggle at the top to switch this site.
 </p>
 <p>
-    An app without a dark mode should say so: <code>class="rio-theme-light"</code> on <code>&lt;html&gt;</code> keeps the
-    charts light when the visitor's OS is dark. Class <code>rio-theme-dark</code> does the opposite.
+    An app without a dark mode should say so, or the charts turn dark when the visitor's OS is dark. Set
+    <code>Theme = ChartTheme.Light</code> for every chart with <code>AddRioCharts</code> (or in a cascaded
+    <code>RioChartDefaults</code>), or <code>Theme="ChartTheme.Light"</code> on one chart; <code>ChartTheme.Dark</code>
+    does the opposite. A chart's <code>Theme</code> wins over the page and the OS. In CSS, class <code>rio-theme-light</code>
+    or <code>rio-theme-dark</code> on <code>&lt;html&gt;</code> or another element above the charts does the same.
 </p>
+
+<Example Title="Light or dark per chart" Code="@ThemeCode">
+    <Description>
+        <p>
+            <code>Theme</code> picks the chart's colors: <code>Auto</code> follows this site's toggle (and your OS),
+            <code>Light</code> and <code>Dark</code> ignore both. Pick one:
+        </p>
+    </Description>
+    <ChildContent>
+        <div class="size-picker">
+            @foreach (var theme in Enum.GetValues<ChartTheme>())
+            {
+                <button type="button" class="@(_theme == theme ? "active" : null)" aria-pressed="@(_theme == theme ? "true" : "false")" @onclick="@(() => _theme = theme)">@theme</button>
+            }
+        </div>
+        <div class="theme-stage">
+            <RioChart TItem="Sales" Title="Revenue per quarter" Theme="_theme">
+                <LineSeries Items="Quarters" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" Format="#,0 €" />
+                <LineSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" />
+            </RioChart>
+        </div>
+    </ChildContent>
+</Example>
 
 <Example Title="Your own palette" Code="@PaletteCode">
     <Description><p>Set any token anywhere above the chart, e.g. on <code>:root</code> or a wrapper element.</p></Description>
@@ -42,7 +68,8 @@
 <h2 id="component-libraries">Component libraries</h2>
 <p>
     Some component libraries switch to dark mode in a way the chart can't see, so the charts keep following the OS. Tell
-    them the theme with class <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them.
+    them the theme with class <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them, or
+    with <code>Theme="@@(dark ? ChartTheme.Dark : ChartTheme.Light)"</code> on the charts.
     <a href="component-libraries">Component libraries</a> shows what MudBlazor, Ant Design, BootstrapBlazor, Fluent UI,
     Radzen and Blazorise each need.
 </p>
@@ -65,6 +92,16 @@
 <CodeBlock Code="@MotionCode" />
 
 @code {
+    private ChartTheme _theme = ChartTheme.Dark;
+
+    private const string ThemeCode = """
+        @* One chart *@
+        <RioChart TItem="Sales" Title="Revenue per quarter" Theme="ChartTheme.Dark">…</RioChart>
+
+        @* Every chart in an app without a dark mode (Program.cs) *@
+        builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });
+        """;
+
     private const string MotionCode = """
         @* No motion at all *@
         <RioChart TItem="Sales" Animate="false">…</RioChart>

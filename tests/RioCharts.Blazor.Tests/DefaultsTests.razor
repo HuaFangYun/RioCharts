@@ -39,4 +39,26 @@
 
         Assert.Contains("height:300px", cut.Find(".rio-chart").GetAttribute("style"));
     }
+
+    [Fact]
+    public void Theme_sets_the_container_class_from_the_chart_else_the_defaults()
+    {
+        var light = new RioChartDefaults { Theme = ChartTheme.Light };
+
+        var cut = Render(@<div>
+            <RioChart TItem="Reading" Items="London"><LineSeries Name="A" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+            <CascadingValue Value="light" IsFixed="true">
+                <RioChart TItem="Reading" Items="London"><LineSeries Name="B" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+                <RioChart TItem="Reading" Items="London" Theme="ChartTheme.Dark"><LineSeries Name="C" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+                <RioChart TItem="Reading" Items="London" Theme="ChartTheme.Auto"><LineSeries Name="D" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+            </CascadingValue>
+        </div>);
+
+        var charts = cut.FindAll(".rio-chart");
+        Assert.DoesNotContain("rio-theme", charts[0].ClassName); // Auto: follows the page and the OS
+        Assert.Contains("rio-theme-light", charts[1].ClassName);
+        Assert.Contains("rio-theme-dark", charts[2].ClassName);
+        Assert.DoesNotContain("rio-theme-light", charts[2].ClassName);
+        Assert.DoesNotContain("rio-theme", charts[3].ClassName); // the chart's own Auto wins over the defaults
+    }
 }

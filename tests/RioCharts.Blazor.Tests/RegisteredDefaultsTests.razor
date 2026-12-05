@@ -7,7 +7,7 @@
     // constructor, so this class sets up its own context with a loose JS fake).
     public RegisteredDefaultsTests()
     {
-        Services.AddRioCharts(new RioChartDefaults { Height = 240, Culture = new System.Globalization.CultureInfo("sv-SE") });
+        Services.AddRioCharts(new RioChartDefaults { Height = 240, Culture = new System.Globalization.CultureInfo("sv-SE"), Theme = ChartTheme.Light });
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Static", isInteractive: false));
         JSInterop.Mode = JSRuntimeMode.Loose;
     }
@@ -22,6 +22,7 @@
         var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Items="London"><LineSeries Name="A" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>);
 
         Assert.Contains("height:240px", cut.Find(".rio-chart").GetAttribute("style"));
+        Assert.Contains("rio-theme-light", cut.Find(".rio-chart").ClassName);
         Assert.StartsWith("Diagram med 1 serie", cut.Find("desc").TextContent);
     }
 

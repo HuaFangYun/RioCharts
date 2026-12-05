@@ -3,3 +3,11 @@ RioCharts.Blazor.AreaSeries<TItem>.Dash.get -> RioCharts.Core.LineDash
 RioCharts.Blazor.AreaSeries<TItem>.Dash.set -> void
 RioCharts.Blazor.LineSeries<TItem>.Dash.get -> RioCharts.Core.LineDash
 RioCharts.Blazor.LineSeries<TItem>.Dash.set -> void
+RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Auto = 0 -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Dark = 2 -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Light = 1 -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.RioChart<TItem>.Theme.get -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.RioChart<TItem>.Theme.set -> void
+RioCharts.Blazor.RioChartDefaults.Theme.get -> RioCharts.Blazor.ChartTheme?
+RioCharts.Blazor.RioChartDefaults.Theme.init -> void

@@ -59,8 +59,10 @@
     }
 }
 
-/* Explicit app themes (data-theme, Bootstrap's data-bs-theme, a dark/light class) win over the OS preference. */
-:is([data-theme="dark"], [data-bs-theme="dark"], .dark, .rio-theme-dark) .rio-chart {
+/* Explicit app themes (data-theme, Bootstrap's data-bs-theme, a dark/light class) win over the OS preference, and the
+   chart's own Theme (its class on the container, more specific: :where adds nothing) wins over both. */
+:where([data-theme="dark"], [data-bs-theme="dark"], .dark, .rio-theme-dark) .rio-chart,
+.rio-chart.rio-theme-dark {
     --_rio-text: #e6e8eb;
     --_rio-text-muted: #9aa1ab;
     --_rio-grid: #2b3038;
@@ -84,7 +86,8 @@
     --_rio-series-10: #a8acb4;
 }
 
-:is([data-theme="light"], [data-bs-theme="light"], .light, .rio-theme-light) .rio-chart {
+:where([data-theme="light"], [data-bs-theme="light"], .light, .rio-theme-light) .rio-chart,
+.rio-chart.rio-theme-light {
     --_rio-text: #1f2328;
     --_rio-text-muted: #6b7280;
     --_rio-grid: #e9ebef;

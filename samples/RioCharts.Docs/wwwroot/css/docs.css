@@ -2719,3 +2719,10 @@ table.hover-table td.num {
     }
 }
 
+/* Theming: the theme example shows the chart on its own surface color, so a dark chart reads on a light page. */
+.theme-stage .rio-chart {
+    background: var(--rio-surface, var(--_rio-surface));
+    border-radius: 8px;
+    padding: 12px;
+    box-sizing: border-box;
+}
