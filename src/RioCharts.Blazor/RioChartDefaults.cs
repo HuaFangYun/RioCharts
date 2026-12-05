@@ -82,4 +82,11 @@ public enum ChartAnimation
     /// zoom and streaming are drawn at once.
     /// </summary>
     Fade,
+
+    /// <summary>
+    /// <see cref="Fade"/>, and the series move in when the chart first appears: bars and columns grow from the zero
+    /// line, lines, areas and points are drawn from left to right, pies and radial bars turn in, radar shapes grow
+    /// out from the center. Other charts fade. With reduced motion, the series only fade in.
+    /// </summary>
+    Entry,
 }

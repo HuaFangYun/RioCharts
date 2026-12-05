@@ -1789,10 +1789,47 @@ export function paint(container, scene) {
         return;
     }
 
+    const first = !state.canvasScene;
     state.canvasScene = scene;
     canvasCharts.add(state);
     watchTheme();
+    if (first) {
+        startCanvasEntry(state);
+    }
+
     paintCanvas(state, 0);
+}
+
+// ChartAnimation.Entry on the canvas layer: the series are revealed from left to right once, like the
+// SVG series' rio-enter-reveal. Not with reduced motion.
+function startCanvasEntry(state) {
+    if (!state.container.classList.contains('rio-entry')
+        || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        return;
+    }
+
+    const value = getComputedStyle(state.container).getPropertyValue('--rio-animation-duration').trim();
+    const duration = !value ? 700 : value.endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000;
+    if (!(duration > 0)) {
+        return;
+    }
+
+    const start = performance.now();
+    state.canvasReveal = 0;
+    const step = now => {
+        if (!state.canvasScene || !canvasCharts.has(state)) {
+            state.canvasReveal = null;
+            return;
+        }
+
+        const t = Math.min(1, (now - start) / duration);
+        state.canvasReveal = t >= 1 ? null : 1 - Math.pow(1 - t, 4); // ease out, close to the SVG curve
+        paintCanvas(state, 0);
+        if (t < 1) {
+            requestAnimationFrame(step);
+        }
+    };
+    requestAnimationFrame(step);
 }
 
 // Theme switches (a class, data-theme or data-bs-theme attribute, or the OS setting) change the CSS colors the
@@ -1834,9 +1871,17 @@ function paintCanvas(state, dx, scale = 1) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    ctx.save(); // clips add up across paints otherwise (the entry reveal narrows the clip)
     if (scene.clip) {
         ctx.beginPath();
         ctx.rect(scene.clip[0], scene.clip[1], scene.clip[2], scene.clip[3]);
+        ctx.clip();
+    }
+
+    if (state.canvasReveal != null) {
+        const [x, y, cw, ch] = scene.clip || [0, 0, vb.width, vb.height];
+        ctx.beginPath();
+        ctx.rect(x - 2, y - 2, (cw + 4) * state.canvasReveal, ch + 4);
         ctx.clip();
     }
 
@@ -1896,6 +1941,7 @@ function paintCanvas(state, dx, scale = 1) {
         }
     }
 
+    ctx.restore();
     ctx.globalAlpha = 1;
 }
 

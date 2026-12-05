@@ -81,7 +81,32 @@ internal sealed record GroupNode(IReadOnlyList<Node> Children, RectF? Clip = nul
 
     /// <summary>Hover text (e.g. an annotation's label and value); SVG renders it as &lt;title&gt;.</summary>
     public string? Title { get; init; }
+
+    /// <summary>How a series group moves in when it first appears (entry animations); null: it fades in.</summary>
+    public EntryMotion? Entry { get; init; }
 }
+
+/// <summary>How a series group moves in when it first appears.</summary>
+internal enum EntryKind
+{
+    /// <summary>Grows up or down from <see cref="EntryMotion.Origin"/>'s y (columns from the zero line).</summary>
+    GrowY,
+
+    /// <summary>Grows left or right from <see cref="EntryMotion.Origin"/>'s x (horizontal bars from the zero line).</summary>
+    GrowX,
+
+    /// <summary>Revealed from left to right (lines, areas, points).</summary>
+    Reveal,
+
+    /// <summary>Turns in and grows around <see cref="EntryMotion.Origin"/> (pies, radial bars).</summary>
+    Spin,
+
+    /// <summary>Grows out from <see cref="EntryMotion.Origin"/> (radar).</summary>
+    Expand,
+}
+
+/// <summary>An entry animation: its kind and the point it grows from, in pixels.</summary>
+internal sealed record EntryMotion(EntryKind Kind, PointF Origin);
 
 /// <summary>What happens when an interactive group is activated.</summary>
 /// <param name="Kind">e.g. "legend".</param>

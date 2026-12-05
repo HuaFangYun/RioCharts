@@ -32,16 +32,24 @@ internal sealed class SvgSceneRenderer : ComponentBase
     /// </summary>
     [Parameter] public bool LegendTips { get; set; }
 
+    /// <summary>
+    /// Entry animations (<c>ChartAnimation.Entry</c>): series groups get a class for how they move in
+    /// (<c>rio-enter-grow-y</c>, ...) and the point they grow from as their <c>transform-origin</c>.
+    /// </summary>
+    [Parameter] public bool Entry { get; set; }
+
     private bool _renderedOmit;
     private bool _renderedTips;
+    private bool _renderedEntry;
 
-    protected override bool ShouldRender() => !ReferenceEquals(Scene, _rendered) || OmitSeries != _renderedOmit || LegendTips != _renderedTips;
+    protected override bool ShouldRender() => !ReferenceEquals(Scene, _rendered) || OmitSeries != _renderedOmit || LegendTips != _renderedTips || Entry != _renderedEntry;
 
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         _rendered = Scene;
         _renderedOmit = OmitSeries;
         _renderedTips = LegendTips;
+        _renderedEntry = Entry;
         _clipCounter = 0;
         if (Scene is null)
         {
@@ -115,7 +123,8 @@ internal sealed class SvgSceneRenderer : ComponentBase
             b.SetKey(g.Key);
         }
 
-        AddClass(b, 51, g.Class);
+        var entry = Entry ? g.Entry : null;
+        AddClass(b, 51, entry is null ? g.Class : g.Class + EntryClass(entry.Kind));
         if (clipId is not null)
         {
             b.AddAttribute(52, "clip-path", $"url(#{clipId})");
@@ -157,10 +166,15 @@ internal sealed class SvgSceneRenderer : ComponentBase
             b.AddAttribute(61, "data-key", g.Key);
         }
 
+        if (entry is not null && entry.Kind != EntryKind.Reveal)
+        {
+            b.AddAttribute(62, "style", $"transform-origin:{SvgWriter.N(entry.Origin.X)}px {SvgWriter.N(entry.Origin.Y)}px");
+        }
+
         if (g.Title is not null && LegendTips && g.Interaction?.Kind == "legend")
         {
-            b.AddAttribute(62, "data-tip", g.Title);
-            b.AddAttribute(63, "aria-description", g.Title);
+            b.AddAttribute(63, "data-tip", g.Title);
+            b.AddAttribute(64, "aria-description", g.Title);
         }
         else if (g.Title is not null)
         {
@@ -208,6 +222,15 @@ internal sealed class SvgSceneRenderer : ComponentBase
         b.AddContent(79, t.Text);
         b.CloseElement();
     }
+
+    private static string EntryClass(EntryKind kind) => kind switch
+    {
+        EntryKind.GrowY => " rio-enter-grow-y",
+        EntryKind.GrowX => " rio-enter-grow-x",
+        EntryKind.Spin => " rio-enter-spin",
+        EntryKind.Expand => " rio-enter-expand",
+        _ => " rio-enter-reveal",
+    };
 
     private static void AddClass(RenderTreeBuilder b, int sequence, string? cssClass)
     {

@@ -618,6 +618,7 @@ internal static partial class ChartLayout
             {
                 Key = "series:" + ring.Spec.Id,
                 Class = "rio-series rio-series-pie",
+                Entry = new EntryMotion(EntryKind.Spin, new PointF(cx, cy)),
                 AriaLabel = $"{ring.Spec.DisplayName}: " + string.Join(", ", slices.Select(s => $"{s.Label} {Percent(s.Value / sum, culture)}")),
             });
 
@@ -935,6 +936,7 @@ internal static partial class ChartLayout
         {
             Key = "series:" + spec.Id,
             Class = "rio-series rio-series-radialbar",
+            Entry = new EntryMotion(EntryKind.Spin, new PointF(cx, cy)),
             AriaLabel = spec.DisplayName + ": " + string.Join(", ", bars.Select(b => $"{b.Label} {ValueFormatter.Format(b.Value, culture, spec.Format)}")),
         });
         return true;

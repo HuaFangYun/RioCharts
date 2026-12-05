@@ -852,6 +852,9 @@ internal static partial class ChartLayout
                 Key = "series:" + r.Spec.Id,
                 Class = "rio-series rio-series-" + r.Spec.Type.ToString().ToLowerInvariant(),
                 AriaLabel = texts.FillCount(nameof(ChartTexts.SeriesPoints), Facts(r.Data).Count, culture, r.Spec.DisplayName, Facts(r.Data).Count),
+                Entry = r.Spec.Type == SeriesType.Bar
+                    ? new EntryMotion(EntryKind.GrowY, new PointF(plot.X, (float)context.ZeroY))
+                    : new EntryMotion(EntryKind.Reveal, new PointF(plot.X, plot.Y)),
             }));
         }
 

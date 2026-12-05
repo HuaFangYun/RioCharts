@@ -624,6 +624,7 @@ internal static partial class ChartLayout
                     SeriesType.Waterfall => "rio-series rio-series-waterfall",
                     _ => "rio-series rio-series-bar",
                 },
+                Entry = IsBar(r) ? new EntryMotion(EntryKind.GrowX, new PointF((float)valueScale.Map(Math.Clamp(0, valueScale.DomainMin, valueScale.DomainMax)), plot.Y)) : null,
                 AriaLabel = texts.FillCount(nameof(ChartTexts.SeriesPoints), points.Count, culture, r.Spec.DisplayName, points.Count),
             });
 

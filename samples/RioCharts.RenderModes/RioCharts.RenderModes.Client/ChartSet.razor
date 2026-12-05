@@ -30,8 +30,17 @@
     </section>
 
     <section>
+        <h2>Entry animations</h2>
+        @* Prerendered, it stands still (rio-still); interactive, it moves in once (rio-entry). *@
+        <RioChart TItem="Sale" Items="Sales" Height="240" Animation="ChartAnimation.Entry" Title="Orders per quarter, moving in">
+            <BarSeries Name="Web" XValue="s => s.Quarter" YValue="s => s.Web" />
+            <LineSeries Name="Store" XValue="s => s.Quarter" YValue="s => s.Store" />
+        </RioChart>
+    </section>
+
+    <section>
         <h2>Canvas layer</h2>
-        <RioChart TItem="Visit" Items="Visits" Height="240" SeriesLayer="SeriesLayer.Canvas" Zoomable="true" Title="Visits, on a canvas">
+        <RioChart TItem="Visit" Items="Visits" Height="240" SeriesLayer="SeriesLayer.Canvas" Zoomable="true" Animation="ChartAnimation.Entry" Title="Visits, on a canvas">
             <LineSeries Name="Web" XValue="v => v.Day" YValue="v => v.Web" />
             <AreaSeries Name="App" XValue="v => v.Day" YValue="v => v.App" />
         </RioChart>

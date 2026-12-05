@@ -1497,18 +1497,38 @@ chart on its own. The JSON format did not change; the AI tools' argument is `def
 
 ## Motion
 
-Design.md "Visual design": an entry fade only, no update animations. How it is done and why:
+Design.md "Visual design": an entry fade only, no update animations. The code differs: opt-in entry
+animations (`ChartAnimation.Entry`), decided 2026-12-05 after feedback that missing animations can be a
+dealbreaker. How it is done and why:
 
-- **Entry:** `.rio-series` fades in once (`--rio-enter-duration`, default 0.35 s). The tooltip,
+- **Fade:** `.rio-series` fades in once (`--rio-enter-duration`, default 0.35 s). The tooltip,
   the hover buttons and series dimmed from the legend have short opacity fades. Nothing grows,
-  draws on or sweeps in (radial bars included, see Milestone 3).
+  draws on or sweeps in (radial bars included, see Milestone 3), unless the chart asks for `Entry`.
+- **Entry animations** (`ChartAnimation.Entry`, opt-in): Core sets `GroupNode.Entry` on series groups (kind and
+  origin: `GrowY` from the zero line for columns, `GrowX` for horizontal bars, `Reveal` for the other cartesian
+  series, `Spin` around the center for pies and radial bars, `Expand` for radar). The SVG renderer writes it
+  only when the chart asks for it, as a class (`rio-enter-grow-y`, ...) and `transform-origin` in user units, so
+  snapshots and exports don't change; the container gets `rio-entry`. CSS keyframes do the rest, once, when the
+  group first appears (keyed groups survive data changes, so updates don't replay it; a series shown again from
+  the legend does). Fill mode `backwards`, so the group's own transform and clip are back afterwards; the reveal is
+  `clip-path: inset()` animated to an explicit end (an inset can't interpolate to `none`). Data labels fade in
+  at 60 % of the duration. Groups without a hint (heatmap, treemap, map, funnel, gauge, box plots and other
+  horizontal series) keep the fade. The canvas layer reveals all its series from left to right in
+  `requestAnimationFrame` (`startCanvasEntry`), on the first paint only. A true pie sweep (a conic mask) was
+  left out: CSS masks with gradients on SVG groups and `@property` angles are not reliable in every browser.
+- **Prerendering:** a prerendered chart that becomes interactive is drawn again from scratch, which would
+  play the animation twice. While prerendering (`AssignedRenderMode` set, not interactive yet) an `Entry`
+  chart stands still (`rio-still`); the interactive render moves in. Static SSR (no render mode) animates.
+- **Reduced motion:** `Entry` becomes the series fade (the media query brings back `rio-enter` on
+  `.rio-entry .rio-series`); `Fade` stays motionless, as before. No override: Windows reports reduced motion
+  when "Animation effects" is off (common under RDP and Citrix), so the docs say so instead.
 - **No update animations.** Changed data, zoom, pan and streaming render the new state at once.
   A tween would show values that are not in the data, and interaction would lag. It would also
   have to run frame by frame in the JS module (a Blazor Server round trip per frame is too slow),
   for both the SVG and the canvas layers. Morphing a path whose point count changes (LTTB,
   zoom, a sliding window) has no clean answer, and CSS transitions of `d` and SVG geometry are
   not supported in every browser. Update animations are not supported, by decision (Design.md).
-- **The setting:** `Animation` (`ChartAnimation`: `None`, `Fade`, default `Fade`) replaced the
+- **The setting:** `Animation` (`ChartAnimation`: `None`, `Fade`, `Entry`, default `Fade`) replaced the
   `bool Animate` (true by default) in a 1.0 release candidate (December 2026). `Animate="true"` read as if charts animated, when it only
   switched the fades. The values are levels ordered by how much moves, so entry animations (bars
   grow, lines draw on) or update animations can be added later as new values without breaking

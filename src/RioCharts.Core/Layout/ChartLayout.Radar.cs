@@ -388,6 +388,7 @@ internal static partial class ChartLayout
             {
                 Key = "series:" + r.Spec.Id,
                 Class = "rio-series rio-series-radar",
+                Entry = new EntryMotion(EntryKind.Expand, new PointF((float)cx, (float)cy)),
                 AriaLabel = r.Spec.DisplayName + ": " + string.Join(", ", Enumerable.Range(0, n).Where(k => double.IsFinite(v[k]))
                     .Select(k => $"{spokes[k]} {ValueFormatter.Format(v[k], culture, FormatOf(r))}")),
             });
