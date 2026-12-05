@@ -15,10 +15,10 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ### Added
 
-- Blazor: entry animations, opt-in with `Animation="ChartAnimation.Entry"` (or in `RioChartDefaults`): when the chart
-  first appears, bars and columns grow from the zero line, lines, areas and points are drawn from left to right
+- Blazor: entry animations, opt-in with `Animation="ChartAnimation.Entry"` (or in `RioChartDefaults`): when a series
+  appears (the chart is first drawn, a series is added or shown again from the legend), bars and columns grow from the zero line, lines, areas and points are drawn from left to right
   (also on the canvas layer), pies and radial bars turn in and radar shapes grow out from the center; other chart
-  types fade, and data labels appear once the shapes are nearly in place. Data changes, zoom and streaming are still
+  types fade, and data labels appear once the shapes are nearly in place. Changed values, zoom and streaming are still
   drawn at once. With reduced motion the series only fade in. A prerendered chart stands still until it is
   interactive, so the animation plays once. `--rio-animation-duration` sets the length (default `0.7s`).
 - Docs site: an Animations page (Features, after Theming) with every chart type moving in, the levels, what each

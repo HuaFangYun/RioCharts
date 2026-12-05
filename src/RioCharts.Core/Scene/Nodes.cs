@@ -82,11 +82,11 @@ internal sealed record GroupNode(IReadOnlyList<Node> Children, RectF? Clip = nul
     /// <summary>Hover text (e.g. an annotation's label and value); SVG renders it as &lt;title&gt;.</summary>
     public string? Title { get; init; }
 
-    /// <summary>How a series group moves in when it first appears (entry animations); null: it fades in.</summary>
+    /// <summary>How a series group moves in when it appears (entry animations); null: it fades in.</summary>
     public EntryMotion? Entry { get; init; }
 }
 
-/// <summary>How a series group moves in when it first appears.</summary>
+/// <summary>How a series group moves in when it appears.</summary>
 internal enum EntryKind
 {
     /// <summary>Grows up or down from <see cref="EntryMotion.Origin"/>'s y (columns from the zero line).</summary>

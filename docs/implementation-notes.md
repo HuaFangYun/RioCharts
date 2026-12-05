@@ -1509,7 +1509,7 @@ dealbreaker. How it is done and why:
   series, `Spin` around the center for pies and radial bars, `Expand` for radar). The SVG renderer writes it
   only when the chart asks for it, as a class (`rio-enter-grow-y`, ...) and `transform-origin` in user units, so
   snapshots and exports don't change; the container gets `rio-entry`. CSS keyframes do the rest, once, when the
-  group first appears (keyed groups survive data changes, so updates don't replay it; a series shown again from
+  group appears (keyed groups survive data changes, so updates don't replay it; a series shown again from
   the legend does). Fill mode `backwards`, so the group's own transform and clip are back afterwards; the reveal is
   `clip-path: inset()` animated to an explicit end (an inset can't interpolate to `none`). Data labels fade in
   at 60 % of the duration. Groups without a hint (heatmap, treemap, map, funnel, gauge, box plots and other
