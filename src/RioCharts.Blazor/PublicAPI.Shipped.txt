@@ -42,6 +42,8 @@ RioCharts.Blazor.AreaSeries<TItem>.Bucket.get -> RioCharts.Core.TimeBucket?
 RioCharts.Blazor.AreaSeries<TItem>.Bucket.set -> void
 RioCharts.Blazor.AreaSeries<TItem>.Curve.get -> RioCharts.Core.CurveType
 RioCharts.Blazor.AreaSeries<TItem>.Curve.set -> void
+RioCharts.Blazor.AreaSeries<TItem>.Dash.get -> RioCharts.Core.LineDash
+RioCharts.Blazor.AreaSeries<TItem>.Dash.set -> void
 RioCharts.Blazor.AreaSeries<TItem>.Highlight.get -> RioCharts.Core.PointHighlight
 RioCharts.Blazor.AreaSeries<TItem>.Highlight.set -> void
 RioCharts.Blazor.AreaSeries<TItem>.MarkerSize.get -> double?
@@ -161,6 +163,10 @@ RioCharts.Blazor.ChartSelectionMode
 RioCharts.Blazor.ChartSelectionMode.None = 0 -> RioCharts.Blazor.ChartSelectionMode
 RioCharts.Blazor.ChartSelectionMode.Points = 1 -> RioCharts.Blazor.ChartSelectionMode
 RioCharts.Blazor.ChartSelectionMode.Range = 2 -> RioCharts.Blazor.ChartSelectionMode
+RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Auto = 0 -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Dark = 2 -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.ChartTheme.Light = 1 -> RioCharts.Blazor.ChartTheme
 RioCharts.Blazor.ChartValue
 RioCharts.Blazor.ChartValue.<Clone>$() -> RioCharts.Blazor.ChartValue!
 RioCharts.Blazor.ChartValue.ChartValue(object! X, double Y) -> void
@@ -254,6 +260,8 @@ RioCharts.Blazor.LineSeries<TItem>.Bucket.get -> RioCharts.Core.TimeBucket?
 RioCharts.Blazor.LineSeries<TItem>.Bucket.set -> void
 RioCharts.Blazor.LineSeries<TItem>.Curve.get -> RioCharts.Core.CurveType
 RioCharts.Blazor.LineSeries<TItem>.Curve.set -> void
+RioCharts.Blazor.LineSeries<TItem>.Dash.get -> RioCharts.Core.LineDash
+RioCharts.Blazor.LineSeries<TItem>.Dash.set -> void
 RioCharts.Blazor.LineSeries<TItem>.Highlight.get -> RioCharts.Core.PointHighlight
 RioCharts.Blazor.LineSeries<TItem>.Highlight.set -> void
 RioCharts.Blazor.LineSeries<TItem>.LineSeries() -> void
@@ -478,6 +486,8 @@ RioCharts.Blazor.RioChart<TItem>.ShowSeriesAsync(string! seriesId) -> System.Thr
 RioCharts.Blazor.RioChart<TItem>.ShowTooltipAsync(object! x) -> System.Threading.Tasks.Task!
 RioCharts.Blazor.RioChart<TItem>.Texts.get -> RioCharts.Core.ChartTexts?
 RioCharts.Blazor.RioChart<TItem>.Texts.set -> void
+RioCharts.Blazor.RioChart<TItem>.Theme.get -> RioCharts.Blazor.ChartTheme
+RioCharts.Blazor.RioChart<TItem>.Theme.set -> void
 RioCharts.Blazor.RioChart<TItem>.TimeZone.get -> string?
 RioCharts.Blazor.RioChart<TItem>.TimeZone.set -> void
 RioCharts.Blazor.RioChart<TItem>.Title.get -> string?
@@ -527,6 +537,8 @@ RioCharts.Blazor.RioChartDefaults.KeyboardNavigation.init -> void
 RioCharts.Blazor.RioChartDefaults.Legend.get -> RioCharts.Core.LegendOptions?
 RioCharts.Blazor.RioChartDefaults.Legend.init -> void
 RioCharts.Blazor.RioChartDefaults.RioChartDefaults() -> void
+RioCharts.Blazor.RioChartDefaults.Theme.get -> RioCharts.Blazor.ChartTheme?
+RioCharts.Blazor.RioChartDefaults.Theme.init -> void
 RioCharts.Blazor.RioChartDefaults.TimeZone.get -> string?
 RioCharts.Blazor.RioChartDefaults.TimeZone.init -> void
 RioCharts.Blazor.RioChartDefaults.Tooltip.get -> RioCharts.Core.TooltipOptions?

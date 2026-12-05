@@ -5,6 +5,12 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+## 1.0.111-rc (2026-12-05)
+
+Fifth release candidate for 1.0: a `Theme` setting for apps without a dark mode, and a console warning when the
+chart's styles aren't linked. No breaking changes; new API: `ChartTheme`, `Theme` on `RioChart` and
+`RioChartDefaults`.
+
 - Blazor: a `Theme` setting on `RioChart` and `RioChartDefaults`: `ChartTheme.Auto` (default, follows the page's
   theme, else the OS, as before), `Light` or `Dark`. An app without a dark mode sets
   `AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light })` once instead of a class on `<html>`; an app with
@@ -26,10 +32,11 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   ones tested). A For library maintainers section recommends putting the theme on `<html>` with `data-theme`,
   `data-bs-theme` or class `dark`, saying `light` rather than leaving it out, and keeping it in step; it invites
   maintainers to open an issue to be added.
-- Docs: apps without a dark mode, such as the Blazor templates, should put `class="rio-theme-light"` on `<html>`.
-  Charts follow the OS setting, so on a dark OS they turned dark, with pale text, on the app's white page (checked in
-  a `dotnet new blazor` app). Getting started, Theming, the guide for coding agents and the agent snippets in the
-  READMEs say so. The Demo and RenderModes samples, which have no dark mode, now do this too.
+- Docs: apps without a dark mode, such as the Blazor templates, should say so. Charts follow the OS setting, so on a
+  dark OS they turned dark, with pale text, on the app's white page (checked in a `dotnet new blazor` app). Getting
+  started, Theming, the guide for coding agents and the agent snippets in the READMEs now recommend
+  `Theme = ChartTheme.Light` in `AddRioCharts` (above); `class="rio-theme-light"` on `<html>` does the same in CSS.
+  The Demo and RenderModes samples, which have no dark mode, use the class.
 
 ## 1.0.86-rc (2026-11-30)
 
