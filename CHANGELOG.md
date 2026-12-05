@@ -5,6 +5,10 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+- Blazor: when the app doesn't link its scoped CSS bundle (`{App}.styles.css`), the chart's JS module logs one
+  console warning naming the missing link. Without it the chart drew with broken tooltips (a black box below the
+  chart), no default series colors, no animations and the browser's focus outline, and nothing said why (#93).
+  Getting Started and the guide for coding agents describe the symptoms and the fix.
 - Docs site: the From AI agents card on the front page names the `RioCharts.AI` package, like the other cards name
   the package you add to your app; `riocharts-mcp` stays in its text.
 - Docs: a Component libraries page (Start group) for the six most-starred Blazor component libraries: MudBlazor,

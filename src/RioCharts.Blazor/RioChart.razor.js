@@ -16,11 +16,13 @@
 const states = new WeakMap();
 const groups = new Map(); // group name -> Set of chart states
 const SVG = 'http://www.w3.org/2000/svg';
+let stylesChecked = false;
 
 export function init(container, dotnet) {
     if (!container) {
         return { width: 0, widths: null };
     }
+    checkStyles(container);
 
     const state = {
         container,
@@ -162,6 +164,19 @@ export function init(container, dotnet) {
 }
 
 /** Payloads arrive as UTF-8 JSON bytes (source-generated on the .NET side, safe for trimming and AOT). */
+// The chart's CSS comes with the app's scoped CSS bundle ({AssemblyName}.styles.css). Without that link the
+// chart still draws, but tooltips, default colors, animations and focus styles break silently: say so once.
+function checkStyles(container) {
+    if (stylesChecked) {
+        return;
+    }
+    stylesChecked = true;
+    if (!getComputedStyle(container).getPropertyValue('--_rio-text')) {
+        console.warn(`RioCharts: the chart styles are missing. Link your app's scoped CSS bundle in the <head> of App.razor `
+            + `(or index.html): <link rel="stylesheet" href="@Assets["YourApp.styles.css"]" /> (YourApp = the app's assembly name).`);
+    }
+}
+
 const utf8 = new TextDecoder();
 function json(bytes) {
     return bytes instanceof Uint8Array ? JSON.parse(utf8.decode(bytes)) : bytes;
