@@ -351,7 +351,8 @@
 
 /* ---------- Motion: short entry fade; nothing on updates ----------
    --rio-enter-duration sets the fade (0s turns it off). Animation="ChartAnimation.None" (.rio-still) and
-   prefers-reduced-motion turn off every animation and transition in the chart (end of file). */
+   prefers-reduced-motion turn off every animation and transition in the chart (end of file); with
+   ChartAnimation.Entry (.rio-entry), reduced motion keeps the series' fade. */
 
 .rio-chart ::deep .rio-series {
     animation: rio-enter var(--rio-enter-duration, 0.35s) ease-out both;
@@ -361,6 +362,53 @@
     from {
         opacity: 0;
     }
+}
+
+/* ChartAnimation.Entry: the series move in once, when they first appear. The renderer sets each group's
+   transform-origin (the zero line, the center of a pie). "backwards" so that nothing stays behind
+   afterwards: the group's own clip-path and transform are back once the animation ends. */
+.rio-chart.rio-entry ::deep .rio-enter-grow-y,
+.rio-chart.rio-entry ::deep .rio-enter-grow-x,
+.rio-chart.rio-entry ::deep .rio-enter-spin,
+.rio-chart.rio-entry ::deep .rio-enter-expand,
+.rio-chart.rio-entry ::deep .rio-enter-reveal {
+    transform-box: view-box;
+    animation-duration: var(--rio-animation-duration, 0.7s);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: backwards;
+}
+
+.rio-chart.rio-entry ::deep .rio-enter-grow-y { animation-name: rio-grow-y; }
+.rio-chart.rio-entry ::deep .rio-enter-grow-x { animation-name: rio-grow-x; }
+.rio-chart.rio-entry ::deep .rio-enter-spin { animation-name: rio-spin; }
+.rio-chart.rio-entry ::deep .rio-enter-expand { animation-name: rio-expand; }
+.rio-chart.rio-entry ::deep .rio-enter-reveal { animation-name: rio-reveal; }
+
+/* Data labels wait until the shapes are nearly in place. */
+.rio-chart.rio-entry ::deep .rio-labels {
+    animation: rio-enter var(--rio-enter-duration, 0.35s) ease-out calc(var(--rio-animation-duration, 0.7s) * 0.6) backwards;
+}
+
+@keyframes rio-grow-y {
+    from { transform: scaleY(0); }
+}
+
+@keyframes rio-grow-x {
+    from { transform: scaleX(0); }
+}
+
+@keyframes rio-spin {
+    from { transform: rotate(-90deg) scale(0.5); opacity: 0; }
+}
+
+@keyframes rio-expand {
+    from { transform: scale(0); opacity: 0; }
+}
+
+/* From left to right; "to" is explicit because clip-path can't interpolate from an inset to none. */
+@keyframes rio-reveal {
+    from { clip-path: inset(-50% 100% -50% -1%); }
+    to { clip-path: inset(-50% -1% -50% -1%); }
 }
 
 /* ---------- Zoom ---------- */
@@ -562,5 +610,10 @@
     .rio-chart ::deep *::after {
         animation: none !important;
         transition: none !important;
+    }
+
+    /* ChartAnimation.Entry: a fade instead of the movement; a fade is not the motion the setting is about. */
+    .rio-chart.rio-entry ::deep .rio-series {
+        animation: rio-enter var(--rio-enter-duration, 0.35s) ease-out both !important;
     }
 }

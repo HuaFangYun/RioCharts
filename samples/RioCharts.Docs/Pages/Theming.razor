@@ -76,19 +76,51 @@
 
 <h2 id="motion">Motion</h2>
 <p>
-    RioCharts doesn't animate charts. The only motion is a fade when the series first appear (0.35 seconds),
-    plus brief fades when the tooltip, the buttons and the series that dim on legend hover appear.
+    By default the only motion is a fade when the series first appear (0.35 seconds), plus brief fades when the
+    tooltip, the buttons and the series that dim on legend hover appear. <code>Animation</code> sets how much moves:
+</p>
+<table class="docs">
+    <tr><th>Value</th><th>What moves</th></tr>
+    <tr><td><code>ChartAnimation.None</code></td><td>Nothing.</td></tr>
+    <tr><td><code>ChartAnimation.Fade</code> (default)</td><td>The fades above.</td></tr>
+    <tr><td><code>ChartAnimation.Entry</code></td><td>The fades, and the series move in when the chart first appears: bars and columns grow from the zero line, lines, areas and points are drawn from left to right, pies and radial bars turn in, radar shapes grow out from the center. Other chart types fade. Data labels appear once the shapes are nearly in place.</td></tr>
+</table>
+
+<Example Title="Entry animations" Code="@EntryCode">
+    <Description><p><code>Animation="ChartAnimation.Entry"</code> on each chart. Replay draws them again.</p></Description>
+    <ChildContent>
+        <div class="size-picker">
+            <button type="button" @onclick="() => _replay++">Replay</button>
+        </div>
+        <div class="row" @key="_replay">
+            <RioChart TItem="Sales" Title="Revenue per quarter" Height="240" Animation="ChartAnimation.Entry">
+                <BarSeries Items="Quarters" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" Format="#,0 €" />
+                <BarSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" />
+            </RioChart>
+            <RioChart TItem="Sales" Title="Revenue per quarter" Height="240" Animation="ChartAnimation.Entry">
+                <LineSeries Items="Quarters" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" Format="#,0 €" />
+                <AreaSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" />
+            </RioChart>
+            <RioChart TItem="Sales" Title="2026 by quarter" Height="240" Animation="ChartAnimation.Entry">
+                <PieSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" InnerRadius="0.55" />
+            </RioChart>
+        </div>
+    </ChildContent>
+</Example>
+
+<p>
+    Changed data is always drawn in its new place right away, and zoom, pan and live data follow the pointer and the
+    data without delay. A transition there would show values that aren't in the data, and the chart would lag behind
+    what you do.
 </p>
 <p>
-    Bars don't grow, lines don't draw on and pies don't sweep in. Changed data is drawn in
-    its new place right away, and zoom, pan and live data follow the pointer and the data without delay. A
-    transition there would show values that aren't in the data, and the chart would lag behind what you do.
-</p>
-<p>
-    When the user asks for reduced motion (<code>prefers-reduced-motion</code>), nothing moves. To turn motion off
-    yourself, set <code>Animation="ChartAnimation.None"</code> on a chart, or in
-    <code>RioChartDefaults</code> for every chart. To change only the fade's length, set
-    <code>--rio-enter-duration</code> (<code>0s</code> turns it off) anywhere above the chart.
+    When the user asks for reduced motion (<code>prefers-reduced-motion</code>), <code>Entry</code> becomes a fade
+    and <code>Fade</code> nothing; there is no setting to override it. Windows reports reduced motion when
+    "Animation effects" is off, which is common in remote desktop and Citrix sessions: if entry animations don't
+    play, check that setting first. Set <code>Animation</code> on a chart, or in <code>RioChartDefaults</code> for every
+    chart. To change only the length of the motion, set <code>--rio-enter-duration</code> (the fade) or
+    <code>--rio-animation-duration</code> (entry, default 0.7 seconds) anywhere above the chart; <code>0s</code> turns it
+    off. A chart that is prerendered stands still until it is interactive, then moves in, so the animation plays once.
 </p>
 <CodeBlock Code="@MotionCode" />
 
@@ -103,6 +135,18 @@
         builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });
         """;
 
+    private int _replay;
+
+    private const string EntryCode = """
+        <RioChart TItem="Sales" Title="Revenue per quarter" Animation="ChartAnimation.Entry">
+            <BarSeries Items="quarters" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" Format="#,0 €" />
+            <BarSeries Items="quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" />
+        </RioChart>
+
+        @* Every chart in the app (Program.cs) *@
+        builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.Entry });
+        """;
+
     private const string MotionCode = """
         @* No motion at all *@
         <RioChart TItem="Sales" Animation="ChartAnimation.None">…</RioChart>
@@ -110,8 +154,8 @@
         @* No motion on any chart (Program.cs) *@
         builder.Services.AddRioCharts(new RioChartDefaults { Animation = ChartAnimation.None });
 
-        @* A quicker fade for every chart on the page *@
-        <div style="--rio-enter-duration: 0.15s">…</div>
+        @* A quicker fade and slower entry for every chart on the page *@
+        <div style="--rio-enter-duration: 0.15s; --rio-animation-duration: 1.2s">…</div>
         """;
 
     private const string PaletteCode = """

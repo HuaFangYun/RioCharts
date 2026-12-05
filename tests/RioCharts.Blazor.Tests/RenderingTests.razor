@@ -121,6 +121,33 @@
     }
 
     [Fact]
+    public void Animation_Entry_tags_the_series_with_how_they_move_in()
+    {
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Animation="ChartAnimation.Entry">
+            <BarSeries Items="London" Name="Bars" XValue="r => r.Time" YValue="r => r.Value" />
+            <LineSeries Items="London" Name="Line" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        Assert.Contains("rio-entry", cut.Find("div.rio-chart").ClassList);
+        var bars = cut.Find("g[data-key='series:Bars']");
+        Assert.Contains("rio-enter-grow-y", bars.ClassList);
+        Assert.StartsWith("transform-origin:", bars.GetAttribute("style"));
+        Assert.Contains("rio-enter-reveal", cut.Find("g[data-key='series:Line']").ClassList);
+    }
+
+    [Fact]
+    public void Without_Entry_the_series_carry_no_entry_classes()
+    {
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading">
+            <BarSeries Items="London" Name="Bars" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        Assert.DoesNotContain("rio-entry", cut.Find("div.rio-chart").ClassList);
+        Assert.Empty(cut.FindAll("[class*='rio-enter-']"));
+        Assert.Null(cut.Find("g[data-key='series:Bars']").GetAttribute("style"));
+    }
+
+    [Fact]
     public void A_chart_that_fails_to_lay_out_shows_a_message_instead_of_throwing()
     {
         var failing = new AxisOptions { LabelFormatter = _ => throw new InvalidOperationException("app bug") };

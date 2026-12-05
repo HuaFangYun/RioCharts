@@ -242,10 +242,12 @@ public partial class RioChart<TItem> : IChartContext
 
     /// <summary>
     /// How much the chart moves. <see cref="ChartAnimation.Fade"/> (default): the series fade in when they first
-    /// appear, and the tooltip, buttons and dimmed series fade. <see cref="ChartAnimation.None"/>: nothing moves.
-    /// Charts don't animate data changes, zoom or streaming, and nothing moves when the user asks for reduced
-    /// motion. To change only the fade's length, set the CSS variable <c>--rio-enter-duration</c> (default
-    /// <c>0.35s</c>; <c>0s</c> turns it off).
+    /// appear, and the tooltip, buttons and dimmed series fade. <see cref="ChartAnimation.Entry"/>: the series move in
+    /// when the chart first appears (bars grow, lines and areas are drawn from left to right, pies turn in).
+    /// <see cref="ChartAnimation.None"/>: nothing moves. Charts don't animate data changes, zoom or streaming. When
+    /// the user asks for reduced motion, <c>Entry</c> becomes a fade and <c>Fade</c> nothing. The CSS variables
+    /// <c>--rio-enter-duration</c> (the fade, default <c>0.35s</c>) and <c>--rio-animation-duration</c> (entry, default
+    /// <c>0.7s</c>) change their length; <c>0s</c> turns them off.
     /// </summary>
     [Parameter] public ChartAnimation Animation { get; set; } = ChartAnimation.Fade;
 
@@ -266,7 +268,8 @@ public partial class RioChart<TItem> : IChartContext
             ChartTheme.Dark => " rio-theme-dark",
             _ => "",
         }
-        + (Animation == ChartAnimation.None ? " rio-still" : "")
+        + (Animation == ChartAnimation.None || (Animation == ChartAnimation.Entry && !EntryMotion) ? " rio-still" : "")
+        + (EntryMotion ? " rio-entry" : "")
         + (Class is null ? "" : " " + Class);
 
     /// <summary>The latest layout: scene, scales, hit-test index and warnings.</summary>
@@ -313,6 +316,12 @@ public partial class RioChart<TItem> : IChartContext
     /// so they draw plain SVG: no tab stop, download button, hover layer or (blank) canvas.
     /// </summary>
     private bool Live => Interactive && RendererInfo.IsInteractive;
+
+    /// <summary>
+    /// Entry animations play, except while prerendering a chart that becomes interactive: Blazor then draws it
+    /// again, which would play them twice. The prerendered chart stands still and the interactive one moves in.
+    /// </summary>
+    private bool EntryMotion => Animation == ChartAnimation.Entry && (RendererInfo.IsInteractive || AssignedRenderMode is null);
 
     /// <summary>Compact from the parameter or the definition.</summary>
     private bool IsCompact => Compact || Definition?.Compact == true;
@@ -812,6 +821,7 @@ public partial class RioChart<TItem> : IChartContext
         builder.AddComponentParameter(3, nameof(SvgSceneRenderer.OnInteraction), EventCallback.Factory.Create<NodeInteraction>(this, HandleInteraction));
         builder.AddComponentParameter(4, nameof(SvgSceneRenderer.OmitSeries), UsesCanvas);
         builder.AddComponentParameter(5, nameof(SvgSceneRenderer.LegendTips), Live);
+        builder.AddComponentParameter(6, nameof(SvgSceneRenderer.Entry), EntryMotion);
         builder.CloseComponent();
     };
 

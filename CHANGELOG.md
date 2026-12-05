@@ -13,6 +13,15 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   `Animation="ChartAnimation.None"`, and `new RioChartDefaults { Animate = false }` with
   `new RioChartDefaults { Animation = ChartAnimation.None }`. This is the one breaking change during the 1.0 freeze.
 
+### Added
+
+- Blazor: entry animations, opt-in with `Animation="ChartAnimation.Entry"` (or in `RioChartDefaults`): when the chart
+  first appears, bars and columns grow from the zero line, lines, areas and points are drawn from left to right
+  (also on the canvas layer), pies and radial bars turn in and radar shapes grow out from the center; other chart
+  types fade, and data labels appear once the shapes are nearly in place. Data changes, zoom and streaming are still
+  drawn at once. With reduced motion the series only fade in. A prerendered chart stands still until it is
+  interactive, so the animation plays once. `--rio-animation-duration` sets the length (default `0.7s`).
+
 ## 1.0.111-rc (2026-12-05)
 
 Fifth release candidate for 1.0: a `Theme` setting for apps without a dark mode, and a console warning when the
