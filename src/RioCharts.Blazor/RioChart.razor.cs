@@ -251,6 +251,23 @@ public partial class RioChart<TItem> : IChartContext
     /// <summary>Extra CSS class on the container.</summary>
     [Parameter] public string? Class { get; set; }
 
+    /// <summary>
+    /// Light or dark colors. <see cref="ChartTheme.Auto"/> (default) follows the page's theme, else the OS; <c>Light</c>
+    /// suits an app without a dark mode (set it for every chart with <c>AddRioCharts</c>), and an app with its own
+    /// switch can pass <c>Theme="@(dark ? ChartTheme.Dark : ChartTheme.Light)"</c>.
+    /// </summary>
+    [Parameter] public ChartTheme Theme { get; set; }
+
+    private string ContainerClass => "rio-chart"
+        + Theme switch
+        {
+            ChartTheme.Light => " rio-theme-light",
+            ChartTheme.Dark => " rio-theme-dark",
+            _ => "",
+        }
+        + (Animate ? "" : " rio-still")
+        + (Class is null ? "" : " " + Class);
+
     /// <summary>The latest layout: scene, scales, hit-test index and warnings.</summary>
     internal ChartLayoutResult? Layout => _layout;
 
@@ -495,6 +512,11 @@ public partial class RioChart<TItem> : IChartContext
         if (Unset<string?>(nameof(Class)))
         {
             Class = d?.Class ?? r?.Class;
+        }
+
+        if (Unset<ChartTheme>(nameof(Theme)))
+        {
+            Theme = d?.Theme ?? r?.Theme ?? ChartTheme.Auto;
         }
     }
 

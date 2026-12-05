@@ -79,11 +79,11 @@
 <CodeBlock Code="@StylesLinkCode" />
 <h3 id="light-and-dark">Light and dark</h3>
 <p>
-    Charts follow the OS's light or dark setting. If your app has no dark mode (the Blazor templates don't), add
-    <code>class="rio-theme-light"</code> to <code>&lt;html&gt;</code> in <code>App.razor</code> (<code>index.html</code> in a
-    WebAssembly app). Without it, visitors whose OS is dark get dark charts with pale text on your white page. Apps with
-    their own theme switch: see <a href="theming">Theming</a>, and <a href="component-libraries">Component libraries</a>
-    for MudBlazor, Radzen and the others.
+    Charts follow the OS's light or dark setting. If your app has no dark mode (the Blazor templates don't), set
+    <code>Theme = ChartTheme.Light</code> in <code>Program.cs</code>; it reaches every chart in every render mode. Without
+    it, visitors whose OS is dark get dark charts with pale text on your white page. Apps with their own theme switch: see
+    <a href="theming">Theming</a>, and <a href="component-libraries">Component libraries</a> for MudBlazor, Radzen and the
+    others.
 </p>
 <CodeBlock Code="@LightOnlyCode" />
 <h3 id="coding-agents">Using a coding agent</h3>
@@ -284,7 +284,7 @@
 
     // "@" is '@': a line starting with @using inside @code would be read as a Razor directive.
     private const string LightOnlyCode = """
-        <html lang="en" class="rio-theme-light">
+        builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });
         """;
 
     private const string ImportsCode = "@using RioCharts.Blazor\n@using RioCharts.Core";

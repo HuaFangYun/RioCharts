@@ -5,6 +5,11 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 
 ## Unreleased
 
+- Blazor: a `Theme` setting on `RioChart` and `RioChartDefaults`: `ChartTheme.Auto` (default, follows the page's
+  theme, else the OS, as before), `Light` or `Dark`. An app without a dark mode sets
+  `AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light })` once instead of a class on `<html>`; an app with
+  its own switch can pass `Theme="@(dark ? ChartTheme.Dark : ChartTheme.Light)"`. A chart's `Theme` wins over the
+  page's theme and the OS. The `rio-theme-light`/`rio-theme-dark` classes keep working.
 - Blazor: when the app doesn't link its scoped CSS bundle (`{App}.styles.css`), the chart's JS module logs one
   console warning naming the missing link. Without it the chart drew with broken tooltips (a black box below the
   chart), no default series colors, no animations and the browser's focus outline, and nothing said why (#93).
