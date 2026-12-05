@@ -19,7 +19,7 @@ This is the complete guide for coding agents: setup, rules, examples that compil
    @using RioCharts.Core
    ```
 
-3. There are no services to register (`AddRioCharts` is optional, for app-wide defaults) and no script or stylesheet tags: the styles come with the app's `{AssemblyName}.styles.css` bundle (already linked by the Blazor templates) and the JS module loads itself.
+3. There are no services to register (`AddRioCharts` is optional, for app-wide defaults) and no script or stylesheet tags: the styles come with the app's `{AssemblyName}.styles.css` bundle (already linked by the Blazor templates) and the JS module loads itself. If the app's `<head>` doesn't link that bundle (some component-library setups leave it out), add `<link rel="stylesheet" href="@Assets["YourApp.styles.css"]" />` with the app's assembly name: without it tooltips show as a black box, series without a `Color` don't show and animations don't run.
 
 4. If the app has no dark mode (the Blazor templates don't), add `class="rio-theme-light"` to `<html>` in `App.razor` (`wwwroot/index.html` in a standalone WebAssembly app). Charts follow the OS's light or dark setting, so without it a dark OS gives dark charts with pale text on the app's white page.
 

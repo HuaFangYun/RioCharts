@@ -69,6 +69,14 @@
 <p>Then in <code>_Imports.razor</code>:</p>
 <CodeBlock Code="@ImportsCode" />
 <p>Styles come with your app's <code>{App}.styles.css</code> bundle automatically; there is nothing else to register. Zero configuration gives a finished chart.</p>
+<p>
+    That bundle must be linked in the <code>&lt;head&gt;</code> of <code>App.razor</code> (<code>index.html</code> in a
+    WebAssembly app). The Blazor templates link it, but setups for some component libraries leave it out. Without it the
+    chart still draws, but tooltips appear as a black box below the chart, series without a <code>Color</code> don't show,
+    animations don't run and a black outline appears on click. The browser console then says the styles are missing.
+    Add the link with your app's assembly name:
+</p>
+<CodeBlock Code="@StylesLinkCode" />
 <h3 id="light-and-dark">Light and dark</h3>
 <p>
     Charts follow the OS's light or dark setting. If your app has no dark mode (the Blazor templates don't), add
@@ -183,6 +191,10 @@
 </p>
 
 @code {
+    private const string StylesLinkCode = """
+        <link rel="stylesheet" href="@Assets["YourApp.styles.css"]" />
+        """;
+
     private sealed record Package(string Id, string Text);
 
     private static readonly Package[] Packages =
