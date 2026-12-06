@@ -9,8 +9,8 @@ public static class RioChartsServiceCollectionExtensions
     /// Registers defaults for every chart in the app, e.g.
     /// <c>builder.Services.AddRioCharts(new RioChartDefaults { Culture = new("sv-SE"), Height = 260 })</c>.
     /// Unlike a cascaded <see cref="RioChartDefaults"/> it reaches every chart whatever its render mode. A setting on the
-    /// chart wins, then a cascaded <see cref="RioChartDefaults"/>, then these. Nothing else needs registering: without
-    /// this call charts use their built-in defaults.
+    /// chart wins, then its <c>Defaults</c> parameter, then a cascaded <see cref="RioChartDefaults"/>, then these.
+    /// Nothing else needs registering: without this call charts use their built-in defaults.
     /// </summary>
     public static IServiceCollection AddRioCharts(this IServiceCollection services, RioChartDefaults defaults)
     {

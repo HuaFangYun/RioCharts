@@ -137,8 +137,9 @@
             whatever its render mode. Nothing else needs registering, and without it charts use their built-in defaults.
         </p>
         <p>
-            To give part of the app other defaults, cascade a <code>RioChartDefaults</code> around it: each setting comes from the chart
-            itself, else the cascade, else the registered defaults. A cascade without <code>IsFixed</code> can be replaced at runtime,
+            To give part of the app other defaults, cascade a <code>RioChartDefaults</code> around it, or pass one to a single chart with
+            its <code>Defaults</code> parameter: each setting comes from the chart itself, else its <code>Defaults</code>, else the
+            cascade, else the registered defaults. A cascade without <code>IsFixed</code> can be replaced at runtime,
             e.g. on a language switch, and the charts follow. A cascade does not reach into components with another render mode, so prefer
             <code>AddRioCharts</code> for app-wide settings. A chart's <code>YAxis</code> replaces the default axis as a whole. Here both
             charts get the Swedish culture, 200 px and a legend at the bottom.
@@ -323,6 +324,12 @@
         <CascadingValue Value="@(new RioChartDefaults { Height = 400 })" IsFixed="true">
             ...
         </CascadingValue>
+
+        @* One chart: pass defaults kept in a field (each setting falls back to the cascade, then the registered ones) *@
+        <RioChart TItem="Reading" Defaults="compact"> ... </RioChart>
+        @code {
+            static readonly RioChartDefaults compact = new() { Height = 120, Legend = new LegendOptions { Mode = LegendMode.Hide } };
+        }
 
         @* A page: its own YAxis wins (with keeps the default's other settings) *@
         @inject RioChartDefaults ChartDefaults

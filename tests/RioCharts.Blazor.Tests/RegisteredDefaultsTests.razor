@@ -41,4 +41,22 @@
         Assert.StartsWith("Diagram med 1 serie", cut.FindAll("desc")[0].TextContent); // the registered culture
         Assert.StartsWith("Chart with 1 series", cut.FindAll("desc")[1].TextContent); // the chart's own culture
     }
+
+    [Fact]
+    public void The_Defaults_parameter_wins_over_a_cascade_and_registered_defaults_setting_by_setting()
+    {
+        var section = new RioChartDefaults { Height = 180, Theme = ChartTheme.Dark };
+        var compact = new RioChartDefaults { Height = 120 };
+
+        var cut = Render(@<CascadingValue Value="section" IsFixed="true">
+            <RioChart TItem="Reading" Items="London" Defaults="compact"><LineSeries Name="A" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+            <RioChart TItem="Reading" Items="London" Defaults="compact" Height="90"><LineSeries Name="B" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>
+        </CascadingValue>);
+
+        var charts = cut.FindAll(".rio-chart");
+        Assert.Contains("height:120px", charts[0].GetAttribute("style"));  // the Defaults parameter's height
+        Assert.Contains("rio-theme-dark", charts[0].ClassName);            // the cascade's theme
+        Assert.StartsWith("Diagram med 1 serie", cut.FindAll("desc")[0].TextContent); // the registered culture
+        Assert.Contains("height:90px", charts[1].GetAttribute("style"));   // the chart's own height
+    }
 }

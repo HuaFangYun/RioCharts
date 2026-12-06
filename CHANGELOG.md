@@ -3,6 +3,15 @@
 All notable changes are listed here. The project is a 1.0 release candidate: the API is
 frozen until 1.0, and breaking changes from earlier previews are called out under **Breaking**.
 
+## Unreleased
+
+### Added
+
+- Blazor: a `Defaults` parameter on `RioChart` takes a `RioChartDefaults` for that chart alone, e.g.
+  `<RioChart Defaults="compact">`, instead of wrapping it in a `<CascadingValue>`. Each setting comes from the chart's
+  own parameter, else `Defaults`, else a cascaded `RioChartDefaults`, else the ones registered with `AddRioCharts`
+  (#101).
+
 ## 1.0.121-rc (2026-12-06)
 
 Sixth release candidate for 1.0: entry animations. One breaking change, the only one during the freeze: `Animate`
