@@ -16,14 +16,14 @@
     <a href="dashboards">chart editor</a>.
 </p>
 
-<h2 id="first">A first definition</h2>
+<Heading Id="first" Title="A first definition" />
 <p>
     A definition names a <strong>dataset</strong> and, for each series, the <strong>fields</strong> (columns) that go along the x axis and
     up the y axis. Everything else has a default. This one sums the revenue per month and draws it as a line.
 </p>
 <DefinitionExample Title="Revenue per month" Json="@Minimal" />
 
-<h2 id="data">Data: datasets and fields</h2>
+<Heading Id="data" Title="Data: datasets and fields" />
 <p>
     The definition holds no data itself. Your app passes in named datasets, tables with one value per row for each field, and the definition
     refers to them by name. Field types (time, number, text) are read from the values. Because only names travel, a definition is small,
@@ -35,7 +35,7 @@
     agent already has. How your app builds datasets is under <a href="definitions#datasets">where the data comes from</a>.
 </p>
 
-<h2 id="types">Chart types</h2>
+<Heading Id="types" Title="Chart types" />
 <p>
     <code>type</code> picks the chart. Most read <code>x</code> and <code>y</code>; some read more fields, such as a range bar's
     <code>start</code> and <code>end</code>. With <code>auto</code>, the chart picks a type from the data: time along x gives a line,
@@ -58,7 +58,7 @@
     <tr><td><code>treemap</code>, <code>radar</code>, <code>map</code>, <code>mapBubble</code></td><td>Nested groups (<code>path</code>), spokes, countries, and places by <code>latitude</code> and <code>longitude</code>.</td></tr>
 </table>
 
-<h2 id="shaping">Shaping the data</h2>
+<Heading Id="shaping" Title="Shaping the data" />
 <p>
     A series can reshape its rows before it draws, so the data can stay as it is stored:
 </p>
@@ -75,7 +75,7 @@
     <Description><p>Monthly rows summed per category, sorted, the top three kept, laid sideways.</p></Description>
 </DefinitionExample>
 
-<h2 id="layout">Axes, legend and annotations</h2>
+<Heading Id="layout" Title="Axes, legend and annotations" />
 <p>
     The rest is the same model as the Blazor components: axis titles, formats and ranges (<code>x</code>, <code>y</code> and more vertical
     axes in <code>yAxes</code>), the <code>legend</code>, the <code>tooltip</code>, reference lines and bands in <code>annotations</code>, and the
@@ -83,7 +83,7 @@
 </p>
 <DefinitionExample Title="Two axes and a goal line" Json="@TwoAxes" />
 
-<h2 id="errors">Errors that say what to do</h2>
+<Heading Id="errors" Title="Errors that say what to do" />
 <p>
     A definition is checked when it is read and again when it meets the data. Each error names the path to the problem and what is valid, so
     a person or an agent can fix it and try again. Small slips are read anyway, with a warning: <code>"timeBucket": "daily"</code> means day,
@@ -91,7 +91,7 @@
 </p>
 <DefinitionExample Title="A definition with errors" Json="@WithErrors" Height="120" />
 
-<h2 id="versions">Saved definitions keep working</h2>
+<Heading Id="versions" Title="Saved definitions keep working" />
 <p>
     A definition can say which format it is in: <code>"version": 1</code>. It is optional (missing means 1), and
     <code>ChartDefinitionJson.Serialize</code> writes it. Every RioCharts 1.x reads version 1 definitions: fields, chart type names,
@@ -99,7 +99,7 @@
     every later 1.x. A definition from a newer version is still read, with a warning, and fields this version does not know are left out.
 </p>
 
-<h2 id="datasets">Where the data comes from</h2>
+<Heading Id="datasets" Title="Where the data comes from" />
 <p>
     Build datasets from your own rows, from CSV, or let an <code>IChartDataSource</code> load them when a definition asks
     (e.g. <code>FolderDataSource</code> for a folder of CSV and JSON files). An optional description tells an agent what the data means.

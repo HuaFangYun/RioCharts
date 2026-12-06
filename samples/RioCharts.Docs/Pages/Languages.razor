@@ -44,7 +44,7 @@
     </ChildContent>
 </Example>
 
-<h2>Changing texts</h2>
+<Heading Title="Changing texts" />
 <p>
     <code>ChartTexts</code> holds the texts. Change the ones you want with <code>with</code>; the rest stay as they are. Give it to one chart
     with <code>Texts</code>:
@@ -57,14 +57,14 @@
 </p>
 <CodeBlock Code="@CascadeCode" />
 
-<h2>Adding a language</h2>
+<Heading Title="Adding a language" />
 <p>
     Register a language once at startup and every chart with that culture uses it. A registered language takes precedence over a built-in
     one, so you can also replace the built-in Swedish with your own wording. Texts you leave out fall back to English.
 </p>
 <CodeBlock Language="csharp" Code="@RegisterCode" />
 
-<h2>From resx files or IStringLocalizer</h2>
+<Heading Title="From resx files or IStringLocalizer" />
 <p>
     If your app already translates with resource files, <code>ChartTexts.From</code> reads the texts by key. The keys are the property names
     in the table below (also in <code>ChartTexts.Keys</code>). Keys your resources don't have keep the fallback text, here the built-in
@@ -82,14 +82,14 @@
     from <code>Culture</code>).
 </p>
 
-<h2>Templates</h2>
+<Heading Title="Templates" />
 <p>
     Some texts are templates: <code>{0}</code>, <code>{1}</code>… are filled in. A text with a count can have two forms separated by
     <code>|</code>: the first is used when the count is 1, so <code>"{0}: {1} value|{0}: {1} values"</code> reads "Web: 1 value" or "Web:
     48 values". A template that cannot be filled in (a stray brace) falls back to English instead of breaking the chart.
 </p>
 
-<h2>All texts</h2>
+<Heading Title="All texts" />
 <div class="table-scroll">
     <table class="docs texts-table">
         <tr><th>Key</th><th>English</th><th>@CultureLabel</th></tr>

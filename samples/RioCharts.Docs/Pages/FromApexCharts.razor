@@ -15,7 +15,7 @@
     server and from JSON), so some features you rely on may never be here.
 </div>
 
-<h2>The main difference</h2>
+<Heading Title="The main difference" />
 <p>
     Blazor-ApexCharts wraps the ApexCharts JavaScript library: your options go to JavaScript, which lays out and draws the chart.
     RioCharts lays out the chart in .NET and renders SVG through Blazor; a small JS module only measures text and handles the pointer.
@@ -23,12 +23,12 @@
     <code>Items</code> draws the chart again, and the same layout renders on the server (PNG/SVG export) and from JSON definitions.
 </p>
 
-<h2>Side by side</h2>
+<Heading Title="Side by side" />
 <p>Order value per country, summed, as bars.</p>
 <CodeBlock Language="razor" Code="@ApexCode" />
 <CodeBlock Language="razor" Code="@RioCode" />
 
-<h2>Concepts</h2>
+<Heading Title="Concepts" />
 <table class="docs">
     <tr><th>Blazor-ApexCharts</th><th>RioCharts</th></tr>
     <tr><td><code>AddApexCharts(o =&gt; o.GlobalOptions = ...)</code>, <code>IApexChartService</code></td><td>Optional: <code>builder.Services.AddRioCharts(new RioChartDefaults { Culture = ..., Height = ... })</code> for app-wide defaults; a cascaded <code>RioChartDefaults</code> for part of the app, or to change them at runtime (the charts follow). Theme switches need no call: colors follow the page's theme (a few component libraries need a class, see <a href="component-libraries">Component libraries</a>). See <a href="getting-started">Getting started</a>.</td></tr>
@@ -56,7 +56,7 @@
     <tr><td>Zooming, showing and hiding series from code</td><td><code>ZoomToAsync</code>, <code>ResetZoomAsync</code>, <code>ShowSeriesAsync</code>, <code>HideSeriesAsync</code>, <code>ToggleSeriesAsync</code>, <code>HighlightSeriesAsync</code>.</td></tr>
 </table>
 
-<h2>What else is different</h2>
+<Heading Title="What else is different" />
 <ul>
     <li>Series render nothing themselves; the chart lays them out together. Selectors run once per data change, not per render.</li>
     <li>Large data is downsampled (LTTB) and can draw on a canvas layer (<code>SeriesLayer="SeriesLayer.Canvas"</code>); see <a href="large-data">Large data</a>.</li>
