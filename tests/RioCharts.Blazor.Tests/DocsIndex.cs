@@ -315,7 +315,7 @@ internal static partial class DocsIndex
     [GeneratedRegex("(?<![\\w@:.-])([A-Z][A-Za-z0-9]*)=\"([^\"]*)\"")]
     private static partial Regex AttributeRegex();
 
-    [GeneratedRegex("""<a class="tile" href="([^"]+)">.*?<span class="tile-label">(.*?)<span""", RegexOptions.Singleline)]
+    [GeneratedRegex("""<a class="tile" href="([^"]+)"[^>]*>.*?<span class="tile-label">(.*?)<span""", RegexOptions.Singleline)]
     private static partial Regex GalleryTileRegex();
 
     [GeneratedRegex("<[^>]+>")]

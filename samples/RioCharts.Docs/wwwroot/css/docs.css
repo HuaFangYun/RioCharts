@@ -3122,3 +3122,43 @@ p.ref-examples {
     font-family: var(--doc-sans);
     font-size: 12px;
 }
+
+/* ----- Gallery filters ----- */
+
+.gallery-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 18px;
+}
+
+.site .doc .gallery-filters button.filter-chip {
+    padding: 5px 12px;
+    border: 1px solid var(--doc-border);
+    border-radius: 999px;
+    background: var(--doc-surface);
+    color: var(--doc-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.site .doc .gallery-filters button.filter-chip:hover {
+    border-color: var(--doc-border-strong);
+    color: var(--doc-text);
+}
+
+.site .doc .gallery-filters button.filter-chip[aria-pressed="true"] {
+    border-color: var(--doc-accent);
+    background: var(--doc-accent-soft);
+    color: var(--doc-accent);
+}
+
+/* A tile shows when its data-family has the grid's data-filter; an empty filter shows all. */
+.chart-gallery[data-filter="time"] .tile:not([data-family~="time"]),
+.chart-gallery[data-filter="compare"] .tile:not([data-family~="compare"]),
+.chart-gallery[data-filter="part"] .tile:not([data-family~="part"]),
+.chart-gallery[data-filter="distribution"] .tile:not([data-family~="distribution"]),
+.chart-gallery[data-filter="single"] .tile:not([data-family~="single"]),
+.chart-gallery[data-filter="maps"] .tile:not([data-family~="maps"]) {
+    display: none;
+}

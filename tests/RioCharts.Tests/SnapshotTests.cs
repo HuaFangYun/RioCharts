@@ -50,9 +50,9 @@ public class SnapshotTests
     private static SeriesData Ranges(params (string Row, double From, double To)[] periods) =>
         SeriesData.FromRanges(periods, p => p.Row, p => new DateTime(2026, 3, 2).AddHours(p.From), p => new DateTime(2026, 3, 2).AddHours(p.To));
 
-    private sealed record Case(ChartDefinition Spec, Dictionary<string, SeriesData> Data, double Width = 640, double Height = 320, string Culture = "", (double, double)? XRange = null);
+    internal sealed record Case(ChartDefinition Spec, Dictionary<string, SeriesData> Data, double Width = 640, double Height = 320, string Culture = "", (double, double)? XRange = null);
 
-    private static readonly Dictionary<string, Case> Cases = new()
+    internal static readonly Dictionary<string, Case> Cases = new()
     {
         ["line-time"] = new(new ChartDefinition
         {
