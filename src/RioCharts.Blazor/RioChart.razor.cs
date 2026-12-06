@@ -262,6 +262,13 @@ public partial class RioChart<TItem> : IChartContext
     /// </summary>
     [Parameter] public ChartTheme Theme { get; set; }
 
+    /// <summary>
+    /// Shared settings for this chart, e.g. <c>Defaults="compact"</c> with a <see cref="RioChartDefaults"/> kept in a
+    /// field and passed to several charts. Each setting comes from the chart's own parameter, else these, else a
+    /// cascaded <see cref="RioChartDefaults"/>, else the ones registered with <c>AddRioCharts</c>.
+    /// </summary>
+    [Parameter] public RioChartDefaults? Defaults { get; set; }
+
     private string ContainerClass => "rio-chart"
         + Theme switch
         {
@@ -431,8 +438,8 @@ public partial class RioChart<TItem> : IChartContext
         }
     }
 
-    /// <summary>Defaults for every chart below, cascaded by the app (see <see cref="RioChartDefaults"/>).</summary>
-    [CascadingParameter] private RioChartDefaults? Defaults { get; set; }
+    // Defaults for every chart below, cascaded by the app (see RioChartDefaults).
+    [CascadingParameter] private RioChartDefaults? CascadedDefaults { get; set; }
 
     [Inject] private IServiceProvider Services { get; set; } = null!;
 
@@ -467,67 +474,68 @@ public partial class RioChart<TItem> : IChartContext
     // parameter set, so a changed default reaches charts that do not set the parameter themselves.
     private void ApplyDefaults(ParameterView parameters)
     {
-        // Each setting on its own: the cascaded defaults' value, else the registered one (AddRioCharts), else built in.
-        var (d, r) = (Defaults, RegisteredDefaults);
+        // Each setting on its own: the Defaults parameter, else the cascaded defaults, else the registered ones
+        // (AddRioCharts), else built in.
+        var (p, d, r) = (Defaults, CascadedDefaults, RegisteredDefaults);
         bool Unset<T>(string name) => !parameters.TryGetValue<T>(name, out _);
         if (Unset<double>(nameof(Height)))
         {
-            Height = d?.Height ?? r?.Height ?? 300;
+            Height = p?.Height ?? d?.Height ?? r?.Height ?? 300;
         }
 
         if (Unset<CultureInfo?>(nameof(Culture)))
         {
-            Culture = d?.Culture ?? r?.Culture;
+            Culture = p?.Culture ?? d?.Culture ?? r?.Culture;
         }
 
         if (Unset<string?>(nameof(TimeZone)))
         {
-            TimeZone = d?.TimeZone ?? r?.TimeZone;
+            TimeZone = p?.TimeZone ?? d?.TimeZone ?? r?.TimeZone;
         }
 
         if (Unset<UnspecifiedTimes?>(nameof(UnspecifiedTimes)))
         {
-            UnspecifiedTimes = d?.UnspecifiedTimes ?? r?.UnspecifiedTimes;
+            UnspecifiedTimes = p?.UnspecifiedTimes ?? d?.UnspecifiedTimes ?? r?.UnspecifiedTimes;
         }
 
         if (Unset<AxisOptions?>(nameof(XAxis)))
         {
-            XAxis = d?.XAxis ?? r?.XAxis;
+            XAxis = p?.XAxis ?? d?.XAxis ?? r?.XAxis;
         }
 
         if (Unset<AxisOptions?>(nameof(YAxis)))
         {
-            YAxis = d?.YAxis ?? r?.YAxis;
+            YAxis = p?.YAxis ?? d?.YAxis ?? r?.YAxis;
         }
 
         if (Unset<LegendOptions?>(nameof(Legend)))
         {
-            Legend = d?.Legend ?? r?.Legend;
+            Legend = p?.Legend ?? d?.Legend ?? r?.Legend;
         }
 
         if (Unset<TooltipOptions?>(nameof(Tooltip)))
         {
-            Tooltip = d?.Tooltip ?? r?.Tooltip;
+            Tooltip = p?.Tooltip ?? d?.Tooltip ?? r?.Tooltip;
         }
 
         if (Unset<ChartAnimation>(nameof(Animation)))
         {
-            Animation = d?.Animation ?? r?.Animation ?? ChartAnimation.Fade;
+            Animation = p?.Animation ?? d?.Animation ?? r?.Animation ?? ChartAnimation.Fade;
         }
 
         if (Unset<bool?>(nameof(KeyboardNavigation)))
         {
-            KeyboardNavigation = d?.KeyboardNavigation ?? r?.KeyboardNavigation;
+            KeyboardNavigation = p?.KeyboardNavigation ?? d?.KeyboardNavigation ?? r?.KeyboardNavigation;
         }
 
         if (Unset<string?>(nameof(Class)))
         {
-            Class = d?.Class ?? r?.Class;
+            Class = p?.Class ?? d?.Class ?? r?.Class;
         }
 
         if (Unset<ChartTheme>(nameof(Theme)))
         {
-            Theme = d?.Theme ?? r?.Theme ?? ChartTheme.Auto;
+            Theme = p?.Theme ?? d?.Theme ?? r?.Theme ?? ChartTheme.Auto;
         }
     }
 

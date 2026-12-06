@@ -52,7 +52,7 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 - Size: the chart fills its container's width; `Height` is 300 px by default.
 - Number formats are .NET format strings (`Format="#,0 €"`, `"0.0 °C"`, `"0'%'"`) in the chart's `Culture` (default: the current culture). A series without `Format` uses its axis' `Format` in tooltips, data labels and the screen reader text, so setting it on the axis alone is enough; a series' `Format` never changes the axis. Ticks are never closer than the format can tell apart (`"#,0"` gives whole numbers).
 - Labels a format string cannot write (bytes as KB/MB/GB, durations): `YAxis="@(new AxisOptions { LabelFormatter = v => ... })"`, a `Func<double, string>` that also writes the tooltips of series without a `Format`. Keep the values unscaled. For 1024-based units add `TickBase = 1024`, so ticks land on 20 MB, 40 MB rather than 47.7 MB.
-- Settings shared by every chart (Culture, TimeZone, Height, Legend, Tooltip, XAxis, YAxis, Animation, Class): register them once in Program.cs, `builder.Services.AddRioCharts(new RioChartDefaults { Culture = ..., Height = 260 })` (optional; reaches every render mode). A cascaded `RioChartDefaults` (`<CascadingValue Value="sectionDefaults">`) overrides it for part of the app, or changes at runtime. Each setting: the chart's own parameter, else the cascade, else the registered one. A chart's `YAxis` replaces the default axis as a whole (`defaults.YAxis with { Title = "kWh" }` keeps the rest).
+- Settings shared by every chart (Culture, TimeZone, Height, Legend, Tooltip, XAxis, YAxis, Animation, Class): register them once in Program.cs, `builder.Services.AddRioCharts(new RioChartDefaults { Culture = ..., Height = 260 })` (optional; reaches every render mode). A cascaded `RioChartDefaults` (`<CascadingValue Value="sectionDefaults">`) overrides it for part of the app, or changes at runtime; `Defaults="compact"` on a chart passes a `RioChartDefaults` to that chart alone. Each setting: the chart's own parameter, else its `Defaults`, else the cascade, else the registered one. A chart's `YAxis` replaces the default axis as a whole (`defaults.YAxis with { Title = "kWh" }` keeps the rest).
 - Colors: CSS colors or theme variables, e.g. `Color="#2563eb"` or `Color="--rio-negative"`. The palette and light/dark theme come from CSS variables (`--rio-series-1` ... `--rio-series-10`, `--rio-text`, ...). The dark theme follows the OS, or an ancestor with `data-theme="dark"`, Bootstrap's `data-bs-theme="dark"` or class `dark` (and `light` the same way), so an app's theme toggle works without extra code. A chart's `Theme` (`ChartTheme.Auto` default, `Light`, `Dark`; also in `RioChartDefaults`) wins over the page and the OS. Charts work with any component library; only dark mode may need a class. Tested in a Blazor Web App (details on the docs site's Component libraries page): BootstrapBlazor works as it is (it sets `data-bs-theme` on `<html>`). MudBlazor and Radzen need class `rio-theme-dark` or `rio-theme-light` on a wrapper in `MainLayout.razor` around the layout and the providers (`<div class="@(dark ? "rio-theme-dark" : "rio-theme-light")">`), from MudBlazor's `IsDarkMode`, or for Radzen `ThemeService.Theme` ending in `dark` (re-render on `ThemeChanged`). Ant Design Blazor draws modals at the end of `<body>`, so put the class on `<html>` with `JS.InvokeVoidAsync("document.documentElement.classList.toggle", "rio-theme-dark", dark)` (and `rio-theme-light` with `!dark`) where the app switches its stylesheet. Fluent UI Blazor (v5) sets `data-theme="dark"` itself; only its Light mode on a dark OS needs `rio-theme-light` on a wrapper around `FluentLayout` and `<FluentProviders />` while the mode is Light. Blazorise has no dark switch: set Bootstrap's `data-bs-theme` on `<html>` (`data-bs-theme="light"` in `App.razor` for a light-only app).
 - Namespaces beyond the two usings: `RioCharts.Core.Data` (`SeriesData`, `SeriesBuffer`), `RioCharts.Core.Definitions` (`ChartDataset`, `ChartDefinitionJson`).
 
@@ -334,6 +334,7 @@ A chart. Series are added as child components: `<RioChart Items="readings"><Line
 - `Animation`: `ChartAnimation` = `ChartAnimation.Fade` — How much the chart moves. `ChartAnimation.Fade` (default): a series fades in when it appears (when the chart is first drawn, and when a series is added or shown again from the legend), and the tooltip, buttons and dimmed series fade. `ChartAnimation.Entry`: a series moves in when it appears (bars grow, lines and areas are drawn from left to right, pies turn in). `ChartAnimation.None`: nothing moves. Charts don't animate data changes, zoom or streaming. When the user asks for reduced motion, `Entry` becomes a fade and `Fade` nothing. The CSS variables `--rio-enter-duration` (the fade, default `0.35s`) and `--rio-animation-duration` (entry, default `0.7s`) change their length; `0s` turns them off.
 - `Class`: `string?` — Extra CSS class on the container.
 - `Theme`: `ChartTheme` — Light or dark colors. `ChartTheme.Auto` (default) follows the page's theme, else the OS; `Light` suits an app without a dark mode (set it for every chart with `AddRioCharts`), and an app with its own switch can pass `Theme="@(dark ? ChartTheme.Dark : ChartTheme.Light)"`.
+- `Defaults`: `RioChartDefaults?` — Shared settings for this chart, e.g. `Defaults="compact"` with a `RioChartDefaults` kept in a field and passed to several charts. Each setting comes from the chart's own parameter, else these, else a cascaded `RioChartDefaults`, else the ones registered with `AddRioCharts`.
 - `Definition`: `ChartDefinition?` — A chart definition (e.g. from JSON or an AI agent) instead of child components: series read their x and y fields from `RioChart.Datasets` or the definition's inline data. Layout options such as Height, Culture and HiddenSeries still come from the component.
 - `Datasets`: `IReadOnlyDictionary<string, ChartDataset>?` — Datasets that a `RioChart.Definition` refers to, by name.
 - `Selection`: `ChartSelectionMode` — What the user can select: points (click) or an x range (drag). Default none. Selections from code (`RioChart.SelectedItems`, `RioChart.SelectedRange`, `RioChart.SelectItemsAsync`) show either way. Points need items (not columnar data). Drawn on vertical cartesian charts.
@@ -903,6 +904,23 @@ Whether a chart is drawn in its light or dark colors.
 - `Light` — Always the light colors, whatever the page or the OS says.
 - `Dark` — Always the dark colors, whatever the page or the OS says.
 
+#### `RioChartDefaults` (record, RioCharts.Blazor)
+
+Settings shared by charts instead of repeated on each one, e.g. `new RioChartDefaults { Culture = new("sv-SE"), TimeZone = "Europe/Stockholm", Height = 260 }`. Register them for the whole app in Program.cs with `builder.Services.AddRioCharts(defaults)` (reaches every render mode), and/or cascade them to part of the app with `<CascadingValue Value="defaults" IsFixed="true">` (a cascade does not cross into components with another render mode). Each setting comes from the chart's own parameter, else the cascaded defaults, else the registered ones, else the built-in default; null leaves it to the next. A chart's `YAxis` replaces the default axis as a whole: write `defaults.YAxis with { Title = "kWh" }` to change one setting. A non-fixed cascade can be replaced at runtime (e.g. on a language switch) and the charts follow.
+
+- `Height`: `double?` — Height in pixels. Null: 300.
+- `Culture`: `CultureInfo?` — Culture for labels. Null: the current culture.
+- `TimeZone`: `string?` — Display time zone: "UTC", "local" or an IANA id such as "Europe/Stockholm". Null: times are shown as given.
+- `UnspecifiedTimes`: `UnspecifiedTimes?` — With a TimeZone: how DateTime values with Kind Unspecified are read.
+- `XAxis`: `AxisOptions?` — The horizontal axis, e.g. its format.
+- `YAxis`: `AxisOptions?` — The primary vertical axis, e.g. its format or grid lines.
+- `Legend`: `LegendOptions?` — Legend settings, e.g. `new LegendOptions { Position = LegendPosition.Bottom }`.
+- `Tooltip`: `TooltipOptions?` — Tooltip settings.
+- `Animation`: `ChartAnimation?` — How much every chart moves, e.g. `ChartAnimation.None`. Null: `ChartAnimation.Fade`.
+- `KeyboardNavigation`: `bool?` — Keyboard navigation of points. Null: on for charts that are not compact.
+- `Class`: `string?` — Extra CSS class on every chart's container.
+- `Theme`: `ChartTheme?` — Light or dark charts, e.g. `ChartTheme.Light` in an app without a dark mode. Null: `ChartTheme.Auto`.
+
 #### `ChartDefinition` (record, RioCharts.Core)
 
 The chart model. Plain, serializable data: Razor components and (later) JSON definitions both compile to this. Data is not part of the definition; it is passed separately by series id.
@@ -1131,23 +1149,6 @@ Where an annotation label sits along its line or band.
 - `Start` — At the start: the left of a horizontal line, the bottom of a vertical line.
 - `Middle` — In the middle.
 - `End` — At the end: the right of a horizontal line, the top of a vertical line.
-
-#### `RioChartDefaults` (record, RioCharts.Blazor)
-
-Settings shared by charts instead of repeated on each one, e.g. `new RioChartDefaults { Culture = new("sv-SE"), TimeZone = "Europe/Stockholm", Height = 260 }`. Register them for the whole app in Program.cs with `builder.Services.AddRioCharts(defaults)` (reaches every render mode), and/or cascade them to part of the app with `<CascadingValue Value="defaults" IsFixed="true">` (a cascade does not cross into components with another render mode). Each setting comes from the chart's own parameter, else the cascaded defaults, else the registered ones, else the built-in default; null leaves it to the next. A chart's `YAxis` replaces the default axis as a whole: write `defaults.YAxis with { Title = "kWh" }` to change one setting. A non-fixed cascade can be replaced at runtime (e.g. on a language switch) and the charts follow.
-
-- `Height`: `double?` — Height in pixels. Null: 300.
-- `Culture`: `CultureInfo?` — Culture for labels. Null: the current culture.
-- `TimeZone`: `string?` — Display time zone: "UTC", "local" or an IANA id such as "Europe/Stockholm". Null: times are shown as given.
-- `UnspecifiedTimes`: `UnspecifiedTimes?` — With a TimeZone: how DateTime values with Kind Unspecified are read.
-- `XAxis`: `AxisOptions?` — The horizontal axis, e.g. its format.
-- `YAxis`: `AxisOptions?` — The primary vertical axis, e.g. its format or grid lines.
-- `Legend`: `LegendOptions?` — Legend settings, e.g. `new LegendOptions { Position = LegendPosition.Bottom }`.
-- `Tooltip`: `TooltipOptions?` — Tooltip settings.
-- `Animation`: `ChartAnimation?` — How much every chart moves, e.g. `ChartAnimation.None`. Null: `ChartAnimation.Fade`.
-- `KeyboardNavigation`: `bool?` — Keyboard navigation of points. Null: on for charts that are not compact.
-- `Class`: `string?` — Extra CSS class on every chart's container.
-- `Theme`: `ChartTheme?` — Light or dark charts, e.g. `ChartTheme.Light` in an app without a dark mode. Null: `ChartTheme.Auto`.
 
 #### `ExportFormat` (enum, RioCharts.Blazor)
 
