@@ -1,0 +1,146 @@
+@* Search: a header button (Ctrl+K or "/" opens it, see RioCharts.Docs.lib.module.js) and a dialog over the page.
+   Finds pages, sections, Gallery charts, components and parameters in DocsIndex, all in the browser. *@
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<button class="search-button" type="button" @onclick="Open" aria-label="Search the docs" aria-keyshortcuts="Control+K">
+    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M13.2 13.2l3.6 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+    <span class="search-label">Search</span>
+    <kbd>Ctrl K</kbd>
+</button>
+
+@if (_open)
+{
+    <div class="search-backdrop" @onclick="Close">
+        <div class="search-dialog" role="dialog" aria-modal="true" aria-label="Search the docs" @onclick:stopPropagation="true">
+            <div class="search-field">
+                <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="1.7" /><path d="M13.2 13.2l3.6 3.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
+                <input @ref="_input" type="search" placeholder="Search pages, examples, components and parameters" autocomplete="off" spellcheck="false"
+                       role="combobox" aria-expanded="@(_results.Count > 0 ? "true" : "false")" aria-controls="search-results" aria-autocomplete="list"
+                       aria-activedescendant="@(_results.Count > 0 ? $"search-result-{_active}" : null)"
+                       value="@_query" @oninput="OnInput" @onkeydown="OnKeyDown" />
+                <button class="search-close" type="button" @onclick="Close" aria-label="Close search"><kbd>Esc</kbd></button>
+            </div>
+
+            @if (_results.Count > 0)
+            {
+                <ul class="search-results" id="search-results" role="listbox" aria-label="Results">
+                    @for (var i = 0; i < _results.Count; i++)
+                    {
+                        var index = i;
+                        var item = _results[i];
+                        <li id="search-result-@i" role="option" aria-selected="@(i == _active ? "true" : "false")" class="@(i == _active ? "active" : null)"
+                            @onmousemove="() => _active = index">
+                            <a href="@item.Href" @onclick="Close" tabindex="-1">
+                                <span class="search-kind kind-@item.Kind.ToString().ToLowerInvariant()">@KindText(item.Kind)</span>
+                                <span class="search-main">
+                                    <span class="search-title">@item.Title</span>
+                                    @if (item.Context.Length > 0)
+                                    {
+                                        <span class="search-context">@item.Context</span>
+                                    }
+                                    @if (item.Text.Length > 0)
+                                    {
+                                        <span class="search-text">@item.Text</span>
+                                    }
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+            else if (_query.Trim().Length > 0)
+            {
+                <p class="search-empty">Nothing found for “@_query.Trim()”. Try a chart name, a feature or a parameter, like <i>stacked</i>, <i>tooltip</i> or <i>Curve</i>.</p>
+            }
+            else
+            {
+                <p class="search-empty">Find a chart, an example, a component or a parameter, like <i>donut</i>, <i>zoom</i>, <i>LineSeries</i> or <i>Curve</i>.</p>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private bool _open;
+    private bool _focus;
+    private bool _reveal;
+    private string _query = "";
+    private int _active;
+    private List<DocsIndex.Item> _results = [];
+    private ElementReference _input;
+
+    private void Open()
+    {
+        _open = true;
+        _focus = true;
+    }
+
+    private void Close()
+    {
+        _open = false;
+        _query = "";
+        _results = [];
+        _active = 0;
+    }
+
+    private void OnInput(ChangeEventArgs e)
+    {
+        _query = e.Value?.ToString() ?? "";
+        _results = DocsIndex.Search(_query);
+        _active = 0;
+    }
+
+    private void OnKeyDown(KeyboardEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case "ArrowDown" when _results.Count > 0:
+                _active = (_active + 1) % _results.Count;
+                _reveal = true;
+                break;
+            case "ArrowUp" when _results.Count > 0:
+                _active = (_active - 1 + _results.Count) % _results.Count;
+                _reveal = true;
+                break;
+            case "Enter" when _results.Count > 0:
+                var href = _results[_active].Href;
+                Close();
+                Nav.NavigateTo(href);
+                break;
+            case "Escape":
+                Close();
+                break;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (_focus && _open)
+            {
+                _focus = false;
+                await _input.FocusAsync();
+            }
+
+            if (_reveal)
+            {
+                _reveal = false;
+                await JS.InvokeVoidAsync("rioDocs.reveal", $"search-result-{_active}");
+            }
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    private static string KindText(IndexKind kind) => kind switch
+    {
+        IndexKind.Page => "Page",
+        IndexKind.Section => "Section",
+        IndexKind.Chart => "Chart",
+        IndexKind.Component => "Component",
+        _ => "Parameter",
+    };
+}

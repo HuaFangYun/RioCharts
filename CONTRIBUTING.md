@@ -30,12 +30,15 @@ dotnet run --project samples/RioCharts.RenderModes/RioCharts.RenderModes --launc
 
 Stop the running demo before rebuilding; it locks the library DLLs.
 
-Two kinds of tests compare against files in the repository:
+Three kinds of tests compare against files in the repository:
 
 - **Visual snapshots** (`tests/RioCharts.Tests/Snapshots/`): SVGs of reference charts. A layout
   change that alters one fails with `name.received.svg` next to it.
 - **The agent guide** (`samples/RioCharts.Docs/wwwroot/llms-full.txt`), built from
   `docs/llms/guide.md`, the example components and the XML docs of every component parameter.
+- **The docs site's index** (`samples/RioCharts.Docs/Layout/DocsIndex.g.cs`): every page's sections
+  ("On this page") and what search finds, read from the pages' `<Heading>` and `<Example>` titles, the
+  Gallery's tiles and the components used in examples. A new or renamed example fails it.
 
 Look at the difference, then accept it with `RIOCHARTS_ACCEPT_SNAPSHOTS=1 dotnet test` and review
 the diff before committing.

@@ -15,6 +15,7 @@
         <a class="badge" href="https://github.com/joadan/RioCharts/blob/master/CHANGELOG.md" target="_blank" rel="noopener"
            title="@BadgeTitle">@(LibraryVersion.PackageVersion is { Length: > 0 } version ? $"v{version}" : "preview")</a>
         <span class="spacer"></span>
+        <DocsSearch />
         <nav class="header-nav">
             <a href="getting-started">Docs</a>
             <a href="gallery">Examples</a>
@@ -79,6 +80,18 @@
 
                 <SiteFooter />
             </main>
+
+            @if (_page is { Sections.Length: >= 3 } page)
+            {
+                @* Filled from DocsIndex, so it is in the prerendered HTML too; the module marks the section in view. *@
+                <nav class="toc" aria-label="On this page">
+                    <div class="toc-title">On this page</div>
+                    @foreach (var section in page.Sections)
+                    {
+                        <a class="toc-level-@section.Level" href="@(page.Href)#@(section.Anchor)">@section.Title</a>
+                    }
+                </nav>
+            }
         </div>
     }
 </div>
@@ -108,11 +121,15 @@
     private bool _menuOpen;
     private int _index;
 
+    private IndexPage? _page;
+
     private bool IsHome => _index == 0;
 
     protected override void OnInitialized()
     {
-        _index = DocsNav.IndexOf(Nav.ToBaseRelativePath(Nav.Uri));
+        var path = Nav.ToBaseRelativePath(Nav.Uri);
+        _index = DocsNav.IndexOf(path);
+        _page = DocsIndex.Page(path);
         Nav.LocationChanged += OnLocationChanged;
     }
 
@@ -147,10 +164,12 @@
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
     {
-        var index = DocsNav.IndexOf(Nav.ToBaseRelativePath(e.Location));
+        var path = Nav.ToBaseRelativePath(e.Location);
+        var index = DocsNav.IndexOf(path);
         _menuOpen = false;
         if (index == _index) return;
         _index = index;
+        _page = DocsIndex.Page(path);
         StateHasChanged();
     }
 
