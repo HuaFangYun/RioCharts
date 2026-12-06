@@ -83,6 +83,10 @@ RioCharts.Core.AxisOptions.SeriesColor.get -> bool
 RioCharts.Core.AxisOptions.SeriesColor.init -> void
 RioCharts.Core.AxisOptions.Stacking.get -> RioCharts.Core.StackMode
 RioCharts.Core.AxisOptions.Stacking.init -> void
+RioCharts.Core.AxisOptions.StripeColor.get -> string?
+RioCharts.Core.AxisOptions.StripeColor.init -> void
+RioCharts.Core.AxisOptions.Stripes.get -> bool
+RioCharts.Core.AxisOptions.Stripes.init -> void
 RioCharts.Core.AxisOptions.TickBase.get -> double?
 RioCharts.Core.AxisOptions.TickBase.init -> void
 RioCharts.Core.AxisOptions.Title.get -> string?
@@ -765,6 +769,7 @@ const RioCharts.Core.ThemeTokens.Grid = "--rio-grid" -> string!
 const RioCharts.Core.ThemeTokens.Negative = "--rio-negative" -> string!
 const RioCharts.Core.ThemeTokens.Positive = "--rio-positive" -> string!
 const RioCharts.Core.ThemeTokens.SeriesColorCount = 10 -> int
+const RioCharts.Core.ThemeTokens.Stripe = "--rio-stripe" -> string!
 const RioCharts.Core.ThemeTokens.Surface = "--rio-surface" -> string!
 const RioCharts.Core.ThemeTokens.Text = "--rio-text" -> string!
 const RioCharts.Core.ThemeTokens.TextMuted = "--rio-text-muted" -> string!
