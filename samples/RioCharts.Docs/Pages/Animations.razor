@@ -39,7 +39,7 @@
     </ChildContent>
 </Example>
 
-<h2 id="levels">How much moves</h2>
+<Heading Id="levels" Title="How much moves" />
 <p><code>Animation</code> on a chart, or in <code>RioChartDefaults</code> for every chart:</p>
 <table class="docs">
     <tr><th>Value</th><th>What moves</th></tr>
@@ -48,7 +48,7 @@
     <tr><td><code>ChartAnimation.Entry</code></td><td>The fades, and a series moves in when it appears.</td></tr>
 </table>
 
-<h2 id="entry">What each chart does</h2>
+<Heading Id="entry" Title="What each chart does" />
 <table class="docs">
     <tr><th>Chart</th><th>Entry</th></tr>
     <tr><td>Bars and columns</td><td>Grow from the zero line: up, down for negative values, sideways for horizontal bars. Stacks grow as a whole.</td></tr>
@@ -59,7 +59,7 @@
 </table>
 <p>Data labels appear once the shapes are nearly in place.</p>
 
-<h2 id="updates">When a series moves in</h2>
+<Heading Id="updates" Title="When a series moves in" />
 <p>
     A series moves in when it appears: when the chart is first drawn, when you click its legend item to show it again,
     and when a new series is added. Click a legend item in the example above twice to see it. Slices of a pie that
@@ -71,7 +71,7 @@
     chart would lag behind what you do.
 </p>
 
-<h2 id="reduced-motion">Reduced motion</h2>
+<Heading Id="reduced-motion" Title="Reduced motion" />
 <p>
     When the user asks for reduced motion (<code>prefers-reduced-motion</code>), <code>Entry</code> becomes a fade and
     <code>Fade</code> nothing. There is no setting to override it: it is there for people who get dizzy or distracted
@@ -83,14 +83,14 @@
     don't play, check that setting first.
 </p>
 
-<h2 id="length">Length</h2>
+<Heading Id="length" Title="Length" />
 <p>
     Set <code>--rio-animation-duration</code> (entry, default 0.7 seconds) or <code>--rio-enter-duration</code> (the
     fade, default 0.35 seconds) anywhere above the chart; <code>0s</code> turns it off.
 </p>
 <CodeBlock Code="@SettingsCode" />
 
-<h2 id="prerendering">Prerendering</h2>
+<Heading Id="prerendering" Title="Prerendering" />
 <p>
     A chart that is prerendered on the server stands still until it is interactive, then moves in, so the animation
     plays once. Charts on static server-rendered pages, which never become interactive, move in as the page loads.

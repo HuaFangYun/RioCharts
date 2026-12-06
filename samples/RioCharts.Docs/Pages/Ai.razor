@@ -10,22 +10,22 @@
     <code>render_chart</code> returns it to the agent instead.
 </p>
 
-<h2>Install</h2>
+<Heading Title="Install" />
 <CodeBlock Language="shell" Code="dotnet add package RioCharts.AI --prerelease" />
 <p>It brings in <code>RioCharts.Skia</code> for the images. For a local agent with no app of your own, use <a href="ai#local-agents">riocharts-mcp</a> instead.</p>
 
-<h2>Your data</h2>
+<Heading Title="Your data" />
 <CodeBlock Language="csharp" Code="@DataCode" />
 <p>The tool description lists each dataset with its fields, types and descriptions, the definition format and a few examples. Querying and access control stay in your app.</p>
 
-<h2>Microsoft.Extensions.AI</h2>
+<Heading Title="Microsoft.Extensions.AI" />
 <CodeBlock Language="csharp" Code="@AiCode" />
 
-<h2>MCP server</h2>
+<Heading Title="MCP server" />
 <CodeBlock Language="csharp" Code="@McpCode" />
 <p>Tools: <code>create_chart</code> (returns text and a PNG image), <code>render_chart</code> (PNG or SVG for the agent), <code>list_datasets</code> and <code>get_chart_schema</code>.</p>
 
-<h2>Images for the agent</h2>
+<Heading Title="Images for the agent" />
 <p>
     <code>create_chart</code> shows a chart to the user. When the agent needs the image itself, for a report, an email or a document,
     it calls <code>render_chart</code> with the same definition plus <code>format</code> (<code>png</code> or <code>svg</code>), <code>width</code>,
@@ -34,7 +34,7 @@
 </p>
 <CodeBlock Language="csharp" Code="@RenderCode" />
 
-<h2 id="local-agents">Local agents: riocharts-mcp</h2>
+<Heading Id="local-agents" Title="Local agents: riocharts-mcp" />
 <p>
     For agents on your machine, such as Claude Code, Claude Desktop or GitHub Copilot in VS Code, there is a ready-made MCP server. It runs over stdio,
     so the agent starts it; you write no host app. CSV and JSON files in the <code>--data</code> folder become datasets (read again when they change),
@@ -50,7 +50,7 @@
     with semicolons, as Excel writes them.
 </p>
 
-<h2 id="coding-agents">Coding agents</h2>
+<Heading Id="coding-agents" Title="Coding agents" />
 <p>
     A coding agent (Claude Code, Copilot, Cursor) that adds a chart to your app needs to know a library its model was not trained on.
     RioCharts gives it that in two ways:
@@ -71,7 +71,7 @@
 </ul>
 <CodeBlock Language="razor" Code="@GetRazorCode" />
 
-<h2>From chat to code</h2>
+<Heading Title="From chat to code" />
 <CodeBlock Language="csharp" Code="@RazorCode" />
 
 @code {

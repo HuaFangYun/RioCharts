@@ -92,7 +92,7 @@
     </div>
 </section>
 
-<h2 id="save">Save and load definitions</h2>
+<Heading Id="save" Title="Save and load definitions" />
 <p>
     <code>ChartDefinitionJson.Serialize</code> writes a definition as a short JSON string with <code>"version": 1</code>; keep it per user and
     tile, in whatever store you use. <code>ChartDefinitionJson.Parse</code> reads it back. It is tolerant (synonyms such as
@@ -106,7 +106,7 @@
     version is still drawn, with a warning, without the fields this version does not know.
 </p>
 
-<h2 id="data">Give each user their data</h2>
+<Heading Id="data" Title="Give each user their data" />
 <p>
     A definition refers to data only by name: a dataset and its fields. Your app decides what a name means for this user. Implement
     <code>IChartDataSource</code>: <code>Describe</code> lists the datasets a user may chart (names, fields and descriptions, for field
@@ -120,7 +120,7 @@
 </p>
 <CodeBlock Language="razor" Code="@TileCode" />
 
-<h2 id="editing">Let users edit</h2>
+<Heading Id="editing" Title="Let users edit" />
 <ul>
     <li>
         <strong>A form.</strong> <code>ChartDefinitionJson.Schema()</code> is the JSON schema of a definition, with a description of every option, its
@@ -137,7 +137,7 @@
     </li>
 </ul>
 
-<h2 id="limits">Safe to store what users write</h2>
+<Heading Id="limits" Title="Safe to store what users write" />
 <p>
     A definition is data, never code: there are no expressions or scripts, and field names are only looked up in the datasets you load.
     The parser caps what one definition can ask for (at most @ChartDefinitionJson.MaxSeries series, @ChartDefinitionJson.MaxAnnotations
@@ -145,7 +145,7 @@
     sizes as you would for any user input before you store it.
 </p>
 
-<h2 id="more">More for dashboards</h2>
+<Heading Id="more" Title="More for dashboards" />
 <ul>
     <li><strong>Many charts on a page:</strong> <code>Interactive="false"</code> draws plain SVG with no JS (see <a href="compact">compact charts</a>), and <code>Compact="true"</code> makes KPI tiles and sparklines.</li>
     <li><strong>Linked tiles:</strong> charts with the same <code>Group</code> share the crosshair and, when zoomable, the zoom, for tiles over the same time range.</li>

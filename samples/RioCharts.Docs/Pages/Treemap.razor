@@ -50,7 +50,7 @@
     </ChildContent>
 </Example>
 
-<h2>Good to know</h2>
+<Heading Title="Good to know" />
 <ul>
     <li>Zero and negative values are left out (the chart's screen reader text says how many); a treemap cannot show them as areas.</li>
     <li>A flat list (no separator in the paths) is a one-level treemap; each item gets its own color and the legend stays hidden.</li>
@@ -61,7 +61,7 @@
     <li>Treemaps cannot be mixed with other series types, and only one treemap series is drawn.</li>
 </ul>
 
-<h2>In JSON definitions</h2>
+<Heading Title="In JSON definitions" />
 <p>
     <code>"type": "treemap"</code> with <code>"path": ["continent", "country"]</code> (the groups' fields, outermost first) and the value as
     <code>y</code>; or a single <code>x</code> field that holds the path. Rows with the same path are added up.

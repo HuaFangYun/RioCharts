@@ -1,0 +1,32 @@
+@* A section heading that can be linked to: an id (from the title unless given) and a "#" link that shows on hover. *@
+@inject NavigationManager Nav
+@if (Level == 3)
+{
+    <h3 id="@Anchor" class="heading"><a href="@Href" class="anchor">@Title<span class="anchor-mark" aria-hidden="true">#</span></a></h3>
+}
+else
+{
+    <h2 id="@Anchor" class="heading"><a href="@Href" class="anchor">@Title<span class="anchor-mark" aria-hidden="true">#</span></a></h2>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>The fragment to link to, e.g. "tokens". Null: made from the title.</summary>
+    [Parameter] public string? Id { get; set; }
+
+    /// <summary>2 (default) or 3.</summary>
+    [Parameter] public int Level { get; set; } = 2;
+
+    private string Anchor => Id ?? Slug(Title);
+
+    private string Href => PageHref(Nav, Anchor);
+
+    /// <summary>"Zebra stripes" → "zebra-stripes". The same rule as examples' anchors, so existing links keep working.</summary>
+    internal static string Slug(string title) =>
+        new string(title.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+
+    // The page's own path plus the fragment: a bare "#tokens" resolves against <base href>, i.e. the start page.
+    internal static string PageHref(NavigationManager nav, string anchor) =>
+        nav.ToBaseRelativePath(nav.Uri).Split('#')[0].Split('?')[0] + "#" + anchor;
+}

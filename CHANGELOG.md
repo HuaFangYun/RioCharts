@@ -16,6 +16,8 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   `StripeColor` sets another color and turns them on by itself. The stripes follow the tick values, so they stay put
   when the chart zooms or scrolls. Works on line, area, bar, horizontal bar and range bar charts, and in JSON
   definitions (`"y": { "stripes": true }`) (#102).
+- Docs site: every section heading can be linked to, e.g. `riocharts.com/theming#tokens`: headings get an id and a
+  "#" link on hover, like the examples, and land below the sticky header.
 
 ## 1.0.121-rc (2026-12-06)
 

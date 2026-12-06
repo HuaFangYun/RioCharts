@@ -40,9 +40,7 @@
 
     [Parameter] public bool CodeOpen { get; set; } = true;
 
-    // The page's own path plus the fragment: a bare "#curves" resolves against <base href>,
-    // i.e. the start page.
-    private string Href => Nav.ToBaseRelativePath(Nav.Uri).Split('#')[0].Split('?')[0] + "#" + Anchor;
+    private string Href => Heading.PageHref(Nav, Anchor);
 
-    private string Anchor => Title is null ? "" : new string(Title.ToLowerInvariant().Select(c => char.IsLetterOrDigit(c) ? c : '-').ToArray()).Trim('-');
+    private string Anchor => Title is null ? "" : Heading.Slug(Title);
 }
