@@ -10,7 +10,7 @@
     to set up is dark mode, which most of them switch in a way the chart can't see.
 </p>
 
-<h2 id="summary">At a glance</h2>
+<Heading Id="summary" Title="At a glance" />
 <table class="docs">
     <tr><th>Library</th><th>Version tested</th><th>Dark mode</th></tr>
     <tr><td><a href="component-libraries#mudblazor">MudBlazor</a></td><td>9.14</td><td>Needs a class from <code>IsDarkMode</code>.</td></tr>
@@ -28,7 +28,7 @@
     Do you maintain a component library? See <a href="component-libraries#maintainers">For library maintainers</a>.
 </p>
 
-<h2 id="dark-mode">Why dark mode needs a hand</h2>
+<Heading Id="dark-mode" Title="Why dark mode needs a hand" />
 <p>
     A chart picks its light or dark colors from the OS (<code>prefers-color-scheme</code>), unless an element above it says
     otherwise: <code>data-theme="dark"</code>, Bootstrap's <code>data-bs-theme="dark"</code>, class <code>dark</code>, or
@@ -43,14 +43,14 @@
     put the class on <code>&lt;html&gt;</code> instead.
 </p>
 
-<h2 id="mudblazor">MudBlazor</h2>
+<Heading Id="mudblazor" Title="MudBlazor" />
 <p>
     MudBlazor only changes its own CSS variables, and starts light whatever the OS uses. Set the class from
     <code>IsDarkMode</code>, the light class too, so a dark OS doesn't win.
 </p>
 <CodeBlock Code="@MudBlazorCode" />
 
-<h2 id="antdesign">Ant Design Blazor</h2>
+<Heading Id="antdesign" Title="Ant Design Blazor" />
 <p>
     Ant Design switches to dark by loading its dark stylesheet (<code>ant-design-blazor.dark.css</code>) and sets nothing on
     the page. Its modals are drawn at the end of <code>&lt;body&gt;</code>, outside any wrapper, so set the class on
@@ -58,13 +58,13 @@
 </p>
 <CodeBlock Code="@AntDesignCode" />
 
-<h2 id="bootstrapblazor">BootstrapBlazor</h2>
+<Heading Id="bootstrapblazor" Title="BootstrapBlazor" />
 <p>
     Nothing to do. Its <code>ThemeProvider</code> sets <code>data-bs-theme="light"</code> or <code>"dark"</code> on
     <code>&lt;html&gt;</code>, also in Auto mode, where it follows the OS as it changes.
 </p>
 
-<h2 id="fluentui">Fluent UI Blazor</h2>
+<Heading Id="fluentui" Title="Fluent UI Blazor" />
 <p>
     Dark and System modes work as they are: Fluent UI (version 5) sets <code>data-theme="dark"</code> on the body. Light
     mode removes the attribute instead, so on a dark OS the charts turn dark. Set the light class only while the app is
@@ -73,7 +73,7 @@
 </p>
 <CodeBlock Code="@FluentUiCode" />
 
-<h2 id="radzen">Radzen</h2>
+<Heading Id="radzen" Title="Radzen" />
 <p>
     Radzen switches theme by loading another stylesheet (<code>material-dark</code> for <code>material</code>) and sets
     nothing on the page. Set the class from <code>ThemeService.Theme</code>, and render again on its
@@ -82,7 +82,7 @@
 </p>
 <CodeBlock Code="@RadzenCode" />
 
-<h2 id="blazorise">Blazorise</h2>
+<Heading Id="blazorise" Title="Blazorise" />
 <p>
     Blazorise has no dark mode switch of its own: the page stays light and the charts follow the OS. With the Bootstrap 5
     provider, use Bootstrap's <code>data-bs-theme</code> on <code>&lt;html&gt;</code>, which Bootstrap and the charts both
@@ -90,7 +90,7 @@
 </p>
 <CodeBlock Code="@BlazoriseCode" />
 
-<h2 id="texts">Language of the chart's texts</h2>
+<Heading Id="texts" Title="Language of the chart's texts" />
 <p>
     The chart's own texts (such as "Total" in a donut and what screen readers hear) follow its <code>Culture</code>, or the
     current UI culture when it has none. Some libraries set the UI culture themselves: in our Ant Design app it was the
@@ -98,7 +98,7 @@
     <a href="languages">Languages and texts</a>.
 </p>
 
-<h2 id="maintainers">For library maintainers</h2>
+<Heading Id="maintainers" Title="For library maintainers" />
 <p>
     The fixes on this page all make up for one thing: the library switches to dark without saying so on the page. A
     library that says so lets charts, and any other component that follows the page's theme, match it with no code in the

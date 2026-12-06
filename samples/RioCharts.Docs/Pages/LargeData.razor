@@ -36,7 +36,7 @@
     </ChildContent>
 </Example>
 
-<h2>Guidelines</h2>
+<Heading Title="Guidelines" />
 <ul>
     <li>Use <code>SeriesData.From(times, values)</code> for big series: no per-item selectors, no boxing.</li>
     <li>Downsampling is automatic (twice the plot width, four times on a canvas); set <code>DownsampleThreshold</code> to change it.</li>
@@ -45,7 +45,7 @@
     <li>Update with a new <code>SeriesData</code> or a <code>DataVersion</code>; for streams use a <code>SeriesBuffer</code>.</li>
 </ul>
 
-<h2 id="canvas">Canvas compared with SVG</h2>
+<Heading Id="canvas" Title="Canvas compared with SVG" />
 <p>
     With <code>SeriesLayer.Canvas</code> the series are painted on a canvas laid over the SVG chart; axes, grid, legend, labels and
     annotations stay in SVG. Tooltips, clicks, zoom and pan work the same, since they use the chart's own hit testing. These differ:
