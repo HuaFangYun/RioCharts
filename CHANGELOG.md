@@ -23,6 +23,12 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
 - Docs site: the table is checked. `ChartFeaturesTests` lays out every reference chart with and without each feature
   (data labels, zoom, annotations, horizontal) and fails when a cell says otherwise, or when a chart type has no row.
 - Docs site: the sidebar's Features group is split into Data and axes, Interaction, and Look and output.
+- Docs site: examples for the options that had none: times without a zone (`UnspecifiedTimes`) and grid lines
+  (`GridLines`) on Axes and time; `OnAnnotationChanged`, `LabelPosition` and `ExpandsDomain` (with `Layer` and `YAxisId`)
+  on Annotations; `OnLegendClick` and `Class` are explained where they belong.
+- Docs site: the reference page links a parameter to more of the examples that show it: also when it is set with
+  `@bind-` (which counts for its `Changed` callback too), given as a child tag (`<TooltipTemplate>`), or named in the
+  text of a page that shows the component.
 
 ## 1.0.132-rc (2026-12-06)
 

@@ -31,13 +31,72 @@
 </Example>
 
 <Example Title="Draggable threshold" Code="@DragCode">
-    <Description><p>With <code>Draggable</code>, the user can move a reference line; <code>@@bind-Value</code> receives the new value. Here it sets when to send a high-traffic alert.</p></Description>
+    <Description>
+        <p>
+            With <code>Draggable</code>, the user can move a reference line; <code>@@bind-Value</code> receives the new value. Here it sets
+            when to send a high-traffic alert. <code>OnAnnotationChanged</code> on the chart reports every drag with the line's
+            <code>Id</code>, label and new value: use it for lines made in a loop, or for those in a definition's <code>Annotations</code>.
+        </p>
+    </Description>
     <ChildContent>
-        <RioChart Items="WebSessions" YAxis="Sessions" Height="240">
-            <ReferenceLine @bind-Value="_alertAt" Label="@($"Alert at {_alertAt:#,0} sessions")" Draggable="true" />
+        <RioChart Items="WebSessions" YAxis="Sessions" Height="240" OnAnnotationChanged="e => _dragged = e">
+            <ReferenceLine Id="alert" @bind-Value="_alertAt" Label="@($"Alert at {_alertAt:#,0} sessions")" Draggable="true" />
             <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
-        <p class="note">Alert at @_alertAt.ToString("#,0") sessions per 15 min. Drag the dashed line.</p>
+        <p class="note">
+            Alert at @_alertAt.ToString("#,0") sessions per 15 min. Drag the dashed line.
+            @if (_dragged is { } d)
+            {
+                <span>OnAnnotationChanged: "@d.AnnotationId" moved to @(d.Value is double v ? v.ToString("#,0") : d.Value).</span>
+            }
+        </p>
+    </ChildContent>
+</Example>
+
+<Example Title="Label positions" Code="@LabelCode">
+    <Description>
+        <p>
+            <code>LabelPosition</code> places a line's label along it: <code>LabelPosition.Start</code> (left, or bottom for a line on the
+            x axis), <code>Middle</code> or <code>End</code> (right, or top; the default for lines). A band's label moves across the band
+            the same way, from its left edge (<code>Start</code>, the default for bands) to its right. Move a label away from the data it
+            would cover.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart Items="WebSessions" YAxis="Sessions" Height="240">
+            <ReferenceLine Value="200" Label="Target" LabelPosition="_labelAt" />
+            <ReferenceBand Axis="AnnotationAxis.X" From="_saleStart" To="_saleEnd" Label="Evening sale" LabelPosition="_labelAt" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+        <p class="note">
+            Labels at:
+            <select @bind="_labelAt">
+                <option value="@LabelPosition.Start">Start</option>
+                <option value="@LabelPosition.Middle">Middle</option>
+                <option value="@LabelPosition.End">End</option>
+            </select>
+        </p>
+    </ChildContent>
+</Example>
+
+<Example Title="Lines outside the data" Code="@DomainCode">
+    <Description>
+        <p>
+            A reference line grows the axis so it is always in view; a band does not. <code>ExpandsDomain</code> changes that: with
+            <code>ExpandsDomain="false"</code> a capacity line far above the traffic leaves the axis to the data, and shows only when the
+            data (or a zoom) reaches it. Two more settings every annotation takes: <code>Layer</code> draws it below or above the series
+            (<code>AnnotationLayer.Below</code> is the default for bands, <code>Above</code> for the rest), and <code>YAxisId</code> puts a
+            horizontal line, a point or a callout on another y axis.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart Items="WebSessions" YAxis="Sessions" Height="240">
+            <ReferenceLine Value="600" Label="Server capacity" ExpandsDomain="_expands" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+        <p class="note">
+            <label><input type="checkbox" @bind="_expands" /> Expand the axis to the line (the default)</label>
+        </p>
     </ChildContent>
 </Example>
 
@@ -114,8 +173,33 @@
         """;
 
     private const string DragCode = """
-        <ReferenceLine @bind-Value="alertAt" Label="Alert" Draggable="true" />
+        <RioChart Items="sessions" OnAnnotationChanged="e => dragged = e">
+            <ReferenceLine Id="alert" @bind-Value="alertAt" Label="Alert" Draggable="true" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>
 
-        @code { double alertAt = 220; }
+        @code {
+            double alertAt = 220;
+            AnnotationChangedEventArgs? dragged;   // AnnotationId "alert", Label, Value (a double here)
+        }
+        """;
+
+    private AnnotationChangedEventArgs? _dragged;
+    private LabelPosition _labelAt = LabelPosition.Start;
+    private bool _expands;
+
+    private const string LabelCode = """
+        <RioChart Items="sessions">
+            <ReferenceLine Value="200" Label="Target" LabelPosition="LabelPosition.Start" />
+            <ReferenceBand Axis="AnnotationAxis.X" From="saleStart" To="saleEnd" Label="Evening sale" LabelPosition="LabelPosition.Start" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>
+        """;
+
+    private const string DomainCode = """
+        <RioChart Items="sessions">
+            <ReferenceLine Value="600" Label="Server capacity" ExpandsDomain="false" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>
         """;
 }

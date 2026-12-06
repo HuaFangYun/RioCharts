@@ -70,7 +70,8 @@
 <p>
     Some component libraries switch to dark mode in a way the chart can't see, so the charts keep following the OS. Tell
     them the theme with class <code>rio-theme-dark</code> or <code>rio-theme-light</code> on an element above them, or
-    with <code>Theme="@@(dark ? ChartTheme.Dark : ChartTheme.Light)"</code> on the charts.
+    with <code>Theme="@@(dark ? ChartTheme.Dark : ChartTheme.Light)"</code> on the charts. <code>Class</code> adds your own CSS class
+    to a chart's container, e.g. to give it the library's card styles or to scope your own <code>--rio-*</code> tokens to it.
     <a href="component-libraries">Component libraries</a> shows what MudBlazor, Ant Design, BootstrapBlazor, Fluent UI,
     Radzen and Blazorise each need.
 </p>

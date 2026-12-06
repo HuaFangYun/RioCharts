@@ -199,7 +199,9 @@ internal static partial class DocsIndex
     /// <summary>
     /// Every component tag in a page's live markup, and the parameters set on it, keyed like the reference: (component
     /// anchor, parameter), or (component anchor, "") for the component itself. A parameter that every series or every
-    /// annotation takes is keyed to that shared block, so Name on any series counts for "every series".
+    /// annotation takes is keyed to that shared block, so Name on any series counts for "every series". A parameter
+    /// counts when it is set as an attribute (also <c>@bind-Name</c>), given as a child tag (<c>&lt;TooltipTemplate&gt;</c>
+    /// inside a chart), or named in <c>&lt;code&gt;</c> in the text of a section that shows a component taking it.
     /// </summary>
     private static Dictionary<(string Block, string Member), List<Usage>> Usages(List<Page> pages)
     {
@@ -211,35 +213,87 @@ internal static partial class DocsIndex
         // The home page and the Gallery show charts without explaining them; the reference page shows no examples.
         foreach (var page in pages.Where(p => p.Href is not ("" or "gallery" or ReferenceHref)))
         {
+            // The components each section shows, for child tags and for parameters named in its text.
+            var shown = new Dictionary<Section, List<Type>>();
+            var open = new List<Type>();
             foreach (Match tag in TagRegex().Matches(page.Markup))
             {
                 var name = tag.Groups["name"].Value;
+                var usage = new Usage(page, page.Sections.LastOrDefault(s => s.Position < tag.Index));
                 if (!components.TryGetValue(name, out var type))
                 {
+                    // A RenderFragment parameter given as a child tag of the nearest component that takes it.
+                    if (open.LastOrDefault(t => IsParameter(t, name)) is { } parent)
+                    {
+                        AddParameter(parent, name, usage);
+                    }
+
                     continue;
                 }
 
-                var usage = new Usage(page, page.Sections.LastOrDefault(s => s.Position < tag.Index));
-                var anchor = AgentGuide.Reference.Anchor(type);
-                Add((anchor, ""), usage);
-                foreach (var attr in Attributes(tag.Groups["attrs"].Value).Keys)
+                open.Add(type);
+                if (usage.Section is { } section)
                 {
-                    if (type.GetProperty(attr, BindingFlags.Public | BindingFlags.Instance) is not { } property
-                        || property.GetCustomAttribute<ParameterAttribute>() is null)
+                    if (!shown.TryGetValue(section, out var list))
                     {
-                        continue;
+                        shown[section] = list = [];
                     }
 
-                    var declaring = property.DeclaringType is { IsGenericType: true } g ? g.GetGenericTypeDefinition() : property.DeclaringType;
-                    var block = declaring == typeof(SeriesBase<>) ? AgentGuide.Reference.EverySeries
-                        : declaring == typeof(AnnotationBase) ? AgentGuide.Reference.EveryAnnotation
-                        : anchor;
-                    Add((block, attr), usage);
+                    list.Add(type);
+                }
+
+                Add((AgentGuide.Reference.Anchor(type), ""), usage);
+                var attrs = tag.Groups["attrs"].Value;
+                foreach (var attr in Attributes(attrs).Keys)
+                {
+                    AddParameter(type, attr, usage);
+                }
+
+                // @bind-Name sets Name and NameChanged.
+                foreach (Match bind in BindRegex().Matches(attrs))
+                {
+                    AddParameter(type, bind.Groups[1].Value, usage);
+                    AddParameter(type, bind.Groups[1].Value + "Changed", usage);
+                }
+            }
+
+            foreach (Match code in CodeRegex().Matches(page.Markup))
+            {
+                // The components of the section the text is in, or else of the whole page (a list of tips under the examples).
+                var section = page.Sections.LastOrDefault(s => s.Position < code.Index);
+                var name = code.Groups[1].Value;
+                var types = (section is not null && shown.TryGetValue(section, out var here) ? here : open).Distinct().Where(t => IsParameter(t, name)).ToList();
+                if (types.Count == 0)
+                {
+                    types = [.. open.Distinct().Where(t => IsParameter(t, name))];
+                }
+
+                foreach (var type in types)
+                {
+                    AddParameter(type, name, new Usage(page, section));
                 }
             }
         }
 
         return uses;
+
+        static bool IsParameter(Type type, string name) =>
+            type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)?.GetCustomAttribute<ParameterAttribute>() is not null;
+
+        void AddParameter(Type type, string name, Usage usage)
+        {
+            if (!IsParameter(type, name))
+            {
+                return;
+            }
+
+            var property = type.GetProperty(name, BindingFlags.Public | BindingFlags.Instance)!;
+            var declaring = property.DeclaringType is { IsGenericType: true } g ? g.GetGenericTypeDefinition() : property.DeclaringType;
+            var block = declaring == typeof(SeriesBase<>) ? AgentGuide.Reference.EverySeries
+                : declaring == typeof(AnnotationBase) ? AgentGuide.Reference.EveryAnnotation
+                : AgentGuide.Reference.Anchor(type);
+            Add((block, name), usage);
+        }
 
         void Add((string, string) key, Usage usage)
         {
@@ -314,6 +368,13 @@ internal static partial class DocsIndex
 
     [GeneratedRegex("(?<![\\w@:.-])([A-Z][A-Za-z0-9]*)=\"([^\"]*)\"")]
     private static partial Regex AttributeRegex();
+
+    [GeneratedRegex("@bind-([A-Z][A-Za-z0-9]*)[=:]")]
+    private static partial Regex BindRegex();
+
+    /// <summary>A parameter named in the text: <c>&lt;code&gt;Name&lt;/code&gt;</c>, also with a value or as <c>@@bind-Name</c>.</summary>
+    [GeneratedRegex("<code>(?:@@bind-)?([A-Z][A-Za-z0-9]*)(?:=[^<]*)?</code>")]
+    private static partial Regex CodeRegex();
 
     [GeneratedRegex("""<a class="tile" href="([^"]+)"[^>]*>.*?<span class="tile-label">(.*?)<span""", RegexOptions.Singleline)]
     private static partial Regex GalleryTileRegex();
