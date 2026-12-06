@@ -238,6 +238,23 @@ internal static partial class ChartLayout
         // ---------- Grid, x labels, row labels ----------
         var xTicks = new List<Node>();
         var gridX = hasData && !compact ? AddContinuousXLabels(xScale, xKind == XKind.Category ? XKind.Numeric : xKind, spec.X, culture, measure, font, plot.Bottom, width, xTicks, time) : [];
+        if (hasData && (spec.X.HasStripes || spec.Y.HasStripes))
+        {
+            // The rows are the vertical axis here: Y.Stripes stripes every other row.
+            var stripes = new List<Node>();
+            if (spec.Y.HasStripes)
+            {
+                AddCategoryStripes(stripes, band, vertical: false, plot, StripeStyle(styles, spec.Y, "y0"));
+            }
+
+            if (spec.X.HasStripes)
+            {
+                AddStripes(stripes, gridX, xScale, vertical: true, plot, StripeStyle(styles, spec.X, "x"));
+            }
+
+            statics.Add(new GroupNode(stripes) { Class = "rio-stripes" });
+        }
+
         if (hasData && (spec.X.GridLines ?? !compact))
         {
             var grid = gridX.Where(px => px > plot.X + 0.5 && px <= plot.Right + 0.5)

@@ -118,6 +118,8 @@ field x.position
 field x.scale
 field x.seriesColor
 field x.stacking
+field x.stripeColor
+field x.stripes
 field x.tickBase
 field x.title
 field x.tooltipFormat
@@ -133,6 +135,8 @@ field y.position
 field y.scale
 field y.seriesColor
 field y.stacking
+field y.stripeColor
+field y.stripes
 field y.tickBase
 field y.title
 field y.tooltipFormat
@@ -148,6 +152,8 @@ field yAxes[].position
 field yAxes[].scale
 field yAxes[].seriesColor
 field yAxes[].stacking
+field yAxes[].stripeColor
+field yAxes[].stripes
 field yAxes[].tickBase
 field yAxes[].title
 field yAxes[].tooltipFormat

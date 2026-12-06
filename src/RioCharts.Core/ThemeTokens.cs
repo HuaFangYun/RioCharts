@@ -12,6 +12,9 @@ public static class ThemeTokens
     /// <summary>Grid lines.</summary>
     public const string Grid = "--rio-grid";
 
+    /// <summary>Zebra stripes behind the plot (<see cref="AxisOptions.Stripes"/>).</summary>
+    public const string Stripe = "--rio-stripe";
+
     /// <summary>Axis lines and pie leader lines.</summary>
     public const string Axis = "--rio-axis";
 

@@ -427,6 +427,70 @@ internal static partial class ChartLayout
     // ---------- X labels ----------
 
     /// <summary>Adds numeric or time tick labels, choosing the densest ticks whose labels do not overlap.</summary>
+    // Zebra stripes (AxisOptions.Stripes). The style is named per axis ("x", "y0", ...) so each axis can have its own color.
+    private static StyleRef StripeStyle(StyleTable styles, AxisOptions axis, string key) =>
+        styles.Add("stripe-" + key, new Style { Fill = string.IsNullOrWhiteSpace(axis.StripeColor) ? ThemeTokens.Stripe : axis.StripeColor });
+
+    /// <summary>
+    /// Stripes in every other gap between the ticks of a numeric or time axis (given as pixels), including the part gaps
+    /// at the ends of the range. Which gaps are filled is counted from zero in tick steps (decades on a log axis), not
+    /// from the first tick, so the stripes stay put when the range is zoomed or scrolled.
+    /// </summary>
+    private static void AddStripes(List<Node> output, IReadOnlyList<double> tickPixels, ContinuousScale scale, bool vertical, RectF plot, StyleRef style)
+    {
+        var ticks = tickPixels.Select(scale.Invert).Where(double.IsFinite).Order().ToList();
+        if (ticks.Count < 2)
+        {
+            return;
+        }
+
+        Func<double, double> unit = scale.IsLog ? Math.Log10 : v => v;
+        var step = (unit(ticks[^1]) - unit(ticks[0])) / (ticks.Count - 1);
+        if (!(step > 0) || !double.IsFinite(step))
+        {
+            return;
+        }
+
+        // Gap i lies between bounds[i] and bounds[i + 1]; gap 0 runs from the range start to the first tick.
+        var first = (long)Math.Round(unit(ticks[0]) / step);
+        List<double> bounds = [scale.DomainMin, .. ticks, scale.DomainMax];
+        for (var i = 0; i < bounds.Count - 1; i++)
+        {
+            if (((first + i - 1) & 1) == 0)
+            {
+                continue;
+            }
+
+            AddStripe(output, scale.Map(bounds[i]), scale.Map(bounds[i + 1]), vertical, plot, style);
+        }
+    }
+
+    /// <summary>Stripes on every other category of a band axis (the second, fourth, ...), each a full step wide.</summary>
+    private static void AddCategoryStripes(List<Node> output, BandScale band, bool vertical, RectF plot, StyleRef style)
+    {
+        for (var i = 1; i < band.Categories.Count; i += 2)
+        {
+            var center = band.Start(i) + band.Bandwidth / 2;
+            AddStripe(output, center - band.Step / 2, center + band.Step / 2, vertical, plot, style);
+        }
+    }
+
+    // One stripe from a to b along the axis (x pixels when vertical, else y), clipped to the plot.
+    private static void AddStripe(List<Node> output, double a, double b, bool vertical, RectF plot, StyleRef style)
+    {
+        var (lo, hi) = (Math.Min(a, b), Math.Max(a, b));
+        lo = Math.Max(lo, vertical ? plot.X : plot.Y);
+        hi = Math.Min(hi, vertical ? plot.Right : plot.Bottom);
+        if (hi - lo < 0.5)
+        {
+            return;
+        }
+
+        output.Add(new RectNode(vertical
+            ? new RectF((float)lo, plot.Y, (float)(hi - lo), plot.Height)
+            : new RectF(plot.X, (float)lo, plot.Width, (float)(hi - lo)), style));
+    }
+
     private static List<double> AddContinuousXLabels(ContinuousScale scale, XKind kind, AxisOptions axis, CultureInfo culture,
         ITextMeasurer measure, double font, double plotBottom, double chartWidth, List<Node> output, TimeConversion? time = null)
     {

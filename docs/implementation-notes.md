@@ -1592,3 +1592,21 @@ and option rows are keyed by chart, slot and dataset and every option sets `sele
 editor tells which chart a series is from the definition as parsed, so synonyms such as `column`
 or `donut` resolve; bars over time count as Columns under "Change over time" and as Bars under
 "Compare", whichever goal the user picked.
+
+## Zebra stripes
+
+- `AxisOptions.Stripes` (and `StripeColor`, which turns them on by itself) adds alternating fills behind
+  the plot, asked for in #102. Design.md's visual design has nothing like it ("when in doubt, remove"),
+  so the stripes are opt-in and never a default, and their theme color (`--rio-stripe`) is only a shade
+  off the surface in both themes.
+- Numeric and time axes fill every other gap between their ticks, including the part gaps at the ends
+  of the range. Which gaps are filled is counted from zero in tick steps (decades on a log axis, the
+  average step on a time axis), not from the first tick, so the stripes stay on the same values when
+  the chart zooms, scrolls or the data grows. Category axes fill every other category (the second,
+  fourth, ...), a full band step wide so neighbouring stripes would touch.
+- The stripes are drawn in the static layer, below the grid lines (`rio-stripes`). Each axis gets its
+  own style (`stripe-x`, `stripe-y0`, ...), so two axes can have different colors.
+- Horizontal bars: `X.Stripes` stripes the category rows and `Y.Stripes` the value gaps (as for grid
+  lines, X is the category axis). Range bars: `Y.Stripes` stripes the rows, `X.Stripes` the time gaps.
+- Compact charts draw no x ticks, so numeric and time x axes get no stripes there; category and y
+  stripes still show. Pies, radar, polar and the other non-cartesian charts ignore the setting.

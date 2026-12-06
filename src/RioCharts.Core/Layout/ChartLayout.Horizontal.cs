@@ -449,7 +449,23 @@ internal static partial class ChartLayout
         var thickness = groupHeight / slotCount;
         var gap = thickness > 8 ? 2 : 0;
 
-        // ---------- Grid, zero line, value labels ----------
+        // ---------- Stripes, grid, zero line, value labels ----------
+        if (hasData && (spec.Y.HasStripes || spec.X.HasStripes))
+        {
+            var stripes = new List<Node>();
+            if (spec.X.HasStripes)
+            {
+                AddCategoryStripes(stripes, band, vertical: false, plot, StripeStyle(styles, spec.X, "x"));
+            }
+
+            if (spec.Y.HasStripes)
+            {
+                AddStripes(stripes, ticks.Select(valueScale.Map).ToList(), valueScale, vertical: true, plot, StripeStyle(styles, spec.Y, "y0"));
+            }
+
+            statics.Add(new GroupNode(stripes) { Class = "rio-stripes" });
+        }
+
         if (hasData && (spec.Y.GridLines ?? !compact))
         {
             var grid = ticks.Where(t => t != 0)

@@ -11,6 +11,11 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   `<RioChart Defaults="compact">`, instead of wrapping it in a `<CascadingValue>`. Each setting comes from the chart's
   own parameter, else `Defaults`, else a cascaded `RioChartDefaults`, else the ones registered with `AddRioCharts`
   (#101).
+- Zebra stripes: `Stripes = true` on an axis (`AxisOptions`) fills every other gap between its ticks, or every other
+  category on a category axis, in the theme's new `--rio-stripe` color (light and dark, also in server export).
+  `StripeColor` sets another color and turns them on by itself. The stripes follow the tick values, so they stay put
+  when the chart zooms or scrolls. Works on line, area, bar, horizontal bar and range bar charts, and in JSON
+  definitions (`"y": { "stripes": true }`) (#102).
 
 ## 1.0.121-rc (2026-12-06)
 
