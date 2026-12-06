@@ -10,10 +10,13 @@ namespace RioCharts.Blazor.Tests;
 public partial class DocsIndexTests
 {
     [Fact]
-    public void Docs_index_matches_the_pages()
+    public void Docs_index_matches_the_pages() => Matches(DocsIndex.OutputPath, DocsIndex.Build());
+
+    [Fact]
+    public void Docs_reference_matches_the_components() => Matches(DocsIndex.ReferencePath, DocsIndex.BuildReference());
+
+    private static void Matches(string path, string expected)
     {
-        var expected = DocsIndex.Build();
-        var path = DocsIndex.OutputPath;
         var current = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : null;
         if (current == expected)
         {
@@ -26,10 +29,11 @@ public partial class DocsIndexTests
             return;
         }
 
-        var received = Path.Combine(Path.GetTempPath(), "DocsIndex.received.g.cs");
+        var name = Path.GetFileName(path);
+        var received = Path.Combine(Path.GetTempPath(), name.Replace(".g.cs", ".received.g.cs", StringComparison.Ordinal));
         File.WriteAllText(received, expected);
         var at = Enumerable.Range(0, Math.Min(current.Length, expected.Length)).FirstOrDefault(i => current[i] != expected[i], Math.Min(current.Length, expected.Length));
-        Assert.Fail($"DocsIndex.g.cs is out of date from character {at}: \"{expected.Substring(at, Math.Min(80, expected.Length - at))}\" "
+        Assert.Fail($"{name} is out of date from character {at}: \"{expected.Substring(at, Math.Min(80, expected.Length - at))}\" "
             + $"(new version: {received}). If the change is intended, run with RIOCHARTS_ACCEPT_SNAPSHOTS=1.");
     }
 
@@ -44,6 +48,28 @@ public partial class DocsIndexTests
             var repeated = anchors.GroupBy(a => a).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
             Assert.True(repeated.Count == 0, $"Page '{page.Groups[1].Value}' has more than one section with the anchor: {string.Join(", ", repeated)}.");
         }
+    }
+
+    [Fact]
+    public void Every_reference_entry_has_its_own_anchor()
+    {
+        // The page gives each block an id and each member "block-member": a repeat would make links land on the wrong one.
+        var model = new AgentGuide.Reference().Model();
+        var anchors = model.Select(g => g.Anchor)
+            .Concat(model.SelectMany(g => g.Blocks).Select(b => b.Anchor))
+            .Concat(model.SelectMany(g => g.Blocks).SelectMany(b => b.Members.Select(m => b.Anchor + "-" + m.Name.ToLowerInvariant())))
+            .ToList();
+        var repeated = anchors.GroupBy(a => a).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        Assert.True(repeated.Count == 0, "Repeated anchors on the reference page: " + string.Join(", ", repeated));
+    }
+
+    [Fact]
+    public void Reference_lists_every_component()
+    {
+        var listed = new AgentGuide.Reference().Model().SelectMany(g => g.Blocks).Select(b => b.Component).OfType<Type>().ToHashSet();
+        var components = typeof(RioChart<>).Assembly.GetExportedTypes()
+            .Where(t => typeof(Microsoft.AspNetCore.Components.IComponent).IsAssignableFrom(t) && !t.IsAbstract);
+        Assert.All(components, c => Assert.Contains(c, listed));
     }
 
     [GeneratedRegex("""^        new\("([^"]*)", .*?, \[(.*)\]\),$""", RegexOptions.Multiline)]

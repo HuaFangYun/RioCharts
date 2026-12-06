@@ -1,0 +1,163 @@
+@page "/reference"
+@using System.Text.RegularExpressions
+
+<PageTitle>Components and parameters · RioCharts for Blazor and .NET</PageTitle>
+
+<h1>Components and parameters</h1>
+<p class="lead">
+    Every component, parameter and type of RioCharts for Blazor, with its default and what it does. Each parameter links to
+    the live examples that use it.
+</p>
+<p>
+    Made from the code and its XML docs, so it always matches the version this site runs. Search finds every entry here too
+    (<kbd class="inline-kbd">Ctrl K</kbd>). Coding agents get the same reference in <a href="llms-full.txt">llms-full.txt</a>.
+</p>
+
+@foreach (var group in DocsReference.Groups)
+{
+    <Heading Title="@group.Title" Id="@group.Anchor" />
+    @if (group.Note.Length > 0)
+    {
+        <p>@Doc(group.Note)</p>
+    }
+
+    @foreach (var block in group.Blocks)
+    {
+        <section class="ref-block">
+            <Heading Level="3" Title="@block.Title" Id="@block.Anchor" />
+            @if (block.Subtitle.Length > 0)
+            {
+                <div class="ref-subtitle"><code>@block.Subtitle</code></div>
+            }
+            @if (block.Summary.Length > 0)
+            {
+                <p class="ref-summary">@Doc(block.Summary)</p>
+            }
+            @if (block.Examples.Length > 0)
+            {
+                <p class="ref-examples">Examples: @Links(block.Examples)</p>
+            }
+            @if (block.Note.Length > 0)
+            {
+                <p class="ref-note">@Doc(block.Note)</p>
+            }
+
+            @if (block.Members.Length > 0)
+            {
+                <div class="ref-members">
+                    @foreach (var member in block.Members)
+                    {
+                        var anchor = DocsReference.MemberAnchor(block, member);
+                        <div class="ref-member" id="@anchor">
+                            <div class="ref-signature">
+                                <a class="ref-name" href="@($"{DocsReference.Href}#{anchor}")"><code>@member.Name</code></a>
+                                @if (member.Type.Length > 0)
+                                {
+                                    <code class="ref-type">@TypeLinks(member.Type)</code>
+                                }
+                                @if (member.Default.Length > 0)
+                                {
+                                    <span class="ref-default">= <code>@member.Default</code></span>
+                                }
+                                @if (member.Note.Length > 0)
+                                {
+                                    <span class="ref-tag">@member.Note</span>
+                                }
+                            </div>
+                            @if (member.Summary.Length > 0)
+                            {
+                                <div class="ref-text">@Doc(member.Summary)</div>
+                            }
+                            @if (member.Values.Length > 0)
+                            {
+                                <div class="ref-values">
+                                    @foreach (var value in member.Values)
+                                    {
+                                        <code>@value</code>
+                                    }
+                                </div>
+                            }
+                            @if (member.Examples.Length > 0)
+                            {
+                                <div class="ref-examples">Examples: @Links(member.Examples)</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (block.Methods.Length > 0)
+            {
+                <div class="ref-methods-title">@(group.Anchor == "chart" ? "Methods (call through @ref)" : "Constructors and methods")</div>
+                <div class="ref-members">
+                    @foreach (var method in block.Methods)
+                    {
+                        <div class="ref-member">
+                            <div class="ref-signature"><code class="ref-method">@method.Signature</code></div>
+                            @if (method.Summary.Length > 0)
+                            {
+                                <div class="ref-text">@Doc(method.Summary)</div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    }
+}
+
+@code {
+    /// <summary>Doc text: `backticks` become code.</summary>
+    private static RenderFragment Doc(string text) => builder =>
+    {
+        var parts = text.Split('`');
+        for (var i = 0; i < parts.Length; i++)
+        {
+            if (i % 2 == 1)
+            {
+                builder.OpenElement(0, "code");
+                builder.AddContent(1, parts[i]);
+                builder.CloseElement();
+            }
+            else
+            {
+                builder.AddContent(2, parts[i]);
+            }
+        }
+    };
+
+    /// <summary>A type with each RioCharts type in it linked to its section: "AxisOptions?" → #axisoptions.</summary>
+    private static RenderFragment TypeLinks(string type) => builder =>
+    {
+        foreach (var part in Regex.Split(type, "([A-Za-z_][A-Za-z0-9_]*)"))
+        {
+            if (DocsReference.TypeAnchors.TryGetValue(part, out var anchor))
+            {
+                builder.OpenElement(0, "a");
+                builder.AddAttribute(1, "href", $"{DocsReference.Href}#{anchor}");
+                builder.AddContent(2, part);
+                builder.CloseElement();
+            }
+            else
+            {
+                builder.AddContent(3, part);
+            }
+        }
+    };
+
+    private static RenderFragment Links(RefLink[] links) => builder =>
+    {
+        for (var i = 0; i < links.Length; i++)
+        {
+            if (i > 0)
+            {
+                builder.AddContent(0, ", ");
+            }
+
+            builder.OpenElement(1, "a");
+            builder.AddAttribute(2, "href", links[i].Href);
+            builder.AddContent(3, links[i].Title);
+            builder.CloseElement();
+        }
+    };
+}
