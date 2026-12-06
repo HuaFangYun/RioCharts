@@ -12,6 +12,11 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   Lines and areas › Curves). It all runs in the browser.
 - Docs site: an "On this page" list next to pages with three or more sections, marking the one in view. It is part
   of the prerendered HTML.
+- Docs site: a reference page, "Components and parameters" (`riocharts.com/reference`), listing every component,
+  parameter and type with its type, default, enum values and docs. Each parameter links to up to three live examples
+  that use it, and every entry can be linked to (`reference#lineseries-curve`). It is made from the code and its XML
+  docs, like `llms-full.txt`, so it matches the version the site runs. Search now finds all of it, including
+  parameters no example uses yet and the properties of options types such as `AxisOptions.Stripes`.
 
 ## 1.0.132-rc (2026-12-06)
 

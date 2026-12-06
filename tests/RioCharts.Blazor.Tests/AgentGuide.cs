@@ -73,7 +73,7 @@ internal static partial class AgentGuide
 
     // ----- Reference -----
 
-    internal sealed class Reference
+    internal sealed partial class Reference
     {
         private readonly Dictionary<string, XElement> _docs = LoadDocs();
         private readonly NullabilityInfoContext _nullability = new();

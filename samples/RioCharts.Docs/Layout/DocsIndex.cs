@@ -7,7 +7,9 @@ public enum IndexKind
     Section,
     Chart,
     Component,
+    Type,
     Parameter,
+    Member,
 }
 
 /// <summary>A heading or example on a page: its anchor, title and level (2 or 3).</summary>
@@ -46,7 +48,33 @@ public static partial class DocsIndex
             .Select(s => new Item(IndexKind.Section, s.Title, p.Href + "#" + s.Anchor, p.Title, ""))
             .Prepend(new Item(IndexKind.Page, p.Title, p.Href, "", p.Lead)))
         .Concat(Entries.Select(e => new Item(e.Kind, e.Title, e.Href, e.Context, e.Text)))
+        .Concat(ReferenceItems())
         .ToArray();
+
+    /// <summary>
+    /// Every component, type, parameter and property of the reference page. A parameter's context names the example that
+    /// shows it best, so "Curve" says where to see it.
+    /// </summary>
+    private static IEnumerable<Item> ReferenceItems()
+    {
+        foreach (var group in DocsReference.Groups)
+        {
+            var isType = group.Anchor == "types";
+            foreach (var block in group.Blocks)
+            {
+                yield return new Item(isType ? IndexKind.Type : IndexKind.Component, block.Title, DocsReference.Href + "#" + block.Anchor,
+                    isType ? block.Subtitle : "Reference", Plain(block.Summary));
+                foreach (var member in block.Members)
+                {
+                    var context = block.Title + (member.Examples is [var first, ..] ? " · shown in " + first.Title : "");
+                    yield return new Item(isType ? IndexKind.Member : IndexKind.Parameter, member.Name,
+                        DocsReference.Href + "#" + DocsReference.MemberAnchor(block, member), context, Plain(member.Summary));
+                }
+            }
+        }
+    }
+
+    private static string Plain(string doc) => doc.Replace("`", "", StringComparison.Ordinal);
 
     /// <summary>
     /// The best matches for a query: every word must appear in the title, the context or the text; titles weigh most,
@@ -100,7 +128,9 @@ public static partial class DocsIndex
                 IndexKind.Page => 6,
                 IndexKind.Chart => 5,
                 IndexKind.Section => 4,
-                IndexKind.Component => 2,
+                IndexKind.Component => 3,
+                IndexKind.Type => 2,
+                IndexKind.Parameter => 1,
                 _ => 0,
             };
             hits.Add((item, score));
