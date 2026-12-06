@@ -45,6 +45,9 @@
                 document.documentElement.classList.toggle("dark-boot", dark);
                 try { localStorage.setItem("rio-docs-theme", dark ? "dark" : "light"); } catch { }
             },
+            reveal(id) {
+                document.getElementById(id)?.scrollIntoView({ block: "nearest" });
+            },
             async copy(text) {
                 try { await navigator.clipboard.writeText(text); } catch { }
             }

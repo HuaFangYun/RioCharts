@@ -3,6 +3,16 @@
 All notable changes are listed here. The project is a 1.0 release candidate: the API is
 frozen until 1.0, and breaking changes from earlier previews are called out under **Breaking**.
 
+## Unreleased
+
+### Added
+
+- Docs site: search. The header's search box (Ctrl+K or "/") finds pages, sections and examples, the Gallery's
+  chart names, and every component and parameter used in an example, linked to the example that shows it (`Curve` →
+  Lines and areas › Curves). It all runs in the browser.
+- Docs site: an "On this page" list next to pages with three or more sections, marking the one in view. It is part
+  of the prerendered HTML.
+
 ## 1.0.132-rc (2026-12-06)
 
 Seventh release candidate for 1.0: two additions asked for in issues, nothing breaking. New API: `Defaults` on

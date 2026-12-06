@@ -73,7 +73,7 @@ internal static partial class AgentGuide
 
     // ----- Reference -----
 
-    private sealed class Reference
+    internal sealed class Reference
     {
         private readonly Dictionary<string, XElement> _docs = LoadDocs();
         private readonly NullabilityInfoContext _nullability = new();
@@ -551,7 +551,7 @@ internal static partial class AgentGuide
             return type.FullName!.Replace('+', '.');
         }
 
-        private string? Summary(MemberInfo member)
+        internal string? Summary(MemberInfo member)
         {
             var id = member switch
             {
