@@ -397,6 +397,8 @@ RioCharts.Blazor.RioChart<TItem>.Culture.get -> System.Globalization.CultureInfo
 RioCharts.Blazor.RioChart<TItem>.Culture.set -> void
 RioCharts.Blazor.RioChart<TItem>.Datasets.get -> System.Collections.Generic.IReadOnlyDictionary<string!, RioCharts.Core.Definitions.ChartDataset!>?
 RioCharts.Blazor.RioChart<TItem>.Datasets.set -> void
+RioCharts.Blazor.RioChart<TItem>.Defaults.get -> RioCharts.Blazor.RioChartDefaults?
+RioCharts.Blazor.RioChart<TItem>.Defaults.set -> void
 RioCharts.Blazor.RioChart<TItem>.Definition.get -> RioCharts.Core.ChartDefinition?
 RioCharts.Blazor.RioChart<TItem>.Definition.set -> void
 RioCharts.Blazor.RioChart<TItem>.DefinitionErrors.get -> System.Collections.Generic.IReadOnlyList<RioCharts.Core.Definitions.DefinitionError!>!

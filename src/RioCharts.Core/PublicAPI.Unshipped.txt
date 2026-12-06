@@ -1,6 +1,1 @@
 #nullable enable
-RioCharts.Core.AxisOptions.Stripes.get -> bool
-RioCharts.Core.AxisOptions.Stripes.init -> void
-RioCharts.Core.AxisOptions.StripeColor.get -> string?
-RioCharts.Core.AxisOptions.StripeColor.init -> void
-const RioCharts.Core.ThemeTokens.Stripe = "--rio-stripe" -> string!
