@@ -156,6 +156,23 @@ public sealed record AxisOptions
     public bool? GridLines { get; init; }
 
     /// <summary>
+    /// Zebra stripes: fill every other gap between the axis' ticks, or every other category on a category axis, in the
+    /// theme's stripe color (<c>--rio-stripe</c>, light and dark) or <see cref="StripeColor"/>. The stripes follow the
+    /// tick values, so they stay put when the range changes. Cartesian charts only. Default: off.
+    /// </summary>
+    [Description("Zebra stripes: fill every other gap between the axis' ticks (every other category on a category axis). Default off.")]
+    public bool Stripes { get; init; }
+
+    /// <summary>
+    /// CSS color of the <see cref="Stripes"/>, e.g. "#f1f5fb" or "--rio-series-1"; setting it turns them on. Null: the
+    /// theme's stripe color.
+    /// </summary>
+    [Description("CSS color of the zebra stripes; setting it turns them on. Null: the theme's stripe color.")]
+    public string? StripeColor { get; init; }
+
+    internal bool HasStripes => Stripes || !string.IsNullOrWhiteSpace(StripeColor);
+
+    /// <summary>
     /// Angle of category labels on the x axis, in degrees from 0 to 90; they slope down to the left. Null (the default):
     /// horizontal when every label fits, otherwise 45 degrees. 0 keeps them horizontal and shows every n-th label when
     /// they do not all fit. Rotated labels still thin out when even they overlap.

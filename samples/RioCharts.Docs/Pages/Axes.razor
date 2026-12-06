@@ -43,6 +43,25 @@
     </ChildContent>
 </Example>
 
+<Example Title="Zebra stripes" Code="@StripesCode">
+    <Description>
+        <p>
+            <code>Stripes = true</code> on an axis fills every other gap between its ticks, or every other category on a category
+            axis, in the theme's stripe color (light and dark; <code>--rio-stripe</code> in CSS). <code>StripeColor</code> sets
+            another color and turns the stripes on by itself. The stripes follow the tick values, so they stay put when the chart
+            zooms or the data grows. In JSON definitions: <code>"y": { "stripes": true }</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Reading" YAxis="@(_stripesOnX ? SessionsPerHour : StripedSessions)" XAxis="@(_stripesOnX ? StripedTime : null)" Height="240">
+            <LineSeries Items="_hourlySessions" Name="Sessions" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+        <p class="note">
+            <label><input type="checkbox" @bind="_stripesOnX" /> On the x axis instead</label>
+        </p>
+    </ChildContent>
+</Example>
+
 <Example Title="Labels from a function" Code="@BytesCode">
     <Description>
         <p>
@@ -205,6 +224,20 @@
     private static readonly AxisOptions VisitsLog = Visits with { Scale = ScaleType.Log };
 
     private sealed record Named(string Name, double Value);
+
+    private bool _stripesOnX;
+    private static readonly AxisOptions SessionsPerHour = new() { Title = "Sessions per hour" };
+    private static readonly AxisOptions StripedSessions = SessionsPerHour with { Stripes = true };
+    private static readonly AxisOptions StripedTime = new() { Stripes = true };
+
+    private const string StripesCode = """
+        <RioChart TItem="Reading" YAxis="@(new AxisOptions { Title = "Sessions per hour", Stripes = true })">
+            <LineSeries Items="sessions" Name="Sessions" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+
+        @* Another color: StripeColor turns them on too. Every chart in the app: AddRioCharts with YAxis = new() { Stripes = true }. *@
+        <RioChart TItem="Reading" XAxis="@(new AxisOptions { StripeColor = "#eef3fb" })"> ... </RioChart>
+        """;
 
     private bool _horizontalLabels;
     private static readonly AxisOptions HorizontalLabels = new() { LabelRotation = 0 };

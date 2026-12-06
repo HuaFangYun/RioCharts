@@ -639,6 +639,38 @@ internal static partial class ChartLayout
         var statics = new List<Node>();
         statics.AddRange(titleNodes);
 
+        // Zebra stripes, below the grid lines.
+        var stripes = new List<Node>();
+        if (hasData)
+        {
+            for (var i = 0; i < visibleAxes.Count; i++)
+            {
+                if (visibleAxes[i].Spec.HasStripes)
+                {
+                    var axis = visibleAxes[i];
+                    AddStripes(stripes, axis.Ticks.Select(axis.Scale.Map).ToList(), axis.Scale, vertical: false, plot, StripeStyle(styles, axis.Spec, "y" + i));
+                }
+            }
+
+            if (spec.X.HasStripes)
+            {
+                var xStripe = StripeStyle(styles, spec.X, "x");
+                if (xBand is not null)
+                {
+                    AddCategoryStripes(stripes, xBand, vertical: true, plot, xStripe);
+                }
+                else if (xScale is not null)
+                {
+                    AddStripes(stripes, xGrid, xScale, vertical: true, plot, xStripe);
+                }
+            }
+        }
+
+        if (stripes.Count > 0)
+        {
+            statics.Add(new GroupNode(stripes) { Class = "rio-stripes" });
+        }
+
         var grid = new List<Node>();
         var gridScale = gridAxis.Scale;
         var zeroInDomain = gridAxis.DomainMin < 0 && gridAxis.DomainMax > 0;

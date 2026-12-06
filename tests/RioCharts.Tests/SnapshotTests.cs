@@ -108,6 +108,20 @@ public class SnapshotTests
             Series = [new SeriesOptions { Id = "a", Name = "2025", Type = SeriesType.Bar }, new SeriesOptions { Id = "b", Name = "2026", Type = SeriesType.Bar }],
         }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110), ["b"] = Categories(Quarters, 105, 90, 52, 98) }),
 
+        // Zebra stripes between the y ticks, in the theme's stripe color.
+        ["line-stripes"] = new(new ChartDefinition
+        {
+            Y = new AxisOptions { Title = "°C", Stripes = true },
+            Series = [new SeriesOptions { Id = "s", Name = "London", Curve = CurveType.Monotone }],
+        }, new() { ["s"] = Hourly(48, London) }),
+
+        // Every other category striped, in a color of its own.
+        ["bars-stripes"] = new(new ChartDefinition
+        {
+            X = new AxisOptions { StripeColor = "#eef3fb" },
+            Series = [new SeriesOptions { Id = "a", Name = "2025", Type = SeriesType.Bar }],
+        }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110) }),
+
         ["bars-stacked-negative"] = new(new ChartDefinition
         {
             Series =

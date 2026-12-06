@@ -14,7 +14,7 @@ namespace RioCharts.AI;
 /// </summary>
 public static class ChartRazor
 {
-    // The vertical axis settings the export writes: title, stacking, side and color.
+    // The vertical axis settings the export writes: title, stacking, side, color and stripes.
     private static string AxisProperties(AxisOptions axis) => string.Join(", ", new[]
     {
         axis.Title is { } title ? $"Title = {Str(title)}" : null,
@@ -23,14 +23,18 @@ public static class ChartRazor
         axis.Color is { } color ? $"Color = {Str(color)}" : null,
         axis.SeriesColor ? "SeriesColor = true" : null,
         axis.TickBase is { } tickBase ? $"TickBase = {Number(tickBase)}" : null,
+        axis.Stripes ? "Stripes = true" : null,
+        axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
     }.OfType<string>());
 
-    // The horizontal axis settings the export writes: title, label rotation and tooltip format.
+    // The horizontal axis settings the export writes: title, label rotation, tooltip format and stripes.
     private static string XAxisProperties(AxisOptions axis) => string.Join(", ", new[]
     {
         axis.Title is { } title ? $"Title = {Str(title)}" : null,
         axis.LabelRotation is { } rotation ? $"LabelRotation = {Number(rotation)}" : null,
         axis.TooltipFormat is { } tooltipFormat ? $"TooltipFormat = {Str(tooltipFormat)}" : null,
+        axis.Stripes ? "Stripes = true" : null,
+        axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
     }.OfType<string>());
 
     /// <param name="itemType">The C# type of the rows, e.g. "Reading".</param>
