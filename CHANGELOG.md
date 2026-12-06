@@ -3,7 +3,11 @@
 All notable changes are listed here. The project is a 1.0 release candidate: the API is
 frozen until 1.0, and breaking changes from earlier previews are called out under **Breaking**.
 
-## Unreleased
+## 1.0.121-rc (2026-12-06)
+
+Sixth release candidate for 1.0: entry animations. One breaking change, the only one during the freeze: `Animate`
+becomes `Animation`, a `ChartAnimation` (`None`, `Fade`, `Entry`). New API: `ChartAnimation`, `Animation` on
+`RioChart` and `RioChartDefaults`.
 
 ### Breaking
 
