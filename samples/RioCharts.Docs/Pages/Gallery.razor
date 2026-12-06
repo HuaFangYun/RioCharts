@@ -8,21 +8,29 @@
     options and code.
 </p>
 
-<div class="gallery chart-gallery">
-    <a class="tile" href="lines-and-areas#curves">
+@* The buttons set data-filter on the grid; CSS shows the tiles whose data-family has it (docs.css, "Gallery filters"). *@
+<div class="gallery-filters" role="group" aria-label="Show charts for">
+    @foreach (var (key, label) in Families)
+    {
+        <button type="button" class="filter-chip" aria-pressed="@(_family == key ? "true" : "false")" @onclick="() => _family = key">@label</button>
+    }
+</div>
+
+<div class="gallery chart-gallery" data-filter="@_family">
+    <a class="tile" href="lines-and-areas#curves" data-family="time">
         <RioChart TItem="Reading" Height="170" Legend="NoLegend">
             <LineSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
             <LineSeries Items="AppSessions" Name="App" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
         <span class="tile-label">Line <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="lines-and-areas#areas">
+    <a class="tile" href="lines-and-areas#areas" data-family="time">
         <RioChart TItem="Reading" Height="170" Legend="NoLegend">
             <AreaSeries Items="Revenue" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
         <span class="tile-label">Area <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="lines-and-areas#stacked-areas">
+    <a class="tile" href="lines-and-areas#stacked-areas" data-family="time part">
         <RioChart TItem="Reading" Height="170" Legend="NoLegend">
             <AreaSeries Items="Search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
             <AreaSeries Items="Social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
@@ -30,21 +38,21 @@
         </RioChart>
         <span class="tile-label">Stacked area <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="lines-and-areas#range-areas">
+    <a class="tile" href="lines-and-areas#range-areas" data-family="time">
         <RioChart TItem="DayRange" Items="RevenueHistory" Height="170" Legend="NoLegend">
             <RangeAreaSeries Name="Last 3 years" XValue="d => d.Date" LowValue="d => d.Low" HighValue="d => d.High" Curve="CurveType.Monotone" />
             <LineSeries Name="Average" XValue="d => d.Date" YValue="d => d.Average" Curve="CurveType.Monotone" />
         </RioChart>
         <span class="tile-label">Range area <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="bars#grouped-bars">
+    <a class="tile" href="bars#grouped-bars" data-family="compare">
         <RioChart TItem="Sales" Items="Quarters" Height="170" Legend="NoLegend">
             <BarSeries Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" />
             <BarSeries Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" />
         </RioChart>
         <span class="tile-label">Grouped bars <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="bars#stacked-bars-with-data-labels">
+    <a class="tile" href="bars#stacked-bars-with-data-labels" data-family="compare part">
         <RioChart TItem="Monthly" Items="Mix" Height="170" Legend="NoLegend">
             <BarSeries Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" />
             <BarSeries Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" />
@@ -52,44 +60,44 @@
         </RioChart>
         <span class="tile-label">Stacked bars <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="bars#horizontal-bars">
+    <a class="tile" href="bars#horizontal-bars" data-family="compare">
         <RioChart TItem="Share" Items="CategoryRevenue" Horizontal="true" Height="170" Legend="NoLegend">
             <BarSeries Name="Revenue" XValue="s => s.Name" YValue="s => s.Value" />
         </RioChart>
         <span class="tile-label">Horizontal bars <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="bars#bars-and-a-line">
+    <a class="tile" href="bars#bars-and-a-line" data-family="time compare">
         <RioChart TItem="Reading" Height="170" Legend="NoLegend">
             <BarSeries Items="DailyOrders" Name="Orders" XValue="r => r.Time" YValue="r => r.Value" />
             <LineSeries Items="OrdersAverage" Name="7-day average" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
         <span class="tile-label">Bars and a line <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="pies#pie">
+    <a class="tile" href="pies#pie" data-family="part">
         <RioChart TItem="Share" Items="CategoryRevenue" Height="170" Legend="NoLegend">
             <PieSeries Name="Revenue" XValue="s => s.Name" YValue="s => s.Value" GroupSmallSlices="0.03" />
         </RioChart>
         <span class="tile-label">Pie <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="pies#donut">
+    <a class="tile" href="pies#donut" data-family="part">
         <RioChart TItem="Share" Items="CategoryRevenue" Height="170" Legend="NoLegend">
             <DonutSeries XValue="s => s.Name" YValue="s => s.Value" />
         </RioChart>
         <span class="tile-label">Donut <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="pies#radial-bars">
+    <a class="tile" href="pies#radial-bars" data-family="compare single">
         <RioChart TItem="Share" Items="Goals" Height="170" Legend="NoLegend">
             <RadialBarSeries XValue="s => s.Name" YValue="s => s.Value" Max="100" />
         </RioChart>
         <span class="tile-label">Radial bars <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="scatter">
+    <a class="tile" href="scatter" data-family="distribution">
         <RioChart TItem="Delivery" Items="Deliveries" Height="170" Legend="NoLegend">
             <ScatterSeries Name="Delivery" XValue="d => d.Km" YValue="d => d.Hours" MarkerSize="3" />
         </RioChart>
         <span class="tile-label">Scatter <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="scatter#bubbles">
+    <a class="tile" href="scatter#bubbles" data-family="distribution">
         <RioChart TItem="Store" Height="170" Legend="NoLegend">
             @foreach (var (city, stores) in StoresPerCity)
             {
@@ -98,51 +106,51 @@
         </RioChart>
         <span class="tile-label">Bubble <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="dumbbells">
+    <a class="tile" href="dumbbells" data-family="compare">
         <RioChart TItem="BikeShare" Items="BikeShares" Horizontal="true" Height="170" Legend="NoLegend">
             <DumbbellSeries Name="2016 → 2026" XValue="c => c.City" FromValue="c => c.Then" YValue="c => c.Now" Format="0'%'" />
         </RioChart>
         <span class="tile-label">Dumbbell <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="waterfall">
+    <a class="tile" href="waterfall" data-family="compare part">
         <RioChart TItem="Step" Items="Result" Height="170" Legend="NoLegend">
             <WaterfallSeries Name="Result" XValue="s => s.Name" YValue="s => s.Amount" IsTotal="s => s.IsTotal" />
         </RioChart>
         <span class="tile-label">Waterfall <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="radar">
+    <a class="tile" href="radar" data-family="compare">
         <RioChart TItem="LaptopScore" Items="LaptopScores" Height="170" Legend="NoLegend">
             <RadarSeries Name="Laptop" XValue="s => s.Measure" YValue="s => s.Laptop" />
             <RadarSeries Name="Class average" XValue="s => s.Measure" YValue="s => s.Average" />
         </RioChart>
         <span class="tile-label">Radar <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="treemap">
+    <a class="tile" href="treemap" data-family="part">
         <RioChart TItem="Country" Items="Countries" Height="170" Legend="NoLegend">
             <TreemapSeries Name="Population" XValue="@(c => $"{c.Continent}/{c.Name}")" YValue="c => c.Millions" />
         </RioChart>
         <span class="tile-label">Treemap <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="funnels">
+    <a class="tile" href="funnels" data-family="compare part">
         <RioChart TItem="(string Stage, double Users)" Items="FunnelStages" Height="170">
             <FunnelSeries Name="Users" XValue="s => s.Stage" YValue="s => s.Users" Format="#,0" />
         </RioChart>
         <span class="tile-label">Funnel <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="histogram">
+    <a class="tile" href="histogram" data-family="distribution">
         <RioChart TItem="Delivery" Items="Deliveries" Height="170" Legend="NoLegend">
             <HistogramSeries Name="Deliveries" XValue="d => d.Hours" />
         </RioChart>
         <span class="tile-label">Histogram <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="box-plots">
+    <a class="tile" href="box-plots" data-family="distribution">
         <RioChart TItem="Percentiles" Items="ResponseTimes" Height="170" Legend="NoLegend">
             <BoxPlotSeries Name="Response time" XValue="p => p.Endpoint" LowValue="p => p.P5" Q1Value="p => p.P25" MedianValue="p => p.P50"
                            Q3Value="p => p.P75" HighValue="p => p.P95" />
         </RioChart>
         <span class="tile-label">Box plot <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="heatmap">
+    <a class="tile" href="heatmap" data-family="time distribution">
         <RioChart TItem="HourCount" Height="170" Legend="NoLegend">
             @foreach (var (day, hours) in WeekTraffic)
             {
@@ -151,45 +159,45 @@
         </RioChart>
         <span class="tile-label">Heatmap <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="calendar">
+    <a class="tile" href="calendar" data-family="time">
         <RioChart TItem="Reading" Items="AutumnOrders" Height="170" Legend="NoLegend">
             <CalendarSeries Name="Orders" XValue="r => r.Time" YValue="r => r.Value" />
         </RioChart>
         <span class="tile-label">Calendar heatmap <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="range-bars">
+    <a class="tile" href="range-bars" data-family="time">
         <RioChart TItem="Stage" Items="Schedule" Height="170" Legend="NoLegend">
             <RangeBarSeries Name="Schedule" RowValue="s => s.Name" StartValue="s => s.Start" EndValue="s => s.End" />
         </RioChart>
         <span class="tile-label">Range bar / timeline <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="candlesticks">
+    <a class="tile" href="candlesticks" data-family="time">
         <RioChart TItem="PriceDay" Items="Prices" Height="170" Legend="NoLegend">
             <CandlestickSeries Name="Price" XValue="p => p.Date" OpenValue="p => p.First" HighValue="p => p.Highest"
                                LowValue="p => p.Lowest" CloseValue="p => p.Last" DirectionColors="true" />
         </RioChart>
         <span class="tile-label">Candlestick <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="gauges">
+    <a class="tile" href="gauges" data-family="single">
         <RioChart TItem="object" Height="170">
             <GaugeSeries Name="CPU load" Value="64" Max="100" Target="70" Format="0'%'" ColorBands="Load" />
         </RioChart>
         <span class="tile-label">Gauge <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="bullets">
+    <a class="tile" href="bullets" data-family="single compare">
         <RioChart TItem="object" Height="170">
             <BulletSeries Name="Revenue" Value="268" Max="300" Target="250" Format="0 k€" ColorBands="RevenueBands" />
             <BulletSeries Name="Margin" Value="22" Max="40" Target="26" Format="0'%'" />
         </RioChart>
         <span class="tile-label">Bullet <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="maps">
+    <a class="tile" href="maps" data-family="maps">
         <RioChart TItem="MapValue" Items="MapValues" Height="170" Legend="NoLegend">
             <MapSeries Name="Sessions" XValue="c => c.Country" YValue="c => c.Value" />
         </RioChart>
         <span class="tile-label">World map <span aria-hidden="true">→</span></span>
     </a>
-    <a class="tile" href="compact">
+    <a class="tile" href="compact" data-family="time single">
         <div class="gallery-sparks">
             <RioChart TItem="Reading" Items="WebSessions" Compact="true" Interactive="false" Height="40">
                 <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
@@ -213,29 +221,29 @@
 </p>
 <div class="table-scroll">
 <table class="docs">
-    <tr><th>Type</th><th>Legend</th><th>Data labels</th><th>Highlight</th><th><a href="zoom">Zoom</a></th><th><a href="live-data">Live data</a></th><th><a href="large-data#canvas">Canvas</a></th></tr>
-    <tr><td>Line, area</td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Range area</td><td>Series</td><td>–</td><td>✓</td><td>✓</td><td>–</td><td>✓</td></tr>
-    <tr><td>Bar</td><td>Series</td><td>Option</td><td>✓</td><td>Time or number x</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Pie, donut</td><td>Categories</td><td>On (shares)</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Radial bar</td><td>Categories</td><td>On</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Scatter</td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Bubble</td><td>Series, sizes</td><td>Option</td><td>✓</td><td>✓</td><td>–</td><td>✓</td></tr>
-    <tr><td>Dumbbell</td><td>Series</td><td>Option</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Waterfall</td><td>Series</td><td>Option</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Radar</td><td>Series</td><td>–</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Treemap</td><td>Groups</td><td>On (names)</td><td>✓</td><td>–</td><td>–</td><td>SVG only</td></tr>
-    <tr><td>Funnel</td><td>–</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Histogram</td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Box plot</td><td>Series</td><td>–</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Heatmap</td><td>Color scale</td><td>Option</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Calendar heatmap</td><td>Color scale</td><td>Option</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr>
-    <tr><td>Range bar, timeline</td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>–</td><td>✓</td></tr>
-    <tr><td>Candlestick</td><td>Series</td><td>–</td><td>✓</td><td>✓</td><td>–</td><td>✓</td></tr>
-    <tr><td>Gauge</td><td>–</td><td>On (the value)</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>Bullet</td><td>–</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
-    <tr><td>World map</td><td>Color scale</td><td>–</td><td>–</td><td>–</td><td>–</td><td>SVG only</td></tr>
-    <tr><td>Map bubbles</td><td>Series</td><td>–</td><td>–</td><td>–</td><td>–</td><td>SVG only</td></tr>
+    <tr><th>Type</th><th>Legend</th><th>Data labels</th><th>Highlight</th><th><a href="zoom">Zoom</a></th><th><a href="annotations">Annotations</a></th><th><a href="bars#horizontal-bars">Horizontal</a></th><th><a href="live-data">Live data</a></th><th><a href="large-data#canvas">Canvas</a></th></tr>
+    <tr><td><a href="lines-and-areas">Line, area</a></td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="lines-and-areas#range-areas">Range area</a></td><td>Series</td><td>–</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="bars">Bar</a></td><td>Series</td><td>Option</td><td>✓</td><td>Time or number x</td><td>✓</td><td>Option</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="pies">Pie, donut</a></td><td>Categories</td><td>On (shares)</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="pies#radial-bars">Radial bar</a></td><td>Categories</td><td>On</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="scatter">Scatter</a></td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="scatter#bubbles">Bubble</a></td><td>Series, sizes</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="dumbbells">Dumbbell</a></td><td>Series</td><td>Option</td><td>✓</td><td>–</td><td>✓</td><td>Option</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="waterfall">Waterfall</a></td><td>Series</td><td>Option</td><td>✓</td><td>–</td><td>✓</td><td>Option</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="radar">Radar</a></td><td>Series</td><td>–</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="treemap">Treemap</a></td><td>Groups</td><td>On (names)</td><td>✓</td><td>–</td><td>–</td><td>–</td><td>–</td><td>SVG only</td></tr>
+    <tr><td><a href="funnels">Funnel</a></td><td>–</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="histogram">Histogram</a></td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="box-plots">Box plot</a></td><td>Series</td><td>–</td><td>✓</td><td>–</td><td>✓</td><td>Option</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="heatmap">Heatmap</a></td><td>Color scale</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="calendar">Calendar heatmap</a></td><td>Color scale</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td><td>✓</td></tr>
+    <tr><td><a href="range-bars">Range bar, timeline</a></td><td>Series</td><td>Option</td><td>✓</td><td>✓</td><td>Time axis</td><td>Always</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="candlesticks">Candlestick</a></td><td>Series</td><td>–</td><td>✓</td><td>✓</td><td>✓</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="gauges">Gauge</a></td><td>–</td><td>On (the value)</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="bullets">Bullet</a></td><td>–</td><td>Option</td><td>–</td><td>–</td><td>–</td><td>Always</td><td>–</td><td>✓</td></tr>
+    <tr><td><a href="maps">World map</a></td><td>Color scale</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>SVG only</td></tr>
+    <tr><td><a href="maps">Map bubbles</a></td><td>Series</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>–</td><td>SVG only</td></tr>
 </table>
 </div>
 <p class="note">
@@ -246,6 +254,15 @@
 </p>
 
 @code {
+    /// <summary>The filter buttons: a key in the tiles' data-family, and its label. "" shows every tile.</summary>
+    private static readonly (string Key, string Label)[] Families =
+    [
+        ("", "All"), ("time", "Over time"), ("compare", "Compare"), ("part", "Part of a whole"),
+        ("distribution", "Distribution"), ("single", "Single values"), ("maps", "Maps"),
+    ];
+
+    private string _family = "";
+
     private static readonly LegendOptions NoLegend = new() { Mode = LegendMode.Hide };
     private sealed record MapValue(string Country, double Value);
 

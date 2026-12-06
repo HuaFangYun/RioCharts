@@ -45,6 +45,11 @@ Three kinds of tests compare against files in the repository:
 Look at the difference, then accept it with `RIOCHARTS_ACCEPT_SNAPSHOTS=1 dotnet test` and review
 the diff before committing.
 
+The Gallery's "What each chart type supports" table is written by hand, but `ChartFeaturesTests`
+checks its Data labels, Zoom, Annotations and Horizontal columns against the reference charts: a
+feature added to or dropped from a chart type fails it until the cell is fixed. A new chart type needs
+a reference chart and a row there.
+
 ### Checks on pull requests
 
 Every pull request against `master`, from a fork too, runs two GitHub Actions workflows on Linux:

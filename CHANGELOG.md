@@ -17,6 +17,12 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   that use it, and every entry can be linked to (`reference#lineseries-curve`). It is made from the code and its XML
   docs, like `llms-full.txt`, so it matches the version the site runs. Search now finds all of it, including
   parameters no example uses yet and the properties of options types such as `AxisOptions.Stripes`.
+- Docs site: the Gallery filters its charts by what they are for (over time, compare, part of a whole, distribution,
+  single values, maps). Its "What each chart type supports" table has two more columns, Annotations and Horizontal, and
+  links each type to its page.
+- Docs site: the table is checked. `ChartFeaturesTests` lays out every reference chart with and without each feature
+  (data labels, zoom, annotations, horizontal) and fails when a cell says otherwise, or when a chart type has no row.
+- Docs site: the sidebar's Features group is split into Data and axes, Interaction, and Look and output.
 
 ## 1.0.132-rc (2026-12-06)
 
