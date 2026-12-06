@@ -3,7 +3,7 @@
 All notable changes are listed here. The project is a 1.0 release candidate: the API is
 frozen until 1.0, and breaking changes from earlier previews are called out under **Breaking**.
 
-## 1.0.133-rc (2026-12-06)
+## 1.0.132-rc (2026-12-06)
 
 Seventh release candidate for 1.0: two additions asked for in issues, nothing breaking. New API: `Defaults` on
 `RioChart`, `Stripes` and `StripeColor` on `AxisOptions`, `ThemeTokens.Stripe`.
