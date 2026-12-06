@@ -183,7 +183,74 @@
     </ChildContent>
 </Example>
 
+<Example Title="Times without a zone" Code="@UnspecifiedCode">
+    <Description>
+        <p>
+            A <code>DateTime</code> with <code>Kind</code> Unspecified (and a <code>DateOnly</code>) does not say which zone it is in. With a
+            <code>TimeZone</code>, <code>UnspecifiedTimes</code> says how to read it: <code>UnspecifiedTimes.Utc</code> (the default) takes it
+            as UTC, <code>UnspecifiedTimes.DisplayZone</code> as the wall-clock time in the chart's zone. Here a till system records sales in the
+            store's own time, busiest at noon: read as UTC, the peak moves to 13:00 in Stockholm. Times with a zone
+            (<code>DateTimeOffset</code>, or <code>DateTime</code> with Kind Utc or Local) are never affected. Set it for every chart with
+            <code>RioChartDefaults.UnspecifiedTimes</code>; JSON definitions take <code>"unspecifiedTimes"</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Reading" Items="TillSales" TimeZone="Europe/Stockholm" UnspecifiedTimes="_unspecified" Height="220" YAxis="SalesPerHour">
+            <BarSeries Name="Sales" XValue="r => r.Time" YValue="r => r.Value" Format="#,0 'sales'" />
+        </RioChart>
+        <p class="note">
+            Read the times as:
+            <select @bind="_unspecified">
+                <option value="@UnspecifiedTimes.DisplayZone">DisplayZone (store time)</option>
+                <option value="@UnspecifiedTimes.Utc">Utc (the default)</option>
+            </select>
+        </p>
+    </ChildContent>
+</Example>
+
+<Example Title="Grid lines" Code="@GridCode">
+    <Description>
+        <p>
+            Only the primary vertical axis draws grid lines by default. <code>GridLines</code> on an axis turns them on or off: here vertical
+            lines on the x axis, at each time tick, and none across, for a chart where the hours matter more than the values.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Reading" XAxis="@(_xGrid ? XGrid : null)" YAxis="@(_xGrid ? NoYGrid : SessionsPerHour)" Height="220">
+            <LineSeries Items="_hourlySessions" Name="Sessions" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+        <p class="note">
+            <label><input type="checkbox" @bind="_xGrid" /> Vertical grid lines instead of horizontal</label>
+        </p>
+    </ChildContent>
+</Example>
+
 @code {
+    private UnspecifiedTimes _unspecified = UnspecifiedTimes.DisplayZone;
+    private static readonly AxisOptions SalesPerHour = new() { Title = "Sales per hour" };
+
+    // Sales per opening hour (08–20) on one day, as the till records them: store time, no zone (Kind Unspecified).
+    private static readonly List<Reading> TillSales = [.. Enumerable.Range(8, 13).Select(h =>
+        new Reading(new DateTime(2026, 11, 20, h, 0, 0), Math.Round(40 + 60 * Math.Exp(-Math.Pow(h - 12, 2) / 8) + 25 * Math.Exp(-Math.Pow(h - 17, 2) / 3))))];
+
+    private const string UnspecifiedCode = """
+        @* r.Time is a DateTime from the till system, in store time (Kind Unspecified). *@
+        <RioChart Items="sales" TimeZone="Europe/Stockholm" UnspecifiedTimes="UnspecifiedTimes.DisplayZone">
+            <BarSeries Name="Sales" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>
+        """;
+
+    private bool _xGrid = true;
+    private static readonly AxisOptions XGrid = new() { GridLines = true };
+    private static readonly AxisOptions NoYGrid = new() { Title = "Sessions per hour", GridLines = false };
+
+    private const string GridCode = """
+        <RioChart TItem="Reading" XAxis="@(new AxisOptions { GridLines = true })"
+                  YAxis="@(new AxisOptions { Title = "Sessions per hour", GridLines = false })">
+            <LineSeries Items="sessions" Name="Sessions" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+        """;
+
     private static readonly AxisOptions OrdersPerDay = new() { Title = "Orders per day" };
     private string? _bucketZone = "America/New_York";
 
