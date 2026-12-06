@@ -120,6 +120,10 @@ RioCharts.Blazor.CandlestickSeries<TItem>.LowValue.get -> System.Func<TItem, dou
 RioCharts.Blazor.CandlestickSeries<TItem>.LowValue.set -> void
 RioCharts.Blazor.CandlestickSeries<TItem>.OpenValue.get -> System.Func<TItem, double?>?
 RioCharts.Blazor.CandlestickSeries<TItem>.OpenValue.set -> void
+RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.ChartAnimation.Entry = 2 -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.ChartAnimation.Fade = 1 -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.ChartAnimation.None = 0 -> RioCharts.Blazor.ChartAnimation
 RioCharts.Blazor.ChartExportingEventArgs
 RioCharts.Blazor.ChartExportingEventArgs.Cancel.get -> bool
 RioCharts.Blazor.ChartExportingEventArgs.Cancel.set -> void
@@ -375,6 +379,8 @@ RioCharts.Blazor.ReferenceLine<TValue>.Value.set -> void
 RioCharts.Blazor.ReferenceLine<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue>
 RioCharts.Blazor.ReferenceLine<TValue>.ValueChanged.set -> void
 RioCharts.Blazor.RioChart<TItem>
+RioCharts.Blazor.RioChart<TItem>.Animation.get -> RioCharts.Blazor.ChartAnimation
+RioCharts.Blazor.RioChart<TItem>.Animation.set -> void
 RioCharts.Blazor.RioChart<TItem>.Annotations.get -> System.Collections.Generic.IReadOnlyList<RioCharts.Core.Annotation!>?
 RioCharts.Blazor.RioChart<TItem>.Annotations.set -> void
 RioCharts.Blazor.RioChart<TItem>.ApplyAsync(System.Func<System.Threading.Tasks.Task!>! changes) -> System.Threading.Tasks.Task!
@@ -521,6 +527,8 @@ RioCharts.Blazor.RioChart<TItem>.Zoomable.get -> bool
 RioCharts.Blazor.RioChart<TItem>.Zoomable.set -> void
 RioCharts.Blazor.RioChartDefaults
 RioCharts.Blazor.RioChartDefaults.<Clone>$() -> RioCharts.Blazor.RioChartDefaults!
+RioCharts.Blazor.RioChartDefaults.Animation.get -> RioCharts.Blazor.ChartAnimation?
+RioCharts.Blazor.RioChartDefaults.Animation.init -> void
 RioCharts.Blazor.RioChartDefaults.Class.get -> string?
 RioCharts.Blazor.RioChartDefaults.Class.init -> void
 RioCharts.Blazor.RioChartDefaults.Culture.get -> System.Globalization.CultureInfo?
