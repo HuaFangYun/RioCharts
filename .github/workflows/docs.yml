@@ -50,6 +50,16 @@ jobs:
           # card gets a new URL and shows at once.
           card=$(sha256sum publish/wwwroot/social-card.png | cut -c1-8)
           sed -i "s|social-card.png\"|social-card.png?v=$card\"|g" publish/wwwroot/index.html
+          # The stylesheets keep their names (only ASP.NET serves fingerprinted names) and Pages lets
+          # browsers cache them for 10 minutes, so after a release the new app could run with the old
+          # CSS (e.g. a new theme variable missing, drawn black). Add each file's hash: a changed file
+          # gets a new URL. RioCharts.Docs.styles.css imports the library's fingerprinted bundle, so
+          # its hash changes with the library's CSS too.
+          for css in css/app.css css/docs.css RioCharts.Docs.styles.css; do
+            v=$(sha256sum "publish/wwwroot/$css" | cut -c1-8)
+            sed -i "s|href=\"$css\"|href=\"$css?v=$v\"|" publish/wwwroot/index.html
+            grep -q "href=\"$css?v=$v\"" publish/wwwroot/index.html || { echo "::error::No link to $css in index.html"; exit 1; }
+          done
           # Anything else (an old or mistyped link) is served by 404.html: the app shows its not-found page.
           cp publish/wwwroot/index.html publish/wwwroot/404.html
           # Serve _framework and _content as they are.

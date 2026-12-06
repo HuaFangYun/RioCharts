@@ -18,6 +18,8 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   definitions (`"y": { "stripes": true }`) (#102).
 - Docs site: every section heading can be linked to, e.g. `riocharts.com/theming#tokens`: headings get an id and a
   "#" link on hover, like the examples, and land below the sticky header.
+- Docs site: stylesheet links carry the file's hash (`?v=`), so right after a release the new site no longer runs
+  with stylesheets the browser cached from the old one (new zebra stripes showed black for up to 10 minutes).
 
 ## 1.0.121-rc (2026-12-06)
 
