@@ -5,6 +5,8 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ## Unreleased
 
+## 1.0.159 (2026-12-07)
+
 ### Added
 
 - `HideEmptySeries` on `<RioChart>` (`hideEmptySeries` in JSON definitions) leaves out series with nothing to show:
