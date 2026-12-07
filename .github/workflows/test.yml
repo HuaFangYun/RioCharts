@@ -45,6 +45,14 @@ jobs:
           dotnet test tests/RioCharts.Tests/RioCharts.Tests.csproj -c Release
           dotnet test tests/RioCharts.Blazor.Tests/RioCharts.Blazor.Tests.csproj -c Release
 
+      # Package validation runs on pack: it compares each library with its 1.0 package on NuGet and fails on a
+      # breaking change (Directory.Build.targets), so a pull request finds out before Create Release does.
+      - name: Package validation
+        run: |
+          for p in Core Blazor Skia AI; do
+            dotnet pack "src/RioCharts.$p/RioCharts.$p.csproj" -c Release -o "$RUNNER_TEMP/packages"
+          done
+
       - name: Upload changed snapshots
         if: failure()
         uses: actions/upload-artifact@v7

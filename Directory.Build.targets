@@ -9,6 +9,13 @@
     <WarningsAsErrors>$(WarningsAsErrors);RS0016;RS0017;RS0036;RS0037</WarningsAsErrors>
     <!-- Razor's generated BuildRenderTree has no nullable context, so its entry starts with ~ (oblivious). -->
     <NoWarn>$(NoWarn);RS0041</NoWarn>
+    <!--
+      Package validation on pack: the package is compared with the released 1.0 package from NuGet, and a public API
+      removed or changed since then fails the pack (1.x never breaks). It also checks that both target frameworks
+      expose the same API. Raise the baseline only at a new major version.
+    -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>1.0.146</PackageValidationBaselineVersion>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(RioPublicApi)' == 'true'">

@@ -99,6 +99,11 @@ next to the project, checked by `Microsoft.CodeAnalysis.PublicApiAnalyzers`
 The diff of these files is the public API change in a pull request. At a release, move the
 Unshipped lines into Shipped (sorted). riocharts-mcp is a tool, not a library, and has no baseline.
 
+Package validation backs this up against what was released: `dotnet pack` compares each library with its
+1.0.146 package on NuGet (`PackageValidationBaselineVersion` in [Directory.Build.targets](Directory.Build.targets))
+and fails with CP0002 and similar errors on a breaking change. The Test workflow packs every pull request for
+this. Raise the baseline only at a new major version.
+
 ## Releasing
 
 Run **Create Release** ([create-release.yml](.github/workflows/create-release.yml)) by hand from
