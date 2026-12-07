@@ -66,6 +66,9 @@ internal sealed record TooltipSeries(string Id, string Name, string Color, Serie
     /// <summary>Lines, areas and scatter series with a marker size: the radius of the dot on the hovered point; 0 for the default.</summary>
     public float HoverRadius { get; init; }
 
+    /// <summary>Range areas: pixel y of each point's low value (marked on hover like <see cref="Y"/>, the high); null for other series.</summary>
+    public float[]? LowY { get; init; }
+
     /// <summary>Radar charts: the spoke of each point; null for other series.</summary>
     public int[]? Spokes { get; init; }
 
