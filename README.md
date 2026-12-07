@@ -110,7 +110,7 @@ Charts use RioCharts.Blazor (1.x, .NET 10 and 11). Before writing chart code, re
 https://riocharts.com/llms-full.txt, or call get_usage if the riocharts MCP server is set up.
 
 - Setup: the RioCharts.Blazor package, and `@using RioCharts.Blazor` and `@using RioCharts.Core` in `_Imports.razor`. Nothing to register.
-- App without a dark mode: `builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });` in `Program.cs`, or charts turn dark on a dark OS.
+- App without a dark mode: `builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });` in `Program.cs`, with `using RioCharts.Blazor;` at the top, or charts turn dark on a dark OS.
 - Set `TItem` on `<RioChart>` when it has event handlers (`OnPointClick`, ...).
 - A chart updates when `Items` is a new list or `DataVersion` changes, not when a list is changed in place.
 - Tooltips, zoom and clicks need an interactive render mode on the page.

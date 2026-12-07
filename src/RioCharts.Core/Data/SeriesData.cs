@@ -640,7 +640,8 @@ public sealed class SeriesData
 
     /// <summary>
     /// Builds columns from items. X may be a number, DateTime, DateTimeOffset, DateOnly or string
-    /// (category); the first non-null value decides the kind. A null Y is a gap.
+    /// (category); the first non-null value decides the kind. Items with a null x are left out
+    /// (<see cref="SourceIndex"/> maps the rest back). A null Y is a gap.
     /// Selectors run once here, never per render.
     /// </summary>
     public static SeriesData FromItems<TItem>(IEnumerable<TItem> items, Func<TItem, object?> xValue, Func<TItem, double?> yValue)
@@ -664,8 +665,16 @@ public sealed class SeriesData
         kind ??= XKind.Numeric;
         if (kind == XKind.Category)
         {
-            var names = rawX.Select(v => Convert.ToString(v, CultureInfo.InvariantCulture) ?? "").ToList();
-            return FromCategories(names, ys);
+            // A null category is left out, like a null number or time (and like FromGroups).
+            var kept = Enumerable.Range(0, list.Count).Where(i => rawX[i] is not null).ToArray();
+            var names = kept.Select(i => Convert.ToString(rawX[i], CultureInfo.InvariantCulture) ?? "").ToList();
+            if (kept.Length == list.Count)
+            {
+                return FromCategories(names, ys);
+            }
+
+            var categories = FromCategories(names, Array.ConvertAll(kept, i => ys[i]));
+            return new SeriesData(categories.X, categories.Y, XKind.Category, categories.Categories, kept);
         }
 
         var xs = new double[list.Count];

@@ -3,6 +3,27 @@
 All notable changes are listed here. From 1.0, updates within 1.x never break code that uses
 the public API or saved chart definitions; breaking changes from earlier previews are called out under **Breaking**.
 
+## Unreleased
+
+### Fixed
+
+- Whole-number years as x (an `int Year` in `XValue`) are written as years, 2024, on the axis, in tooltips and in
+  screen reader text, in every culture. Before, the axis showed 2.019k, 2.02k (2,019k in cultures with a decimal
+  comma). Applies when the x axis has no `Format` and every x value is a whole number from 1800 to 2200.
+- Compact tick labels (1.2k, 3.4M) are used only while they need at most two decimals; closer ticks get the next
+  smaller unit or the plain number (1,001, 1,002 rather than 1.001k, 1.002k).
+- A series with `Aggregate.Count` gets whole-number ticks on its value axis (0, 1, 2, not 0, 0.5, 1).
+- An `XValue` that returns `null` for a category now leaves the item out, as it already did with `Aggregate` or
+  `YAggregate` and for numbers and times. Before, a series without an aggregate drew an extra category with an empty
+  label. To keep such items, return a label (`e.Market ?? "Unknown"`).
+
+### Docs
+
+- Coming from Blazor-ApexCharts and the guide for coding agents: years on the x axis, what a null x does, why
+  numeric and time axes always run ascending (pass years as strings for newest first), matching an ApexCharts palette
+  with `--rio-series-N` in `app.css`, and the `using RioCharts.Blazor;` that `AddRioCharts(new RioChartDefaults ...)`
+  needs in `Program.cs` (also in the README's snippet for coding agents and in `llms.txt`).
+
 ## 1.0.146 (2026-12-07)
 
 The first stable release. The API and the JSON definition format are now stable: 1.x only adds, never breaks (see
