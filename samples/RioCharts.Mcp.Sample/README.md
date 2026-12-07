@@ -18,14 +18,14 @@ server reads them again when they change.
 
 ## 1. Install the server
 
-Once `RioCharts.Mcp` is on NuGet:
+From NuGet:
 
 ```
-dotnet tool install -g RioCharts.Mcp --prerelease
+dotnet tool install -g RioCharts.Mcp
 ```
 
-Until then, pack it from this repository and install it from the local package (run in the
-repository root):
+To try changes in this repository, pack it and install it from the local package (run in the
+repository root; a local build is a prerelease, hence `--prerelease`):
 
 ```
 dotnet pack src/RioCharts.Mcp -o artifacts

@@ -26,7 +26,7 @@ public class AgentCodeToolTests
         Assert.Contains("<RioChart TItem=\"WebOrder\" Items=\"webOrders\"", result.Razor, StringComparison.Ordinal);
         Assert.Contains("XValue=\"r => r.Region\"", result.Razor, StringComparison.Ordinal);
         var text = result.ToMarkdown();
-        Assert.Contains("dotnet add package RioCharts.Blazor --prerelease", text, StringComparison.Ordinal);
+        Assert.Contains("dotnet add package RioCharts.Blazor", text, StringComparison.Ordinal);
         Assert.Contains("```razor", text, StringComparison.Ordinal);
     }
 

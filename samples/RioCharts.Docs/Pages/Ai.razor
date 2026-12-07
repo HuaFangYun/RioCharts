@@ -11,7 +11,7 @@
 </p>
 
 <Heading Title="Install" />
-<CodeBlock Language="shell" Code="dotnet add package RioCharts.AI --prerelease" />
+<CodeBlock Language="shell" Code="dotnet add package RioCharts.AI" />
 <p>It brings in <code>RioCharts.Skia</code> for the images. For a local agent with no app of your own, use <a href="ai#local-agents">riocharts-mcp</a> instead.</p>
 
 <Heading Title="Your data" />
@@ -134,9 +134,9 @@
         """;
 
     private const string ToolInstallCode = """
-        dotnet tool install -g RioCharts.Mcp --prerelease
+        dotnet tool install -g RioCharts.Mcp
         # later, to get a newer version:
-        dotnet tool update -g RioCharts.Mcp --prerelease
+        dotnet tool update -g RioCharts.Mcp
         """;
 
     private const string ToolConfigCode = """

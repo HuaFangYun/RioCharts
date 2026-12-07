@@ -7,7 +7,7 @@
     <LibraryTargetFrameworks>net10.0;net11.0</LibraryTargetFrameworks>
 
     <!-- Versions come from version.json and the git height (Nerdbank.GitVersioning).
-         1.0 release candidate: the API is frozen; packages are published as -rc prereleases. -->
+         1.x: no breaking changes to the public API or chart definitions (see docs/v1.md). -->
     <PackageProjectUrl>https://riocharts.com/</PackageProjectUrl>
     <RepositoryUrl>https://github.com/joadan/RioCharts</RepositoryUrl>
     <PackageTags>charts;blazor;svg</PackageTags>

@@ -1,9 +1,13 @@
 # Changelog
 
-All notable changes are listed here. The project is a 1.0 release candidate: the API is
-frozen until 1.0, and breaking changes from earlier previews are called out under **Breaking**.
+All notable changes are listed here. From 1.0, updates within 1.x never break code that uses
+the public API or saved chart definitions; breaking changes from earlier previews are called out under **Breaking**.
 
-## Unreleased
+## 1.0.146 (2026-12-07)
+
+The first stable release. The API and the JSON definition format are now stable: 1.x only adds, never breaks (see
+[versions and support](https://riocharts.com/versions)). The packages are no longer prereleases: install them
+without `--prerelease`.
 
 ### Added
 
