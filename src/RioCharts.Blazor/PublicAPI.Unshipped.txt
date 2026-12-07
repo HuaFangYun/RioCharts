@@ -1,3 +1,21 @@
 #nullable enable
 RioCharts.Blazor.RioChart<TItem>.HideEmptySeries.get -> RioCharts.Core.EmptySeries
 RioCharts.Blazor.RioChart<TItem>.HideEmptySeries.set -> void
+RioCharts.Blazor.BoxPlotSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.BoxPlotSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.BulletSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.BulletSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.DumbbellSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.DumbbellSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.FunnelSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.FunnelSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.HeatmapSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.HeatmapSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.PieSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.PieSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.RadarSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.RadarSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.RadialBarSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.RadialBarSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
+RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.set -> void

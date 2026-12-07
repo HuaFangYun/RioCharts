@@ -31,4 +31,28 @@
 
         Assert.Equal(["Sweden", "Spain", "France"], Categories(cut));
     }
+
+    [Fact]
+    public void Pie_slices_are_ordered_by_their_count()
+    {
+        var cut = Render<RioChart<Issue>>(@<RioChart TItem="Issue" Items="Issues">
+            <PieSeries Name="Issues" XValue="i => i.Country" Aggregate="Aggregate.Count" Sort="ChartSort.Descending" />
+        </RioChart>);
+
+        Assert.Equal(["Spain", "France", "Sweden"], cut.FindAll(".rio-legend-item").Select(e => e.TextContent.Trim()));
+    }
+
+    [Fact]
+    public void Funnel_stages_and_donut_slices_take_the_sort_too()
+    {
+        var funnel = Render<RioChart<Issue>>(@<RioChart TItem="Issue" Items="Issues">
+            <FunnelSeries Name="Issues" XValue="i => i.Country" Aggregate="Aggregate.Count" Sort="ChartSort.Ascending" />
+        </RioChart>);
+        var donut = Render<RioChart<Issue>>(@<RioChart TItem="Issue" Items="Issues">
+            <DonutSeries Name="Issues" XValue="i => i.Country" Aggregate="Aggregate.Count" Sort="ChartSort.Ascending" />
+        </RioChart>);
+
+        Assert.Equal(ChartSort.Ascending, funnel.Instance.GetDefinition().Series.Single().Sort);
+        Assert.Equal(["Sweden", "France", "Spain"], donut.FindAll(".rio-legend-item").Select(e => e.TextContent.Trim()));
+    }
 }

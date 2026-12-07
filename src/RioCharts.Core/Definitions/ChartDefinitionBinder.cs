@@ -459,7 +459,7 @@ public static class ChartDefinitionBinder
 
             var points = Points(groupRows, x, y, bucket, zone, aggregate, low, colorField, totalField, sizeField, targetField, errorField, errorLow, errorHigh,
                 lowLikeY: s.Type == SeriesType.Dumbbell);
-            if (s.Sort is { } sort)
+            if (s.Sort is { } sort && s.Type != SeriesType.Waterfall) // a waterfall keeps its steps in order; the layout warns
             {
                 points = sort == ChartSort.Ascending
                     ? [.. points.OrderBy(p => p.Y ?? double.PositiveInfinity)]

@@ -28,6 +28,27 @@
     </ChildContent>
 </Example>
 
+<Example Title="Slice order" Code="@SortCode">
+    <Description>
+        <p>
+            Slices follow the order of the items, clockwise from the top. <code>Sort="ChartSort.Descending"</code> puts the largest first
+            (<code>Ascending</code> the smallest), after <code>Aggregate</code>, so counted slices sort by their count; the palette follows the
+            new order. To order by name or any other key, order the items: <code>Items="@@shares.OrderBy(s =&gt; s.Name)"</code>.
+            Donuts and radial bars sort the same way. In JSON definitions: <code>"sort": "descending"</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Share" Height="240" Legend="_right">
+            <PieSeries Items="_byName" XValue="s => s.Name" YValue="s => s.Value" Format="0 k€" Sort="_sort" />
+        </RioChart>
+        <p class="note">
+            <label><input type="radio" name="pie-sort" checked="@(_sort is null)" @onchange="() => _sort = null" /> Order of the items (by name)</label>
+            <label><input type="radio" name="pie-sort" checked="@(_sort == ChartSort.Descending)" @onchange="() => _sort = ChartSort.Descending" /> <code>ChartSort.Descending</code></label>
+            <label><input type="radio" name="pie-sort" checked="@(_sort == ChartSort.Ascending)" @onchange="() => _sort = ChartSort.Ascending" /> <code>ChartSort.Ascending</code></label>
+        </p>
+    </ChildContent>
+</Example>
+
 <Example Title="Half donut and nested rings" Code="@HalfCode">
     <Description><p>Start and end angles make a half donut that uses the full height. Several pie series become rings: here revenue per sales channel, this year outside and last year inside.</p></Description>
     <ChildContent>
@@ -56,6 +77,15 @@
     private static readonly LegendOptions _right = new() { Position = LegendPosition.Right };
     private static readonly List<Share> _channels = [new("Web", 214), new("App", 96), new("Marketplace", 38)];
     private static readonly List<Share> _lastYear = [new("Web", 251), new("App", 71), new("Marketplace", 22)];
+
+    private ChartSort? _sort = ChartSort.Descending;
+    private static readonly List<Share> _byName = [.. CategoryRevenue.OrderBy(s => s.Name)];
+
+    private const string SortCode = """
+        <RioChart TItem="Share">
+            <PieSeries Items="shares" XValue="s => s.Name" YValue="s => s.Value" Format="0 k€" Sort="ChartSort.Descending" />
+        </RioChart>
+        """;
 
     private const string PieCode = """
         <RioChart TItem="Share" Title="Revenue by category, this year">

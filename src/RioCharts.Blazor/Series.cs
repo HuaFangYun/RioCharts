@@ -613,11 +613,17 @@ public sealed class HeatmapSeries<TItem> : SeriesBase<TItem>
     /// <summary>With a <see cref="Midpoint"/>: the color of values below it. Default <c>--rio-negative</c>.</summary>
     [Parameter] public string? BelowColor { get; set; }
 
+    /// <summary>
+    /// Orders the columns (categories) by this row's values, largest first with <c>ChartSort.Descending</c>. The first
+    /// row with a sort decides for the whole chart. Time and number x ignore it.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Heatmap;
 
     /// <inheritdoc />
-    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Max = Max, Midpoint = Midpoint, BelowColor = BelowColor };
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Max = Max, Midpoint = Midpoint, BelowColor = BelowColor, Sort = Sort };
 }
 
 /// <summary>
@@ -635,6 +641,12 @@ public sealed class RangeAreaSeries<TItem> : SeriesBase<TItem>
     /// <summary>Line shape of the band's edges: Linear or Monotone.</summary>
     [Parameter] public CurveType Curve { get; set; } = CurveType.Linear;
 
+    /// <summary>
+    /// Category x: orders the categories by this series' values (after <c>Aggregate</c>, e.g. counts), largest first with
+    /// <c>ChartSort.Descending</c>. The first series with a sort decides for the whole chart. Time and number x ignore it.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.RangeArea;
 
@@ -650,7 +662,7 @@ public sealed class RangeAreaSeries<TItem> : SeriesBase<TItem>
     }
 
     /// <inheritdoc />
-    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Curve = Curve };
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Curve = Curve, Sort = Sort };
 
     private protected override SeriesData Complete(SeriesData data, IReadOnlyList<TItem> items, IReadOnlyList<int[]>? groups)
     {
@@ -709,8 +721,17 @@ public sealed class BoxPlotSeries<TItem> : SeriesBase<TItem>
 
     private bool Precomputed => Q1Value is not null && Q3Value is not null;
 
+    /// <summary>
+    /// Category x: orders the categories by this series' medians, largest first with
+    /// <c>ChartSort.Descending</c>. The first series with a sort decides for the whole chart. Time and number x ignore it.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.BoxPlot;
+
+    /// <inheritdoc />
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Sort = Sort };
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -999,8 +1020,17 @@ public sealed class WaterfallSeries<TItem> : SeriesBase<TItem>
 /// </summary>
 public sealed class FunnelSeries<TItem> : SeriesBase<TItem>
 {
+    /// <summary>
+    /// Orders the stages by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
+    /// Default: the order of the items; to order by name or another key, order the items.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Funnel;
+
+    /// <inheritdoc />
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Sort = Sort };
 }
 
 /// <summary>
@@ -1058,6 +1088,12 @@ public class PieSeries<TItem> : SeriesBase<TItem>
     /// <summary>Group slices below this share of the total (e.g. 0.03) into one "Other" slice.</summary>
     [Parameter] public double? GroupSmallSlices { get; set; }
 
+    /// <summary>
+    /// Orders the slices, clockwise from <c>StartAngle</c>, by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
+    /// Default: the order of the items; to order by name or another key, order the items.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Pie;
 
@@ -1068,6 +1104,7 @@ public class PieSeries<TItem> : SeriesBase<TItem>
         StartAngle = StartAngle,
         EndAngle = EndAngle,
         GroupSmallSlices = GroupSmallSlices,
+        Sort = Sort,
     };
 }
 
@@ -1087,8 +1124,17 @@ public sealed class DonutSeries<TItem> : PieSeries<TItem>
 /// </summary>
 public sealed class RadarSeries<TItem> : SeriesBase<TItem>
 {
+    /// <summary>
+    /// Orders the spokes, clockwise from 12 o'clock, by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
+    /// The first series with a sort decides. Default: the order of the items; to order by name or another key, order the items.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Radar;
+
+    /// <inheritdoc />
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Sort = Sort };
 }
 
 /// <summary>
@@ -1267,6 +1313,12 @@ public sealed class BulletSeries<TItem> : SeriesBase<TItem>
     /// </summary>
     [Parameter] public Func<TItem, double?>? TargetValue { get; set; }
 
+    /// <summary>
+    /// Orders the bullets, top to bottom, by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
+    /// Default: the order of the items; to order by name or another key, order the items.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Bullet;
 
@@ -1314,6 +1366,7 @@ public sealed class BulletSeries<TItem> : SeriesBase<TItem>
         Min = Min,
         Max = Max,
         Target = Target,
+        Sort = Sort,
     };
 }
 
@@ -1332,8 +1385,17 @@ public sealed class DumbbellSeries<TItem> : SeriesBase<TItem>
     /// </summary>
     [Parameter] public Func<TItem, double?>? FromValue { get; set; }
 
+    /// <summary>
+    /// Category x: orders the categories by this series' second values (after <c>Aggregate</c>), largest first with
+    /// <c>ChartSort.Descending</c>. The first series with a sort decides for the whole chart. Time and number x ignore it.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.Dumbbell;
+
+    /// <inheritdoc />
+    protected override SeriesOptions CreateOptions(string id) => base.CreateOptions(id) with { Sort = Sort };
 
     private protected override object? DataSettings => FromValue is not null;
 
@@ -1369,6 +1431,12 @@ public sealed class RadialBarSeries<TItem> : SeriesBase<TItem>
     /// <summary>End angle in degrees. Default 270.</summary>
     [Parameter] public double? EndAngle { get; set; }
 
+    /// <summary>
+    /// Orders the tracks by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
+    /// Default: the order of the items; to order by name or another key, order the items.
+    /// </summary>
+    [Parameter] public ChartSort? Sort { get; set; }
+
     /// <inheritdoc />
     protected override SeriesType Type => SeriesType.RadialBar;
 
@@ -1379,6 +1447,7 @@ public sealed class RadialBarSeries<TItem> : SeriesBase<TItem>
         InnerRadius = InnerRadius,
         StartAngle = StartAngle,
         EndAngle = EndAngle,
+        Sort = Sort,
     };
 }
 

@@ -272,9 +272,11 @@ public sealed record SeriesOptions
 
     /// <summary>
     /// Order points by y (for categories, e.g. a ranking): ascending or descending. On a category x axis the categories
-    /// follow this series' values after aggregation (the first series with a sort decides).
+    /// follow this series' values after aggregation (the first series with a sort decides); pie and donut slices, radial
+    /// bars, radar spokes, funnel stages and bullets are drawn in this order. Time and number x axes, range bars and
+    /// waterfalls (whose steps follow each other) ignore it. To order by name or any other key, order the items.
     /// </summary>
-    [Description("Order points by y (for categories, e.g. a ranking): ascending or descending. The category axis follows this series' values after aggregation.")]
+    [Description("Order points by y (for categories, e.g. a ranking): ascending or descending. The category axis follows this series' values after aggregation; pie slices, radial bars, radar spokes, funnel stages and bullets are drawn in this order. Waterfalls ignore it.")]
     public ChartSort? Sort { get; init; }
 
     /// <summary>Keep only the first N points after sorting (e.g. top 10).</summary>

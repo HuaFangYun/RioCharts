@@ -45,9 +45,9 @@ internal static partial class ChartLayout
             warnings.Add($"series '{extra.Spec.Id}': a chart shows one funnel; the series is skipped (use a chart per funnel).");
         }
 
-        // ---------- Stages, in input order ----------
+        // ---------- Stages, in input order (by value with Sort) ----------
         var r0 = funnels.FirstOrDefault();
-        var stages = r0 is null ? [] : Enumerable.Range(0, r0.Data.Count).Where(i => double.IsFinite(r0.Data.Y[i])).OrderBy(r0.Data.ToSourceIndex).ToList();
+        var stages = r0 is null ? [] : SortedByValue(r0, Enumerable.Range(0, r0.Data.Count).Where(i => double.IsFinite(r0.Data.Y[i])).OrderBy(r0.Data.ToSourceIndex));
         if (stages.Count > MaxFunnelStages)
         {
             warnings.Add($"{stages.Count} funnel stages are too many to show; the first {MaxFunnelStages} are drawn.");
