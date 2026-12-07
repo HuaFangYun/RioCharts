@@ -286,6 +286,7 @@ A ChartDefinition (the same model as a chart definition in JSON) with datasets i
 - Setting a width: not needed, the chart follows its container. Set `Height` for another height.
 - Types not found (`SeriesData`, `SeriesBuffer`, `ChartDataset`): add `@using RioCharts.Core.Data` or `@using RioCharts.Core.Definitions`.
 - Repeating `Culture`, `TimeZone`, `Height` or axis settings on every chart: register a `RioChartDefaults` with `AddRioCharts` instead (ApexCharts' `AddApexCharts` global options).
+- Series without data, or all zeros, in the legend (ApexCharts `Legend.ShowForNullSeries`, `ShowForZeroSeries`): `HideEmptySeries="EmptySeries.NoData"` or `EmptySeries.NoDataOrZero` on `<RioChart>` leaves them out of the legend and the chart, and the other series keep their colors. Do not add or remove series components conditionally for this. JSON: `"hideEmptySeries": "noDataOrZero"`.
 - Fake values to get stepped heatmap colors (ApexCharts `colorScale.ranges`): use `ColorBands` on the first `HeatmapSeries`.
 - Pale chart text on a white page: the visitor's OS is dark and the app has no dark mode. Set `Theme = ChartTheme.Light` in `AddRioCharts` (or `class="rio-theme-light"` on `<html>`).
 - Hard-coded colors for light and dark: use theme variables such as `--rio-negative` and `--rio-positive`; they follow the theme.
@@ -332,6 +333,7 @@ A chart. Series are added as child components: `<RioChart Items="readings"><Line
 - `AutoCompact`: `bool` = `true` — Default true: as the chart gets small (a narrow container, a low `RioChart.Height`), it leaves out axis titles first, then the legend, the title and the axis labels, so the plot keeps the space; the tooltip still shows the series and values. Below 120 × 60 px it becomes a compact chart. False keeps everything at any size.
 - `Horizontal`: `bool` — Bar, box plot, waterfall and dumbbell charts: they run left to right, with the categories down the side (first on top). For rankings and long category names. `RioChart.YAxis` (title, format, min, max) applies to the values.
 - `Projection`: `MapProjection` — Maps: how the round world is drawn flat. `MapProjection.EqualEarth` (default) keeps every country's true relative size; `MapProjection.Mercator` is the projection of web maps, with familiar shapes but areas that grow toward the poles. Overrides a `RioChart.Definition`'s projection unless left at the default.
+- `HideEmptySeries`: `EmptySeries` — Leaves out series with nothing to show, as if they were not there: no legend item, nothing drawn, no tooltip row, no bar slot. `EmptySeries.NoData` leaves out series without values; `EmptySeries.NoDataOrZero` also those whose values are all 0. Each series keeps the color of its place, so colors do not change when others are left out. Default `EmptySeries.None`: a series without values stays, marked "no data" in the legend. Overrides a `RioChart.Definition`'s setting unless left at the default.
 - `Interactive`: `bool` = `true` — False draws plain SVG without the JS module: no tooltip, hover, zoom, keyboard navigation, download button or width measuring. For many small charts (compact charts in a table) or static pages. Set `RioChart.Width` for exact geometry; otherwise the chart is laid out at a default width (640, compact 160) and scaled to fit. Read once, when the chart first renders.
 - `KeyboardNavigation`: `bool?` — Keyboard navigation (default on, off for compact charts): the chart is a tab stop, and with it focused the arrow keys move between points (Up/Down: between series; pies: between slices), showing the tooltip and announcing the point to screen readers; Enter clicks it, Escape leaves. With `RioChart.Zoomable`, + and - zoom around the focused point, Shift+Left/Right pans and 0 resets. Handled in the browser.
 - `Animation`: `ChartAnimation` = `ChartAnimation.Fade` — How much the chart moves. `ChartAnimation.Fade` (default): a series fades in when it appears (when the chart is first drawn, and when a series is added or shown again from the legend), and the tooltip, buttons and dimmed series fade. `ChartAnimation.Entry`: a series moves in when it appears (bars grow, lines and areas are drawn from left to right, pies turn in). `ChartAnimation.None`: nothing moves. Charts don't animate data changes, zoom or streaming. When the user asks for reduced motion, `Entry` becomes a fade and `Fade` nothing. The CSS variables `--rio-enter-duration` (the fade, default `0.35s`) and `--rio-animation-duration` (entry, default `0.7s`) change their length; `0s` turns them off.
@@ -893,6 +895,14 @@ How a map draws the round world flat.
 - `EqualEarth` — Equal Earth: equal-area, so every country keeps its true relative size; the outline of the world is rounded.
 - `Mercator` — Mercator, as on web maps: familiar shapes on a rectangle, but areas grow toward the poles; cut at ±85° latitude.
 
+#### `EmptySeries` (enum, RioCharts.Core)
+
+Which series a chart leaves out because they have nothing to show (`ChartDefinition.HideEmptySeries`).
+
+- `None` — Keep every series; one without values shows "no data" in the legend.
+- `NoData` — Leave out series without values (all null or missing).
+- `NoDataOrZero` — Leave out series without values and those whose values are all 0.
+
 #### `ChartAnimation` (enum, RioCharts.Blazor)
 
 How much a chart moves. Nothing moves when the user asks for reduced motion, whatever the setting.
@@ -936,6 +946,7 @@ The chart model. Plain, serializable data: Razor components and (later) JSON def
 - `AutoCompact`: `bool` = `true` — Default true: as the chart gets small, leave out axis titles, then the legend, title and axis labels; very small charts become compact. False keeps everything at any size.
 - `Horizontal`: `bool` — Bar, box plot, waterfall and dumbbell charts: they run left to right with the categories down the side (first on top). For rankings and long category names. The y axis settings (title, format, min, max) apply to the values.
 - `Projection`: `MapProjection` — Maps: how the round world is drawn flat. EqualEarth (default) keeps every country's true relative size; Mercator is the projection of web maps, familiar shapes but areas that grow toward the poles.
+- `HideEmptySeries`: `EmptySeries` — Leaves out series with nothing to show, as if they were not in `ChartDefinition.Series`: no legend item, nothing drawn, no tooltip row, no bar slot. None (default) keeps every series; NoData leaves out series without values (all null); NoDataOrZero also those whose values are all 0. Each series keeps the color of its place in `ChartDefinition.Series`, so colors do not change when others are left out.
 - `X`: `AxisOptions` — Horizontal axis.
 - `Y`: `AxisOptions` — Primary vertical axis (id "y" unless set). Drawn on the left and owns the grid lines.
 - `YAxes`: `IReadOnlyList<AxisOptions>` — Additional vertical axes, e.g. a second unit. Drawn on the right unless Position is Left. Series bind to them with yAxisId.

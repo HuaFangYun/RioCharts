@@ -73,6 +73,7 @@ public static class ChartDefinitionJson
         options.Converters.Add(new JsonStringEnumConverter<LegendMode>(camel));
         options.Converters.Add(new JsonStringEnumConverter<LegendPosition>(camel));
         options.Converters.Add(new JsonStringEnumConverter<MapProjection>(camel));
+        options.Converters.Add(new JsonStringEnumConverter<EmptySeries>(camel));
         options.Converters.Add(new JsonStringEnumConverter<AnnotationType>(camel));
         options.Converters.Add(new JsonStringEnumConverter<AnnotationAxis>(camel));
         options.Converters.Add(new JsonStringEnumConverter<LabelPosition>(camel));
@@ -601,6 +602,7 @@ public static class ChartDefinitionJson
         CheckEnum<LegendMode>(root["legend"], "mode", "legend.mode", errors);
         CheckEnum<LegendPosition>(root["legend"], "position", "legend.position", errors);
         CheckEnum<UnspecifiedTimes>(root, "unspecifiedTimes", "unspecifiedTimes", errors);
+        CheckEnum<EmptySeries>(root, "hideEmptySeries", "hideEmptySeries", errors);
         Vocabulary(root, "projection", Projections, "projection", errors);
         if (root["annotations"] is JsonArray list)
         {
@@ -719,6 +721,7 @@ public static class ChartDefinitionJson
         Enum<LegendMode>("legend.mode");
         Enum<LegendPosition>("legend.position");
         Enum<UnspecifiedTimes>("unspecifiedTimes");
+        Enum<EmptySeries>("hideEmptySeries");
         Enum<AnnotationType>("annotations.type");
         Enum<AnnotationAxis>("annotations.axis");
         Enum<LabelPosition>("annotations.labelPosition");

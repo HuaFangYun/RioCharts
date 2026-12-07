@@ -36,6 +36,10 @@ public sealed record ChartDefinition
     [Description("Maps: how the round world is drawn flat. equalEarth (default) keeps every country's true relative size; mercator is the projection of web maps, familiar shapes but areas that grow toward the poles.")]
     public MapProjection Projection { get; init; }
 
+    /// <summary>Leaves out series with nothing to show, as if they were not in <see cref="Series"/>: no legend item, nothing drawn, no tooltip row, no bar slot. None (default) keeps every series; NoData leaves out series without values (all null); NoDataOrZero also those whose values are all 0. Each series keeps the color of its place in <see cref="Series"/>, so colors do not change when others are left out.</summary>
+    [Description("Leaves out series with nothing to show: no legend item, nothing drawn, no tooltip row, no bar slot. none (default) keeps every series; noData leaves out series without values (all null); noDataOrZero also those whose values are all 0. Colors stay with each series' place in the list.")]
+    public EmptySeries HideEmptySeries { get; init; }
+
     /// <summary>Horizontal axis.</summary>
     [Description("Horizontal axis.")]
     public AxisOptions X { get; init; } = new();
@@ -752,6 +756,20 @@ public enum LegendMode
 
     /// <summary>Never.</summary>
     Hide,
+}
+
+/// <summary>Which series a chart leaves out because they have nothing to show (<see cref="ChartDefinition.HideEmptySeries"/>).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<EmptySeries>))]
+public enum EmptySeries
+{
+    /// <summary>Keep every series; one without values shows "no data" in the legend.</summary>
+    None,
+
+    /// <summary>Leave out series without values (all null or missing).</summary>
+    NoData,
+
+    /// <summary>Leave out series without values and those whose values are all 0.</summary>
+    NoDataOrZero,
 }
 
 /// <summary>How a map draws the round world flat.</summary>
