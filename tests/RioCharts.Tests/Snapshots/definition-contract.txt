@@ -78,6 +78,7 @@ field series[].name
 field series[].open
 field series[].path
 field series[].pathSeparator
+field series[].percentFormat
 field series[].q1
 field series[].q3
 field series[].row

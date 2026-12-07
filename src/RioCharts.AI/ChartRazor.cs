@@ -142,8 +142,10 @@ public static class ChartRazor
                 notes.Add($"one series per {groupBy} (e.g. a @foreach over the groups)");
             }
 
-            // Bars, lines and areas take Sort as a parameter; a top N (Limit) still belongs in the query.
-            var sortParameter = s.Sort is not null && s.Limit is null && s.Type is SeriesType.Bar or SeriesType.Line or SeriesType.Area;
+            // Series with categories take Sort as a parameter; a top N (Limit) still belongs in the query.
+            var sortParameter = s.Sort is not null && s.Limit is null && s.Type is SeriesType.Bar or SeriesType.Line or SeriesType.Area
+                or SeriesType.Pie or SeriesType.RadialBar or SeriesType.Radar or SeriesType.Funnel or SeriesType.Bullet or SeriesType.BoxPlot
+                or SeriesType.Dumbbell or SeriesType.Heatmap or SeriesType.RangeArea;
             if (s.Sort is { } sort && !sortParameter)
             {
                 notes.Add($"sorted {sort.ToString().ToLowerInvariant()}{(s.Limit is { } l ? $", top {l}" : "")}");
@@ -394,6 +396,11 @@ public static class ChartRazor
             if (sortParameter)
             {
                 sb.Append($" Sort=\"ChartSort.{s.Sort}\"");
+            }
+
+            if (s.Type == SeriesType.Pie)
+            {
+                Optional(sb, "PercentFormat", s.PercentFormat);
             }
 
             if (s.Type == SeriesType.Pie && s.InnerRadius is { } inner && inner is not 0 and not 0.6)

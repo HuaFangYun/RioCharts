@@ -108,7 +108,7 @@ internal static partial class ChartLayout
                 var v = r.Data.Y[i];
                 var value = ValueFormatter.Format(v, culture, r.Spec.Format ?? "");
                 var total = totals.GetValueOrDefault(r);
-                var text = total > 0 && v > 0 ? $"{value} ({Percent(v / total, culture)})" : value;
+                var text = total > 0 && v > 0 ? $"{value} ({Percent(v / total, culture, r.Spec.PercentFormat)})" : value;
                 parts.Add(polar.Count > 1 ? $"{r.Spec.DisplayName} {text}" : text);
             }
 
@@ -122,7 +122,7 @@ internal static partial class ChartLayout
             {
                 var sum = pie.Grouped.Sum(s => s.Value);
                 var whole = pie.Total + (Hidden(OtherSliceKey) ? sum : 0); // a hidden Other is not in the total
-                string Share(double v) => whole > 0 ? $" ({Percent(v / whole, culture)})" : "";
+                string Share(double v) => whole > 0 ? $" ({Percent(v / whole, culture, r.Spec.PercentFormat)})" : "";
                 var name = polar.Count > 1 ? $"{texts.Other} ({r.Spec.DisplayName})" : texts.Other;
                 // The total, then each part as "• name": a tab between name and value lets the JS module
                 // lay them out as rows; as plain text (a native title, a screen reader) it reads as a list.
@@ -321,6 +321,10 @@ internal static partial class ChartLayout
     private static string Percent(double share, CultureInfo culture) =>
         share > 0 && share < 0.005 ? "<1%" : (share * 100).ToString("0", culture) + "%";
 
+    /// <summary>A share with the series' <see cref="SeriesOptions.PercentFormat"/> (e.g. "0.0%"), or whole percents without one.</summary>
+    private static string Percent(double share, CultureInfo culture, string? format) =>
+        string.IsNullOrEmpty(format) ? Percent(share, culture) : ValueFormatter.Format(share, culture, format);
+
     // ---------- Pie and donut ----------
 
     /// <summary>The legend key of the "Other" slice (hide it with this id in HiddenSeries).</summary>
@@ -466,7 +470,7 @@ internal static partial class ChartLayout
         var showLabels = !compact && (outer.Ring.Spec.DataLabels ?? true); // compact: no labels, the pie fills the box
         var full = compact ? Math.Max(2, Fit(plot.Width, plot.Height)) : Math.Max(10.0, Fit(plot.Width - 8, plot.Height - 8));
         string LabelText(Resolved ring, Slice s, double total) =>
-            ring.Spec.Format is { } f ? ValueFormatter.Format(s.Value, culture, f) : Percent(s.Value / total, culture);
+            ring.Spec.Format is { } f ? ValueFormatter.Format(s.Value, culture, f) : Percent(s.Value / total, culture, ring.Spec.PercentFormat);
 
         double RadiusFor(bool outside)
         {
@@ -578,12 +582,12 @@ internal static partial class ChartLayout
                 var share = s.Value / sum;
                 var valueText = ValueFormatter.Format(s.Value, culture, ring.Spec.Format ?? "");
                 tooltip.Add(new TooltipSlice(ring.Spec.Id, s.Index, n > 1 || ring.Spec.Name is not null ? ring.Spec.DisplayName : "", s.Label,
-                    $"{valueText} ({Percent(share, culture)})", s.Color, cx, cy, (float)r0, (float)r1, (float)Math.Min(a0, a1), (float)Math.Max(a0, a1),
+                    $"{valueText} ({Percent(share, culture, ring.Spec.PercentFormat)})", s.Color, cx, cy, (float)r0, (float)r1, (float)Math.Min(a0, a1), (float)Math.Max(a0, a1),
                     (float)Math.Max(a0, a1))
                 {
                     // The "Other" slice lists what it holds.
                     Parts = s.Index < 0
-                        ? [.. grouped.Select(g => new TooltipPart(g.Label, $"{ValueFormatter.Format(g.Value, culture, ring.Spec.Format ?? "")} ({Percent(g.Value / sum, culture)})"))]
+                        ? [.. grouped.Select(g => new TooltipPart(g.Label, $"{ValueFormatter.Format(g.Value, culture, ring.Spec.Format ?? "")} ({Percent(g.Value / sum, culture, ring.Spec.PercentFormat)})"))]
                         : [],
                 });
                 if (k == 0)
@@ -619,7 +623,7 @@ internal static partial class ChartLayout
                 Key = "series:" + ring.Spec.Id,
                 Class = "rio-series rio-series-pie",
                 Entry = new EntryMotion(EntryKind.Spin, new PointF(cx, cy)),
-                AriaLabel = $"{ring.Spec.DisplayName}: " + string.Join(", ", slices.Select(s => $"{s.Label} {Percent(s.Value / sum, culture)}")),
+                AriaLabel = $"{ring.Spec.DisplayName}: " + string.Join(", ", slices.Select(s => $"{s.Label} {Percent(s.Value / sum, culture, ring.Spec.PercentFormat)}")),
             });
 
             // Donut center: the total, when there is room for it.

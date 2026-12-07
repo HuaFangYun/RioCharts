@@ -17,11 +17,16 @@ the public API or saved chart definitions; breaking changes from earlier preview
   median), `DumbbellSeries`, `HeatmapSeries` (columns) and `RangeAreaSeries`. `ChartSort.Descending` puts the largest
   first, after `Aggregate`; ties keep the order of the items. Like ApexCharts' `OrderBy` and `OrderByDescending` by
   value; for any other order, order the items (#121).
+- `PercentFormat` on `PieSeries` and `DonutSeries` (`percentFormat` in JSON definitions) writes slice shares with a .NET
+  percent format, e.g. `"0.0%"` for one decimal, in labels, tooltips, legend summaries and screen reader text. The default
+  stays whole percents (#121).
 
 ### Changed
 
 - A waterfall ignores `sort` and warns: its steps follow each other. Before, `"sort"` in a JSON definition reordered
   a waterfall's steps, so its running total no longer matched the data.
+- Razor written from a definition (`ChartRazor`, `get_razor`) sets `Sort="ChartSort..."` on every series that takes it
+  (pies, funnels, radar and the others above) instead of a note to sort in the query.
 
 ### Fixed
 

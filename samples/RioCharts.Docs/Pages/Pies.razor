@@ -49,6 +49,30 @@
     </ChildContent>
 </Example>
 
+<Example Title="Percent decimals" Code="@PercentCode">
+    <Description>
+        <p>
+            Shares are whole percents by default, with "&lt;1%" for slivers. <code>PercentFormat</code> takes a .NET percent format for the
+            slice labels, tooltips and legend summaries: <code>"0.0%"</code> for one decimal, <code>"0.##%"</code> for up to two. The percent
+            sign follows the chart's culture. With <code>Format</code> set, the labels show the values and the tooltips the shares. In JSON
+            definitions: <code>"percentFormat": "0.0%"</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Share" Height="240" Legend="_right">
+            <DonutSeries Items="_channels" XValue="s => s.Name" YValue="s => s.Value" PercentFormat="@_percent" />
+        </RioChart>
+        <p class="note">
+            <code>PercentFormat</code>:
+            <select @bind="_percent">
+                <option value="">(default)</option>
+                <option value="0.0%">0.0%</option>
+                <option value="0.00%">0.00%</option>
+            </select>
+        </p>
+    </ChildContent>
+</Example>
+
 <Example Title="Half donut and nested rings" Code="@HalfCode">
     <Description><p>Start and end angles make a half donut that uses the full height. Several pie series become rings: here revenue per sales channel, this year outside and last year inside.</p></Description>
     <ChildContent>
@@ -79,6 +103,13 @@
     private static readonly List<Share> _lastYear = [new("Web", 251), new("App", 71), new("Marketplace", 22)];
 
     private ChartSort? _sort = ChartSort.Descending;
+    private string _percent = "0.0%"; // "" is the default
+
+    private const string PercentCode = """
+        <RioChart TItem="Share">
+            <PieSeries Items="shares" XValue="s => s.Name" YValue="s => s.Value" PercentFormat="0.0%" />
+        </RioChart>
+        """;
     private static readonly List<Share> _byName = [.. CategoryRevenue.OrderBy(s => s.Name)];
 
     private const string SortCode = """

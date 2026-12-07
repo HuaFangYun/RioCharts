@@ -108,6 +108,7 @@ Each example is a complete component file. These exact files are compiled and re
 - Types not found (`SeriesData`, `SeriesBuffer`, `ChartDataset`): add `@using RioCharts.Core.Data` or `@using RioCharts.Core.Definitions`.
 - Repeating `Culture`, `TimeZone`, `Height` or axis settings on every chart: register a `RioChartDefaults` with `AddRioCharts` instead (ApexCharts' `AddApexCharts` global options).
 - Series without data, or all zeros, in the legend (ApexCharts `Legend.ShowForNullSeries`, `ShowForZeroSeries`): `HideEmptySeries="EmptySeries.NoData"` or `EmptySeries.NoDataOrZero` on `<RioChart>` leaves them out of the legend and the chart, and the other series keep their colors. Do not add or remove series components conditionally for this. JSON: `"hideEmptySeries": "noDataOrZero"`.
+- Pie percentages with decimals (ApexCharts `DataLabels.Formatter` on a pie): `PercentFormat="0.0%"` on `PieSeries`/`DonutSeries` (labels, tooltips, legend). `Format` formats the values, not the shares. JSON: `"percentFormat": "0.0%"`.
 - Fake values to get stepped heatmap colors (ApexCharts `colorScale.ranges`): use `ColorBands` on the first `HeatmapSeries`.
 - Pale chart text on a white page: the visitor's OS is dark and the app has no dark mode. Set `Theme = ChartTheme.Light` in `AddRioCharts` (or `class="rio-theme-light"` on `<html>`).
 - Hard-coded colors for light and dark: use theme variables such as `--rio-negative` and `--rio-positive`; they follow the theme.

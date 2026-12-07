@@ -19,3 +19,5 @@ RioCharts.Blazor.RadialBarSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
 RioCharts.Blazor.RadialBarSeries<TItem>.Sort.set -> void
 RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
 RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.set -> void
+RioCharts.Blazor.PieSeries<TItem>.PercentFormat.get -> string?
+RioCharts.Blazor.PieSeries<TItem>.PercentFormat.set -> void
