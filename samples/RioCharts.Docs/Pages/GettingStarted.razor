@@ -44,8 +44,7 @@
 <Heading Id="packages" Title="Packages" />
 <p>
     RioCharts is on <a href="https://www.nuget.org/packages?q=RioCharts" target="_blank" rel="noopener">NuGet</a>.
-    Take the parts you need; each brings in what it depends on. The packages are release candidates until 1.0, so add <code>--prerelease</code>
-    (or tick <em>Include prerelease</em> in Visual Studio). All target .NET 10 (LTS) and .NET 11; <code>riocharts-mcp</code> runs on either.
+    Take the parts you need; each brings in what it depends on. All target .NET 10 (LTS) and .NET 11; <code>riocharts-mcp</code> runs on either.
 </p>
 <table class="docs">
     <tr><th>Package</th><th>For</th></tr>
@@ -60,12 +59,12 @@
 <CodeBlock Language="shell" Code="@InstallCode" />
 <p>
     <code>riocharts-mcp</code> is a .NET tool rather than a library; see <a href="ai#local-agents">AI agents and MCP</a>.
-    Update it with <code>dotnet tool update -g RioCharts.Mcp --prerelease</code>.
+    Update it with <code>dotnet tool update -g RioCharts.Mcp</code>.
 </p>
 
 <Heading Id="blazor" Title="Blazor apps" />
 <p>For Blazor (Server, WebAssembly, Auto or <a href="getting-started#render-modes">MAUI Blazor Hybrid</a>), add one package:</p>
-<CodeBlock Language="shell" Code="dotnet add package RioCharts.Blazor --prerelease" />
+<CodeBlock Language="shell" Code="dotnet add package RioCharts.Blazor" />
 <p>Then in <code>_Imports.razor</code>:</p>
 <CodeBlock Code="@ImportsCode" />
 <p>Styles come with your app's <code>{App}.styles.css</code> bundle automatically; there is nothing else to register. Zero configuration gives a finished chart.</p>
@@ -210,7 +209,7 @@
     private const string AgentsCode = """
         ## Charts
 
-        Charts use RioCharts.Blazor (1.0 release candidate, .NET 10 and 11). Before writing chart code, read
+        Charts use RioCharts.Blazor (1.x, .NET 10 and 11). Before writing chart code, read
         https://riocharts.com/llms-full.txt, or call get_usage if the riocharts MCP server is set up.
 
         - Setup: the RioCharts.Blazor package, and `@using RioCharts.Blazor` and `@using RioCharts.Core` in `_Imports.razor`. Nothing to register.
@@ -221,11 +220,11 @@
         """;
 
     private const string InstallCode = """
-        dotnet add package RioCharts.Core --prerelease
-        dotnet add package RioCharts.Blazor --prerelease
-        dotnet add package RioCharts.Skia --prerelease
-        dotnet add package RioCharts.AI --prerelease
-        dotnet tool install -g RioCharts.Mcp --prerelease
+        dotnet add package RioCharts.Core
+        dotnet add package RioCharts.Blazor
+        dotnet add package RioCharts.Skia
+        dotnet add package RioCharts.AI
+        dotnet tool install -g RioCharts.Mcp
         """;
 
     private static readonly AxisOptions Sessions = new() { Title = "Sessions" };
@@ -244,7 +243,7 @@
         """;
 
     private const string ServerPathCode = """
-        // dotnet add package RioCharts.Skia --prerelease
+        // dotnet add package RioCharts.Skia
         var chart = new ChartDefinition
         {
             Title = "Orders per day",
@@ -273,13 +272,13 @@
         """";
 
     private const string AiPathCode = """
-        // Your own agent: dotnet add package RioCharts.AI --prerelease
+        // Your own agent: dotnet add package RioCharts.AI
         var tool = new ChartTool(new InMemoryDataSource([shop]));
         var response = await chatClient.GetResponseAsync("Chart orders per channel this week",
             new ChatOptions { Tools = tool.AsAIFunctions() });
 
         // Local agents (Claude Code, Copilot, ...): a .NET tool that charts CSV and JSON files
-        // dotnet tool install -g RioCharts.Mcp --prerelease
+        // dotnet tool install -g RioCharts.Mcp
         // .mcp.json: { "mcpServers": { "riocharts": { "command": "riocharts-mcp", "args": ["--data", "data"] } } }
         """;
 

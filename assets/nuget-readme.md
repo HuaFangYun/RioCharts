@@ -8,17 +8,15 @@ tiny JS module only measures text and follows the pointer.
 
 Drawn by RioCharts.Skia itself. **[See them live, with tooltips and zoom](https://riocharts.com/)**
 
-> **Status: 1.0 release candidate.** The 1.0 API is frozen: until 1.0 ships only fixes and non-breaking additions go
-> in; the changelog lists every change. From 1.0, updates
-> within 1.x never break code that uses the public API or saved chart definitions
-> ([versions and support](https://riocharts.com/versions)).
+> **Status: 1.0.** Updates within 1.x never break code that uses the public API or saved chart definitions
+> ([versions and support](https://riocharts.com/versions)); the changelog lists every change.
 > Human-led, AI-built: the design is ours ([Design.md](https://github.com/joadan/RioCharts/blob/master/Design.md));
 > most code is written by AI coding agents and tested and snapshot-checked before it ships.
 
 ## Blazor
 
 ```
-dotnet add package RioCharts.Blazor --prerelease
+dotnet add package RioCharts.Blazor
 ```
 
 Add `@using RioCharts.Blazor` and `@using RioCharts.Core` to `_Imports.razor`. That is all: no
@@ -77,7 +75,7 @@ Copilot and other agents. It renders charts from CSV and JSON files to PNG or SV
 chart into `<RioChart>` markup for your app:
 
 ```
-dotnet tool install -g RioCharts.Mcp --prerelease
+dotnet tool install -g RioCharts.Mcp
 ```
 
 ```json
@@ -90,7 +88,7 @@ dotnet tool install -g RioCharts.Mcp --prerelease
 ```markdown
 ## Charts
 
-Charts use RioCharts.Blazor (1.0 release candidate, .NET 10 and 11). Before writing chart code, read
+Charts use RioCharts.Blazor (1.x, .NET 10 and 11). Before writing chart code, read
 https://riocharts.com/llms-full.txt, or call get_usage if the riocharts MCP server is set up.
 
 - Setup: the RioCharts.Blazor package, and `@using RioCharts.Blazor` and `@using RioCharts.Core` in `_Imports.razor`. Nothing to register.
@@ -102,7 +100,7 @@ https://riocharts.com/llms-full.txt, or call get_usage if the riocharts MCP serv
 
 ## Packages
 
-All target .NET 10 (LTS) and .NET 11, and are release candidates until 1.0: add `--prerelease`.
+All target .NET 10 (LTS) and .NET 11.
 
 | Package | For |
 | --- | --- |

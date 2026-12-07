@@ -567,7 +567,7 @@ public sealed record ChartCodeResult
         }
         else
         {
-            sb.AppendLine("Setup, once per app: `dotnet add package RioCharts.Blazor --prerelease`, and in `_Imports.razor`: `@using RioCharts.Blazor` and `@using RioCharts.Core`.");
+            sb.AppendLine("Setup, once per app: `dotnet add package RioCharts.Blazor`, and in `_Imports.razor`: `@using RioCharts.Blazor` and `@using RioCharts.Core`.");
             sb.AppendLine("Tooltips, zoom and clicks need an interactive render mode on the page. Call get_usage for the full guide.");
             sb.AppendLine();
             if (ItemType is not null)
