@@ -180,6 +180,27 @@
     </ChildContent>
 </Example>
 
+<Example Title="Leaving out empty series" Code="@EmptyCode">
+    <Description>
+        <p>
+            When the same chart shows different customers or reports, some series may have nothing in them. <code>HideEmptySeries</code>
+            leaves those out as if they were not there: no legend item, no tooltip row and no gap between the bars.
+            <code>EmptySeries.NoData</code> leaves out series without values (all <code>null</code>); <code>EmptySeries.NoDataOrZero</code>
+            also those whose values are all 0. The other series keep their colors. By default every series stays, and one without values
+            is marked "no data" in the legend. In JSON definitions: <code>"hideEmptySeries": "noDataOrZero"</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Monthly" Items="Mix" YAxis="KiloEuros" Height="240" HideEmptySeries="@(_hideEmpty ? EmptySeries.NoDataOrZero : EmptySeries.None)">
+            <BarSeries Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Format="0 k€" />
+            <BarSeries Name="Rental" XValue="m => m.Month" YValue="m => 0" Format="0 k€" />
+            <BarSeries Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Format="0 k€" />
+            <BarSeries Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Format="0 k€" />
+        </RioChart>
+        <p class="note"><label><input type="checkbox" @bind="_hideEmpty" /> <code>HideEmptySeries="EmptySeries.NoDataOrZero"</code></label></p>
+    </ChildContent>
+</Example>
+
 <Example Title="Per-bar tooltip" Code="@SingleCode">
     <Description><p>Tooltips are shared per x by default; <code>Shared = false</code> shows only the bar under the pointer.</p></Description>
     <ChildContent>
@@ -197,6 +218,17 @@
     private static readonly TooltipOptions _single = new() { Shared = false };
     private int _quarters = 1;
     private bool _narrow;
+    private bool _hideEmpty = true;
+
+    private const string EmptyCode = """
+        @* No rental income this year: the Rental series is all zeros and is left out. *@
+        <RioChart TItem="Monthly" Items="mix" HideEmptySeries="EmptySeries.NoDataOrZero">
+            <BarSeries Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Format="0 k€" />
+            <BarSeries Name="Rental" XValue="m => m.Month" YValue="m => m.Rental" Format="0 k€" />
+            <BarSeries Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Format="0 k€" />
+            <BarSeries Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Format="0 k€" />
+        </RioChart>
+        """;
 
     private const string WidthCode = """
         @* One quarter left after filtering: the bar takes a fifth of the plot, centered. MaxBarWidth narrows it further. *@

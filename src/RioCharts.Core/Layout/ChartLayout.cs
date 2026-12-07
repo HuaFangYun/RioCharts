@@ -227,6 +227,28 @@ internal static partial class ChartLayout
         public bool Percent => StackGroup is not null && Axis.Spec.Stacking == StackMode.Percent;
     }
 
+    /// <summary>True when <see cref="ChartDefinition.HideEmptySeries"/> leaves out a series with this data.</summary>
+    private static bool IsLeftOut(EmptySeries hide, SeriesData d)
+    {
+        if (hide == EmptySeries.None)
+        {
+            return false;
+        }
+
+        foreach (var values in (ReadOnlySpan<double[]?>)[d.Y, d.Low])
+        {
+            foreach (var v in values ?? [])
+            {
+                if (double.IsFinite(v) && (hide == EmptySeries.NoData || v != 0))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>Lays out a chart. Never throws for empty or odd data; it renders an empty state instead.</summary>
     /// <param name="spec">The chart.</param>
     /// <param name="data">Data per series id.</param>
@@ -267,6 +289,11 @@ internal static partial class ChartLayout
             if (time is not null && d.Kind == XKind.Time)
             {
                 d = time.Convert(d); // plot on instants
+            }
+
+            if (IsLeftOut(spec.HideEmptySeries, d))
+            {
+                continue; // as if not in the list; the series after it keep their colors (ColorIndex = i)
             }
 
             var r = new Resolved

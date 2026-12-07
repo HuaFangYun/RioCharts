@@ -22,6 +22,7 @@ field autoCompact
 field compact
 field data
 field dataset
+field hideEmptySeries
 field horizontal
 field legend
 field legend.mode
@@ -313,6 +314,9 @@ word axis.stacking percent -> percent
 word axis.stacking percentage -> percent
 word axis.stacking relative -> percent
 word axis.stacking stacked -> normal
+word hideEmptySeries noData
+word hideEmptySeries noDataOrZero
+word hideEmptySeries none
 word legend.mode auto
 word legend.mode hide
 word legend.mode show

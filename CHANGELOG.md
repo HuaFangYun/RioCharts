@@ -5,6 +5,14 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ## Unreleased
 
+### Added
+
+- `HideEmptySeries` on `<RioChart>` (`hideEmptySeries` in JSON definitions) leaves out series with nothing to show:
+  `EmptySeries.NoData` those without values, `EmptySeries.NoDataOrZero` also those whose values are all 0. A left-out
+  series has no legend item, draws nothing, has no tooltip row and takes no bar slot; the other series keep their colors.
+  The default, `EmptySeries.None`, keeps every series as before. Like ApexCharts' `ShowForNullSeries` and
+  `ShowForZeroSeries` (#119).
+
 ### Fixed
 
 - Whole-number years as x (an `int Year` in `XValue`) are written as years, 2024, on the axis, in tooltips and in

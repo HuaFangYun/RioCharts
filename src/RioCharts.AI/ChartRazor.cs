@@ -80,6 +80,11 @@ public static class ChartRazor
             sb.Append($" Projection=\"MapProjection.{spec.Projection}\"");
         }
 
+        if (spec.HideEmptySeries != EmptySeries.None)
+        {
+            sb.Append($" HideEmptySeries=\"EmptySeries.{spec.HideEmptySeries}\"");
+        }
+
         if (!spec.AutoCompact)
         {
             sb.Append(" AutoCompact=\"false\"");

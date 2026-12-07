@@ -225,6 +225,16 @@ public partial class RioChart<TItem> : IChartContext
     [Parameter] public MapProjection Projection { get; set; }
 
     /// <summary>
+    /// Leaves out series with nothing to show, as if they were not there: no legend item, nothing
+    /// drawn, no tooltip row, no bar slot. <see cref="EmptySeries.NoData"/> leaves out series without
+    /// values; <see cref="EmptySeries.NoDataOrZero"/> also those whose values are all 0. Each series
+    /// keeps the color of its place, so colors do not change when others are left out. Default
+    /// <see cref="EmptySeries.None"/>: a series without values stays, marked "no data" in the legend.
+    /// Overrides a <see cref="Definition"/>'s setting unless left at the default.
+    /// </summary>
+    [Parameter] public EmptySeries HideEmptySeries { get; set; }
+
+    /// <summary>
     /// False draws plain SVG without the JS module: no tooltip, hover, zoom, keyboard navigation,
     /// download button or width measuring. For many small charts (compact charts in a table) or static
     /// pages. Set <see cref="Width"/> for exact geometry; otherwise the chart is laid out at a default
@@ -306,12 +316,14 @@ public partial class RioChart<TItem> : IChartContext
     private ChartDefinition CurrentDefinition() => Definition is not null && _bound is not null
         ? (Compact && !_bound.Definition.Compact) || (!AutoCompact && _bound.Definition.AutoCompact) || (Horizontal && !_bound.Definition.Horizontal)
             || (Projection != MapProjection.EqualEarth && Projection != _bound.Definition.Projection)
+            || (HideEmptySeries != EmptySeries.None && HideEmptySeries != _bound.Definition.HideEmptySeries)
             ? _bound.Definition with
             {
                 Compact = Compact || _bound.Definition.Compact,
                 AutoCompact = AutoCompact && _bound.Definition.AutoCompact,
                 Horizontal = Horizontal || _bound.Definition.Horizontal,
                 Projection = Projection != MapProjection.EqualEarth ? Projection : _bound.Definition.Projection,
+                HideEmptySeries = HideEmptySeries != EmptySeries.None ? HideEmptySeries : _bound.Definition.HideEmptySeries,
             }
             : _bound.Definition
         : BuildDefinition();
@@ -595,7 +607,7 @@ public partial class RioChart<TItem> : IChartContext
         }
 
         var parameters = (Height, Width, Title, XAxis, YAxis, YAxes, Legend, Tooltip, Annotations, Culture?.Name, OnAnnotationClick.HasDelegate, TimeZone, UnspecifiedTimes, SeriesLayer, DownsampleThreshold, Definition, Datasets,
-            TooltipHeader is not null, TooltipTemplate is not null, Compact, AutoCompact, Horizontal, Projection, CurrentTexts);
+            TooltipHeader is not null, TooltipTemplate is not null, Compact, AutoCompact, Horizontal, Projection, HideEmptySeries, CurrentTexts);
         if (!Equals(parameters, _lastParameters))
         {
             _lastParameters = parameters;
@@ -613,6 +625,7 @@ public partial class RioChart<TItem> : IChartContext
         AutoCompact = AutoCompact,
         Horizontal = Horizontal,
         Projection = Projection,
+        HideEmptySeries = HideEmptySeries,
         X = XAxis ?? new AxisOptions(),
         Y = YAxis ?? new AxisOptions(),
         YAxes = YAxes ?? [],

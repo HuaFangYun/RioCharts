@@ -109,6 +109,31 @@ public class StaticRenderingTests
         Assert.DoesNotContain("data-tip", html, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(EmptySeries.None, true)]
+    [InlineData(EmptySeries.NoData, false)]
+    public async Task HideEmptySeries_leaves_out_a_series_without_values(EmptySeries hide, bool shown)
+    {
+        RenderFragment two = builder =>
+        {
+            Series(builder);
+            builder.OpenComponent<LineSeries<Reading>>(10);
+            builder.AddAttribute(11, nameof(LineSeries<Reading>.Name), "Toronto");
+            builder.AddAttribute(12, nameof(LineSeries<Reading>.XValue), (Func<Reading, object?>)(r => r.Time));
+            builder.AddAttribute(13, nameof(LineSeries<Reading>.YValue), (Func<Reading, double?>)(_ => null));
+            builder.CloseComponent();
+        };
+
+        var (html, _) = await RenderAsync(new()
+        {
+            [nameof(RioChart<Reading>.Items)] = London,
+            [nameof(RioChart<Reading>.ChildContent)] = two,
+            [nameof(RioChart<Reading>.HideEmptySeries)] = hide,
+        });
+
+        Assert.Equal(shown, html.Contains("Toronto", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task A_compact_non_interactive_chart_renders_statically_at_its_width()
     {

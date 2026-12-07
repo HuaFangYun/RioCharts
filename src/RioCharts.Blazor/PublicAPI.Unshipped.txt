@@ -1,1 +1,3 @@
 #nullable enable
+RioCharts.Blazor.RioChart<TItem>.HideEmptySeries.get -> RioCharts.Core.EmptySeries
+RioCharts.Blazor.RioChart<TItem>.HideEmptySeries.set -> void
