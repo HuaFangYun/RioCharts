@@ -287,6 +287,7 @@ A ChartDefinition (the same model as a chart definition in JSON) with datasets i
 - Types not found (`SeriesData`, `SeriesBuffer`, `ChartDataset`): add `@using RioCharts.Core.Data` or `@using RioCharts.Core.Definitions`.
 - Repeating `Culture`, `TimeZone`, `Height` or axis settings on every chart: register a `RioChartDefaults` with `AddRioCharts` instead (ApexCharts' `AddApexCharts` global options).
 - Series without data, or all zeros, in the legend (ApexCharts `Legend.ShowForNullSeries`, `ShowForZeroSeries`): `HideEmptySeries="EmptySeries.NoData"` or `EmptySeries.NoDataOrZero` on `<RioChart>` leaves them out of the legend and the chart, and the other series keep their colors. Do not add or remove series components conditionally for this. JSON: `"hideEmptySeries": "noDataOrZero"`.
+- Pie percentages with decimals (ApexCharts `DataLabels.Formatter` on a pie): `PercentFormat="0.0%"` on `PieSeries`/`DonutSeries` (labels, tooltips, legend). `Format` formats the values, not the shares. JSON: `"percentFormat": "0.0%"`.
 - Fake values to get stepped heatmap colors (ApexCharts `colorScale.ranges`): use `ColorBands` on the first `HeatmapSeries`.
 - Pale chart text on a white page: the visitor's OS is dark and the app has no dark mode. Set `Theme = ChartTheme.Light` in `AddRioCharts` (or `class="rio-theme-light"` on `<html>`).
 - Hard-coded colors for light and dark: use theme variables such as `--rio-negative` and `--rio-positive`; they follow the theme.
@@ -557,6 +558,7 @@ Pie: one slice per category (the x value), sized by its share of the total. Seve
 - `StartAngle`: `double?` — Start angle in degrees, clockwise from 12 o'clock. Default 0.
 - `EndAngle`: `double?` — End angle in degrees. Default: a full circle. 180 with StartAngle -90 makes a half donut.
 - `GroupSmallSlices`: `double?` — Group slices below this share of the total (e.g. 0.03) into one "Other" slice.
+- `PercentFormat`: `string?` — How each slice's share is written in its label, tooltip and legend summary, as a .NET percent format: `"0.0%"` for one decimal, `"0.##%"` for up to two. Default: whole percents ("35%"), and "<1%" for slivers.
 - `Sort`: `ChartSort?` — Orders the slices, clockwise from `StartAngle`, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<DonutSeries>` (`DonutSeries<TItem>`)
@@ -567,6 +569,7 @@ A pie with a hole (inner radius 0.6 by default); shows the total in the middle.
 - `StartAngle`: `double?` — Start angle in degrees, clockwise from 12 o'clock. Default 0.
 - `EndAngle`: `double?` — End angle in degrees. Default: a full circle. 180 with StartAngle -90 makes a half donut.
 - `GroupSmallSlices`: `double?` — Group slices below this share of the total (e.g. 0.03) into one "Other" slice.
+- `PercentFormat`: `string?` — How each slice's share is written in its label, tooltip and legend summary, as a .NET percent format: `"0.0%"` for one decimal, `"0.##%"` for up to two. Default: whole percents ("35%"), and "<1%" for slivers.
 - `Sort`: `ChartSort?` — Orders the slices, clockwise from `StartAngle`, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<RadarSeries>` (`RadarSeries<TItem>`)
@@ -1236,7 +1239,7 @@ Kind of annotation.
 
 One series: its type, where its data comes from (fields and transforms in JSON definitions) and how it looks.
 
-64 properties: `Id`, `Type`, `Dataset`, `X`, `Y`, `Filter`, `TimeBucket`, `Aggregate`, `GroupBy`, `Sort`, `Limit`, `Name`, `Color`, `Curve`, `StrokeWidth`, `Dash`, `ZIndex`, `YAxisId`, `Stack`, `DataLabels`, `Low`, `Open`, `Q1`, `Q3`, `High`, `Row`, `Start`, `End`, `Total`, `BinWidth`, `BinCount`, `MarkerSize`, `MaxBarWidth`, `GroupByCountry`, `Latitude`, `Longitude`, `Size`, `SizeName`, `SizeFormat`, `TrendLine`, `DirectionColors`, `Highlight`, `InnerRadius`, `StartAngle`, `EndAngle`, `GroupSmallSlices`, `Path`, `VisibleLevels`, `ColorBands`, `ColorField`, `PathSeparator`, `Max`, `Min`, `Midpoint`, `BelowColor`, `Target`, `From`, `Error`, `ErrorField`, `ErrorLow`, `ErrorHigh`, `TargetField`, `Format`, `DisplayName`.
+65 properties: `Id`, `Type`, `Dataset`, `X`, `Y`, `Filter`, `TimeBucket`, `Aggregate`, `GroupBy`, `Sort`, `Limit`, `Name`, `Color`, `Curve`, `StrokeWidth`, `Dash`, `ZIndex`, `YAxisId`, `Stack`, `DataLabels`, `Low`, `Open`, `Q1`, `Q3`, `High`, `Row`, `Start`, `End`, `Total`, `BinWidth`, `BinCount`, `MarkerSize`, `MaxBarWidth`, `GroupByCountry`, `Latitude`, `Longitude`, `Size`, `SizeName`, `SizeFormat`, `TrendLine`, `DirectionColors`, `Highlight`, `InnerRadius`, `StartAngle`, `EndAngle`, `GroupSmallSlices`, `PercentFormat`, `Path`, `VisibleLevels`, `ColorBands`, `ColorField`, `PathSeparator`, `Max`, `Min`, `Midpoint`, `BelowColor`, `Target`, `From`, `Error`, `ErrorField`, `ErrorLow`, `ErrorHigh`, `TargetField`, `Format`, `DisplayName`.
 
 #### `DataField` (class, RioCharts.Core.Definitions)
 

@@ -1089,6 +1089,12 @@ public class PieSeries<TItem> : SeriesBase<TItem>
     [Parameter] public double? GroupSmallSlices { get; set; }
 
     /// <summary>
+    /// How each slice's share is written in its label, tooltip and legend summary, as a .NET percent format:
+    /// <c>"0.0%"</c> for one decimal, <c>"0.##%"</c> for up to two. Default: whole percents ("35%"), and "&lt;1%" for slivers.
+    /// </summary>
+    [Parameter] public string? PercentFormat { get; set; }
+
+    /// <summary>
     /// Orders the slices, clockwise from <c>StartAngle</c>, by value (after <c>Aggregate</c>, e.g. counts), largest first with <c>ChartSort.Descending</c>.
     /// Default: the order of the items; to order by name or another key, order the items.
     /// </summary>
@@ -1104,6 +1110,7 @@ public class PieSeries<TItem> : SeriesBase<TItem>
         StartAngle = StartAngle,
         EndAngle = EndAngle,
         GroupSmallSlices = GroupSmallSlices,
+        PercentFormat = PercentFormat,
         Sort = Sort,
     };
 }

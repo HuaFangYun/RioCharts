@@ -434,6 +434,13 @@ public sealed record SeriesOptions
     [Description("Pie and donut: slices smaller than this share of the total (e.g. 0.03) are grouped into one \"Other\" slice. Treemap: items smaller than this share of their group, per group.")]
     public double? GroupSmallSlices { get; init; }
 
+    /// <summary>
+    /// Pie and donut: how a slice's share of the total is written in its label, tooltip and legend summary, as a .NET
+    /// percent format such as "0.0%" (one decimal) or "0.##%". Default: whole percents ("35%"), and "&lt;1%" for slivers.
+    /// </summary>
+    [Description("Pie and donut: how a slice's share is written in labels, tooltips and the legend, e.g. \"0.0%\" for one decimal. Default: whole percents.")]
+    public string? PercentFormat { get; init; }
+
     /// <summary>Treemap: the fields that name the groups, from the outermost to the item, e.g. ["region", "country", "city"]; used instead of x. Without it, x is the item's path, e.g. "Europe/Sweden/Stockholm".</summary>
     [Description("Treemap: the fields that name the groups, from the outermost to the item, e.g. [\"region\", \"country\", \"city\"]; used instead of x. Without it, x is the item's path, e.g. \"Europe/Sweden/Stockholm\".")]
     public IReadOnlyList<string>? Path { get; init; }
