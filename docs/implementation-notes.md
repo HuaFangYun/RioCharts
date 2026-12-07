@@ -1610,3 +1610,19 @@ or `donut` resolve; bars over time count as Columns under "Change over time" and
   lines, X is the category axis). Range bars: `Y.Stripes` stripes the rows, `X.Stripes` the time gaps.
 - Compact charts draw no x ticks, so numeric and time x axes get no stripes there; category and y
   stripes still show. Pies, radar, polar and the other non-cartesian charts ignore the setting.
+
+## Numbers on axes: compact labels, years, counts
+
+- Design.md says large numbers are compact (1.2k, 3.4M). Tick labels use the compact unit only while it
+  needs at most two decimals: ticks a step of 1 apart near 2,000 would read 2.019k, 2.02k, so they get
+  the next smaller unit or the plain number (`NumberFormatter.ForTicks`).
+- Years as numbers: when the x axis has no `Format` or `LabelFormatter`, is not log, and every x value
+  of every series is a whole number from 1800 to 2200, the layout sets the x format to `"0"`
+  (`ChartLayout.WithYearFormat`), so the axis, tooltips and screen reader text write 2024, not 2 024.
+  An int year is the common case (feedback from a migration from Blazor-ApexCharts); the range keeps
+  false positives (e.g. prices of 1,500 on a scatter's x) rare, and a format on the axis always wins.
+- Counts: a value axis whose series all have `Aggregate.Count` gets ticks at least 1 apart (no 0.5
+  items). The series components pass `Aggregate` into `SeriesOptions` for this (not when `YAggregate`
+  is set, which wins).
+- Null x: `SeriesData.FromItems` leaves out items with a null x, as `FromGroups` and numeric and time x
+  already did; up to 1.0.146 a null category became an empty-label category without an aggregate.

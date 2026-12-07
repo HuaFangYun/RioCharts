@@ -235,6 +235,7 @@ internal static partial class ChartLayout
     {
         ArgumentNullException.ThrowIfNull(spec);
         options ??= new LayoutOptions();
+        spec = WithYearFormat(spec, data);
         var warnings = new List<string>();
         var culture = options.Culture;
         var texts = options.Texts ?? ChartTexts.For(culture);

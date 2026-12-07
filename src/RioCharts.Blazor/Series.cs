@@ -35,6 +35,7 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
     /// <summary>
     /// X value: a number, DateTime, DateTimeOffset, DateOnly or string (category). Numbers and times are sorted by x, so the
     /// items can come in any order (clicks and tooltips still give the right item); categories keep the order of the items.
+    /// Items with a null x are left out. Whole-number years (1800 to 2200) are written as years (2024) unless the x axis has a Format.
     /// </summary>
     [Parameter] public Func<TItem, object?>? XValue { get; set; }
 
@@ -180,6 +181,7 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
         DataLabels = DataLabels,
         Format = Format,
         ColorBands = StableBands(),
+        Aggregate = YAggregate is null ? Aggregate : null, // counts get whole-number ticks
     };
 
     object? ISeriesSource.ItemAt(int inputIndex) =>

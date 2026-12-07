@@ -15,6 +15,9 @@ internal sealed class NumberFormatter
         (1e12, "T"), (1e9, "B"), (1e6, "M"), (1e3, "k"),
     ];
 
+    /// <summary>Most decimals a compact tick label may need (1.25M); with more, the next smaller unit or the plain number reads better.</summary>
+    private const int MaxCompactDecimals = 2;
+
     private readonly double _divisor;
     private readonly string _suffix;
     private readonly string _format;
@@ -38,11 +41,12 @@ internal sealed class NumberFormatter
             return v => SafeFormat(v, customFormat, culture);
         }
 
+        // Compact only while it stays short: ticks a step of 1 apart near 2,000 read as 2019 2020, not 2.019k 2.02k.
         var maxAbs = ticks.Count == 0 ? 0 : ticks.Max(Math.Abs);
         var (divisor, suffix) = (1d, "");
         foreach (var scale in Scales)
         {
-            if (maxAbs >= scale.Divisor)
+            if (maxAbs >= scale.Divisor && Decimals(step / scale.Divisor) <= MaxCompactDecimals)
             {
                 (divisor, suffix) = scale;
                 break;

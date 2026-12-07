@@ -302,7 +302,7 @@ internal static partial class ChartLayout
         }
 
         // Ticks no closer than the format tells apart (with "#,0": 0, 1, 2, not 0, 0.5, 1, 1.5, 2 shown as 0 1 1 2 2).
-        var minStep = NumberFormatter.MinStep(axis.Format, culture) ?? 0;
+        var minStep = Math.Max(NumberFormatter.MinStep(axis.Format, culture) ?? 0, axis.Percent ? 0 : CountStep(axis.Series.Select(r => r.Spec)));
         var (niceMin, niceMax, step) = NiceTicks.NiceDomain(min, max, target, minStep, axis.Spec.TickBase ?? 0);
 
         // Bar data labels go beyond the bar's end and are left out when they would leave the plot: when the highest or
