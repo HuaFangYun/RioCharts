@@ -63,6 +63,9 @@ internal sealed record TooltipSeries(string Id, string Name, string Color, Serie
     /// <summary>Bubbles: each point's radius in pixels (its hover area and highlight); null for other series.</summary>
     public float[]? Radii { get; init; }
 
+    /// <summary>Lines, areas and scatter series with a marker size: the radius of the dot on the hovered point; 0 for the default.</summary>
+    public float HoverRadius { get; init; }
+
     /// <summary>Radar charts: the spoke of each point; null for other series.</summary>
     public int[]? Spokes { get; init; }
 

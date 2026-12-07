@@ -1697,6 +1697,7 @@ internal static partial class ChartLayout
                 : sizeParts is not null ? [string.IsNullOrWhiteSpace(r.Spec.SizeName) ? texts.Size : r.Spec.SizeName] : null,
             PartValues = boxParts ?? candleParts ?? waterfallParts ?? sizeParts,
             Radii = context.HitRadii,
+            HoverRadius = HoverRadius(r.Spec),
             // Points with their own color show it in the tooltip too.
             PointColors = candleColors ?? waterfallColors ?? (r.Data.Colors is null && r.Spec.ColorBands is null
                 ? null
@@ -1759,6 +1760,26 @@ internal static partial class ChartLayout
 
     /// <summary>Radius of a highlight dot for a line of the given width.</summary>
     internal static double HighlightRadius(double strokeWidth) => Math.Max(2.5, strokeWidth * 1.25);
+
+    /// <summary>
+    /// Radius of the dot drawn on the hovered point of a line, area or scatter series with a
+    /// <see cref="SeriesOptions.MarkerSize"/>: the dot's radius plus 1, as the hover dot's 2 px outline
+    /// covers 1 px of it. Scatter points keep at least the default size (4), so the hovered one stands
+    /// out among small markers. 0 (the renderer's default size) without a marker size.
+    /// </summary>
+    internal static float HoverRadius(SeriesOptions spec)
+    {
+        if (spec.MarkerSize is not (> 0 and var size) || spec.Type is not (SeriesType.Line or SeriesType.Area or SeriesType.Scatter))
+        {
+            return 0;
+        }
+
+        var radius = (float)(Math.Clamp(size / 2, 1, 30) + 1);
+        return spec.Type == SeriesType.Scatter ? Math.Max(DefaultHoverRadius, radius) : radius;
+    }
+
+    /// <summary>Radius of the hover dot without a marker size (the JS module's default).</summary>
+    private const float DefaultHoverRadius = 4;
 
     /// <summary>
     /// Radius of a line or area series' dots: half its <see cref="SeriesOptions.MarkerSize"/>, else from the line width.

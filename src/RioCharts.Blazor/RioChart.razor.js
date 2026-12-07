@@ -1227,7 +1227,7 @@ function drawHover(state, rows, m) {
             }));
         } else if (!r.s.bar) {
             g.appendChild(el('circle', {
-                class: 'rio-hover-point', cx: r.x !== undefined ? r.x : r.s.x[r.i], cy: r.s.y[r.i], r: 4, style: `fill:${r.s.color}`,
+                class: 'rio-hover-point', cx: r.x !== undefined ? r.x : r.s.x[r.i], cy: r.s.y[r.i], r: r.s.hr || 4, style: `fill:${r.s.color}`,
             }));
         }
     }
