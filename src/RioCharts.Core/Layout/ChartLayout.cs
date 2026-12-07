@@ -291,6 +291,12 @@ internal static partial class ChartLayout
                 d = time.Convert(d); // plot on instants
             }
 
+            if (s.Type == SeriesType.Waterfall && s.Sort is not null)
+            {
+                warnings.Add($"series '{s.Id}': a waterfall keeps its steps in order (each starts where the one before ends); sort is ignored.");
+                s = s with { Sort = null };
+            }
+
             if (IsLeftOut(spec.HideEmptySeries, d))
             {
                 continue; // as if not in the list; the series after it keep their colors (ColorIndex = i)
@@ -1223,6 +1229,22 @@ internal static partial class ChartLayout
         ScaleType.Band => XKind.Category,
         _ => series.FirstOrDefault(r => r.Data.Count > 0)?.Data.Kind ?? XKind.Numeric,
     };
+
+    /// <summary>
+    /// <paramref name="points"/> (data indexes, in their usual order) sorted by value when the series has
+    /// <see cref="SeriesOptions.Sort"/>, for charts that draw points in order instead of on a category axis (pies,
+    /// radial bars, radar spokes, funnel stages, bullets). Ties and missing values keep their usual order; missing values come last.
+    /// </summary>
+    private static List<int> SortedByValue(Resolved r, IEnumerable<int> points)
+    {
+        var y = r.Data.Y;
+        return r.Spec.Sort switch
+        {
+            ChartSort.Ascending => [.. points.OrderBy(i => double.IsFinite(y[i]) ? y[i] : double.PositiveInfinity)],
+            ChartSort.Descending => [.. points.OrderByDescending(i => double.IsFinite(y[i]) ? y[i] : double.NegativeInfinity)],
+            _ => [.. points],
+        };
+    }
 
     private static List<string> MergeCategories(List<Resolved> series)
     {

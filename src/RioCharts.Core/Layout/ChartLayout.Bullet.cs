@@ -42,7 +42,7 @@ internal static partial class ChartLayout
         var groups = new List<(Resolved Series, List<int> Points, double Min, double Max)>();
         foreach (var r in resolved.Where(r => r.Spec.Type == SeriesType.Bullet && r.Visible))
         {
-            var points = Enumerable.Range(0, r.Data.Count).Where(i => double.IsFinite(r.Data.Y[i])).OrderBy(r.Data.ToSourceIndex).ToList();
+            var points = SortedByValue(r, Enumerable.Range(0, r.Data.Count).Where(i => double.IsFinite(r.Data.Y[i])).OrderBy(r.Data.ToSourceIndex));
             if (points.Count == 0)
             {
                 continue;

@@ -49,7 +49,7 @@ internal static partial class ChartLayout
         var labelsPerSeries = polar.ToDictionary(r => r, r => SliceLabels(r.Data, culture));
         var categories = new List<string>();
         var categoryIndex = new Dictionary<string, int>(StringComparer.Ordinal);
-        foreach (var label in labelsPerSeries.Values.SelectMany(l => l))
+        foreach (var label in polar.SelectMany(r => SortedByValue(r, Enumerable.Range(0, r.Data.Count)).Select(i => labelsPerSeries[r][i])))
         {
             if (categoryIndex.TryAdd(label, categories.Count))
             {
@@ -340,7 +340,7 @@ internal static partial class ChartLayout
     {
         var slices = new List<Slice>();
         skippedNegative = false;
-        for (var i = 0; i < r.Data.Count; i++)
+        foreach (var i in SortedByValue(r, Enumerable.Range(0, r.Data.Count)))
         {
             var v = r.Data.Y[i];
             var label = labels[i];
@@ -852,7 +852,7 @@ internal static partial class ChartLayout
         List<Node> seriesNodes, List<Node> labelNodes, List<TooltipSlice> tooltip, List<(string, double)> described)
     {
         var bars = new List<Slice>();
-        for (var i = 0; i < series.Data.Count; i++)
+        foreach (var i in SortedByValue(series, Enumerable.Range(0, series.Data.Count)))
         {
             var v = series.Data.Y[i];
             if (double.IsFinite(v) && !hidden(labels[i]))

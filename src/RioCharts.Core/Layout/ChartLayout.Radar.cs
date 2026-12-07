@@ -39,7 +39,7 @@ internal static partial class ChartLayout
         {
             var labels = labelsPerSeries[r];
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            for (var i = 0; i < labels.Length; i++)
+            foreach (var i in SortedByValue(r, Enumerable.Range(0, labels.Length)))
             {
                 if (!seen.Add(labels[i]))
                 {
@@ -63,7 +63,7 @@ internal static partial class ChartLayout
             var v = Enumerable.Repeat(double.NaN, n).ToArray();
             var index = Enumerable.Repeat(-1, n).ToArray();
             var labels = labelsPerSeries[r];
-            for (var i = 0; i < labels.Length; i++)
+            foreach (var i in SortedByValue(r, Enumerable.Range(0, labels.Length))) // the same first value as the spokes
             {
                 var k = spokeIndex[labels[i]];
                 if (index[k] < 0)

@@ -12,6 +12,16 @@ the public API or saved chart definitions; breaking changes from earlier preview
   series has no legend item, draws nothing, has no tooltip row and takes no bar slot; the other series keep their colors.
   The default, `EmptySeries.None`, keeps every series as before. Like ApexCharts' `ShowForNullSeries` and
   `ShowForZeroSeries` (#119).
+- `Sort` on every series with categories, not only `LineSeries`, `AreaSeries` and `BarSeries`: `PieSeries` and `DonutSeries`
+  (slices), `RadialBarSeries`, `RadarSeries` (spokes), `FunnelSeries` (stages), `BulletSeries`, `BoxPlotSeries` (by
+  median), `DumbbellSeries`, `HeatmapSeries` (columns) and `RangeAreaSeries`. `ChartSort.Descending` puts the largest
+  first, after `Aggregate`; ties keep the order of the items. Like ApexCharts' `OrderBy` and `OrderByDescending` by
+  value; for any other order, order the items (#121).
+
+### Changed
+
+- A waterfall ignores `sort` and warns: its steps follow each other. Before, `"sort"` in a JSON definition reordered
+  a waterfall's steps, so its running total no longer matched the data.
 
 ### Fixed
 

@@ -40,7 +40,7 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 - Data over several powers of ten (1 to 1,000,000): a log y axis, `YAxis="@(new AxisOptions { Scale = ScaleType.Log })"` (`"scale": "log"` in JSON definitions). Values of zero or below are left out. The same on `XAxis` for numeric x under lines and scatter points (not bars), e.g. load time against page size, log on both axes.
 - Many categories (e.g. bars per country): labels that do not fit slope at 45 degrees, so all show. `XAxis="@(new AxisOptions { LabelRotation = 90 })"` sets another angle; `LabelRotation = 0` keeps them horizontal and shows every n-th.
 - Zebra stripes behind the plot: `YAxis="@(new AxisOptions { Stripes = true })"` fills every other gap between the ticks (on a category x axis, every other category), in a theme color that suits light and dark; `StripeColor = "#eef3fb"` picks a color and turns them on. Not ApexCharts' `grid.row.colors` arrays.
-- Largest first: `Sort="ChartSort.Descending"` on a `BarSeries` orders the categories by its values after `Aggregate` (e.g. counts). Sorting `Items` does not help with aggregates. Numeric and time x always run ascending; there is no reverse.
+- Largest first: `Sort="ChartSort.Descending"` on a series orders by its values after `Aggregate` (e.g. counts): the categories of bar, line, area, box plot, dumbbell and heatmap charts, pie and donut slices, radial bars, radar spokes, funnel stages and bullets (ApexCharts `OrderBy`/`OrderByDescending`). By name or another key: order `Items`. Waterfalls ignore `Sort`. Sorting `Items` does not help with aggregates. Numeric and time x always run ascending; there is no reverse.
 - One y axis per unit: `YAxes="@([new AxisOptions { Id = "kw", Title = "kW" }])"` on the chart and `YAxisId="kw"` on the series. Extra axes go right unless `Position = AxisPosition.Left`; several on one side sit side by side. Add `SeriesColor = true` to each axis to color it like its series.
 - Few points on a line (say under 20): `Highlight="PointHighlight.All"` puts a dot on every point (`MarkerSize` for the diameter). Other values mark single points: `First`, `Last`, `Min`, `Max`, combined with `|`.
 - Forecast, plan or target next to the actual values: `Dash="LineDash.Dashed"` or `Dash="LineDash.Dotted"` on a `LineSeries` (or the top line of an `AreaSeries`); the legend swatch shows the same pattern. JSON: `"dash": "dashed"`.
@@ -467,6 +467,7 @@ One row of a heatmap: its x values are the columns, its y values the cell colors
 - `Max`: `double?` — The value that gets the full color (e.g. 100 for percentages). Default: the highest value.
 - `Midpoint`: `double?` — Colors diverge from this value, e.g. 0 for changes or 20 for °C: values above it take the series color, values below it `HeatmapSeries.BelowColor`, stronger the further they are from it. Default: one color, stronger for higher values.
 - `BelowColor`: `string?` — With a `HeatmapSeries.Midpoint`: the color of values below it. Default `--rio-negative`.
+- `Sort`: `ChartSort?` — Orders the columns (categories) by this row's values, largest first with `ChartSort.Descending`. The first row with a sort decides for the whole chart. Time and number x ignore it.
 
 #### `<RangeAreaSeries>` (`RangeAreaSeries<TItem>`)
 
@@ -475,6 +476,7 @@ Range area: a band between a low and a high value per x, e.g. the lowest and hig
 - `LowValue`: `Func<TItem, double?>?` — The low end of each point.
 - `HighValue`: `Func<TItem, double?>?` — The high end of each point (the same as `YValue`).
 - `Curve`: `CurveType` — Line shape of the band's edges: Linear or Monotone.
+- `Sort`: `ChartSort?` — Category x: orders the categories by this series' values (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. The first series with a sort decides for the whole chart. Time and number x ignore it.
 
 #### `<BoxPlotSeries>` (`BoxPlotSeries<TItem>`)
 
@@ -487,6 +489,7 @@ Box plot: the spread of values per x, e.g. supply temperatures per unit. Give th
 - `HighValue`: `Func<TItem, double?>?` — Precomputed boxes: the upper whisker end.
 - `OutliersValue`: `Func<TItem, IEnumerable<double>?>?` — Precomputed boxes: values beyond the whiskers, drawn as dots (optional).
 - `CountValue`: `Func<TItem, int?>?` — Precomputed boxes: how many values the box summarizes, for the tooltip (optional).
+- `Sort`: `ChartSort?` — Category x: orders the categories by this series' medians, largest first with `ChartSort.Descending`. The first series with a sort decides for the whole chart. Time and number x ignore it.
 
 #### `<CandlestickSeries>` (`CandlestickSeries<TItem>`)
 
@@ -536,7 +539,7 @@ Waterfall: how a start value becomes an end value, e.g. a month's result from re
 
 Funnel: one segment per stage, top to bottom in the order of the items, each as wide at its top as its share of the largest stage and narrowing to the next, in a color of its own (one color when `Color` is set; `ColorValue` colors a stage). `XValue` is the stage, `YValue` how many reached it. Each stage shows its value and its share of the stage before (`DataLabels="false"` hides them), with its name in a column on the left; the tooltip adds the share of the first stage. One funnel per chart; it cannot be mixed with other series.
 
-No parameters of its own.
+- `Sort`: `ChartSort?` — Orders the stages by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<CalendarSeries>` (`CalendarSeries<TItem>`)
 
@@ -554,6 +557,7 @@ Pie: one slice per category (the x value), sized by its share of the total. Seve
 - `StartAngle`: `double?` — Start angle in degrees, clockwise from 12 o'clock. Default 0.
 - `EndAngle`: `double?` — End angle in degrees. Default: a full circle. 180 with StartAngle -90 makes a half donut.
 - `GroupSmallSlices`: `double?` — Group slices below this share of the total (e.g. 0.03) into one "Other" slice.
+- `Sort`: `ChartSort?` — Orders the slices, clockwise from `StartAngle`, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<DonutSeries>` (`DonutSeries<TItem>`)
 
@@ -563,12 +567,13 @@ A pie with a hole (inner radius 0.6 by default); shows the total in the middle.
 - `StartAngle`: `double?` — Start angle in degrees, clockwise from 12 o'clock. Default 0.
 - `EndAngle`: `double?` — End angle in degrees. Default: a full circle. 180 with StartAngle -90 makes a half donut.
 - `GroupSmallSlices`: `double?` — Group slices below this share of the total (e.g. 0.03) into one "Other" slice.
+- `Sort`: `ChartSort?` — Orders the slices, clockwise from `StartAngle`, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<RadarSeries>` (`RadarSeries<TItem>`)
 
 Radar: one spoke per category (x), clockwise from 12 o'clock, and a closed shape per series through its values. The radius is a linear scale from zero shared by all spokes; set the chart's `YAxis` Min and Max to fix it (e.g. 0 to 100 for percentages). Several radar series compare, e.g. two products' test scores against their class average. Cannot be mixed with other series types.
 
-No parameters of its own.
+- `Sort`: `ChartSort?` — Orders the spokes, clockwise from 12 o'clock, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. The first series with a sort decides. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<TreemapSeries>` (`TreemapSeries<TItem>`)
 
@@ -600,12 +605,14 @@ Bullets: each value as a bar on a horizontal scale from `BulletSeries.Min` to `B
 - `Max`: `double?` — The value at the end of the scale. Default: a nice value above the largest value and target.
 - `Target`: `double?` — A target for every row, marked across it and given in the tooltip. `BulletSeries.TargetValue` gives one per item.
 - `TargetValue`: `Func<TItem, double?>?` — Each item's target, e.g. `k => k.Goal`; null for none (then `BulletSeries.Target`). Items combined into one row (`Aggregate`) get the same aggregate of their targets, or the average without one.
+- `Sort`: `ChartSort?` — Orders the bullets, top to bottom, by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<DumbbellSeries>` (`DumbbellSeries<TItem>`)
 
 Dumbbells: two values per category joined by a line, e.g. before and after, or plan and actual. `DumbbellSeries.FromValue` is the first value (a hollow dot), `YValue` the second (a filled dot). `XValue` is the category; with `RioChart.Horizontal` the categories are rows, the classic layout. The tooltip shows "58 → 66 (+8)".
 
 - `FromValue`: `Func<TItem, double?>?` — Each item's first value (before, plan), e.g. `c => c.LastYear`; null for none. Items combined into one point (`Aggregate`) get the same aggregate of their first values, or the average without one.
+- `Sort`: `ChartSort?` — Category x: orders the categories by this series' second values (after `Aggregate`), largest first with `ChartSort.Descending`. The first series with a sort decides for the whole chart. Time and number x ignore it.
 
 #### `<RadialBarSeries>` (`RadialBarSeries<TItem>`)
 
@@ -615,6 +622,7 @@ Radial bars: one circular track per category, filled up to its value.
 - `InnerRadius`: `double?` — Inner radius as a fraction of the outer radius. Default 0.3.
 - `StartAngle`: `double?` — Start angle in degrees, clockwise from 12 o'clock. Default 0.
 - `EndAngle`: `double?` — End angle in degrees. Default 270.
+- `Sort`: `ChartSort?` — Orders the tracks by value (after `Aggregate`, e.g. counts), largest first with `ChartSort.Descending`. Default: the order of the items; to order by name or another key, order the items.
 
 #### `<MapSeries>` (`MapSeries<TItem>`)
 
