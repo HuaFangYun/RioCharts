@@ -1748,6 +1748,10 @@ internal static partial class ChartLayout
             PartValues = boxParts ?? candleParts ?? waterfallParts ?? sizeParts,
             Radii = context.HitRadii,
             HoverRadius = HoverRadius(r.Spec),
+            // A band: both of its ends are marked on hover.
+            LowY = r.Spec.Type == SeriesType.RangeArea && context.Lower is { } bandLow
+                ? [.. hits.Index.Select(j => (float)context.MapY(bandLow[j]))]
+                : null,
             // Points with their own color show it in the tooltip too.
             PointColors = candleColors ?? waterfallColors ?? (r.Data.Colors is null && r.Spec.ColorBands is null
                 ? null

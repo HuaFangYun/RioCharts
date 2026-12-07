@@ -1226,9 +1226,16 @@ function drawHover(state, rows, m) {
                 class: 'rio-hover-ring', cx: r.s.x[r.i], cy: r.s.y[r.i], r: r.s.rs[r.i] + 2, style: `stroke:${r.s.color}`,
             }));
         } else if (!r.s.bar) {
+            const cx = r.x !== undefined ? r.x : r.s.x[r.i];
             g.appendChild(el('circle', {
-                class: 'rio-hover-point', cx: r.x !== undefined ? r.x : r.s.x[r.i], cy: r.s.y[r.i], r: r.s.hr || 4, style: `fill:${r.s.color}`,
+                class: 'rio-hover-point', cx, cy: r.s.y[r.i], r: r.s.hr || 4, style: `fill:${r.s.color}`,
             }));
+            if (r.s.y0) {
+                // A range area: its low end too.
+                g.appendChild(el('circle', {
+                    class: 'rio-hover-point', cx, cy: r.s.y0[r.i], r: r.s.hr || 4, style: `fill:${r.s.color}`,
+                }));
+            }
         }
     }
 }

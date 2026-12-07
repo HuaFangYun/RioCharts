@@ -30,6 +30,8 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ### Fixed
 
+- Hovering a `RangeAreaSeries` marks both ends of the band, its low and its high value. Before, only the high got a
+  dot, though the tooltip showed both.
 - Whole-number years as x (an `int Year` in `XValue`) are written as years, 2024, on the axis, in tooltips and in
   screen reader text, in every culture. Before, the axis showed 2.019k, 2.02k (2,019k in cultures with a decimal
   comma). Applies when the x axis has no `Format` and every x value is a whole number from 1800 to 2200.

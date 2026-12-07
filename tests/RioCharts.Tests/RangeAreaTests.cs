@@ -51,6 +51,21 @@ public class RangeAreaTests
     }
 
     [Fact]
+    public void Hover_marks_both_the_low_and_the_high()
+    {
+        var layout = Layout(Band());
+
+        var series = layout.Tooltip.Series[0];
+        Assert.NotNull(series.LowY);
+        Assert.Equal(series.Y.Length, series.LowY.Length);
+        for (var i = 0; i < series.Y.Length; i++)
+        {
+            Assert.Equal((float)layout.YScale.Map(Band().Low![i]), series.LowY[i], 0.01f);
+            Assert.True(series.LowY[i] > series.Y[i]); // the low is below the high
+        }
+    }
+
+    [Fact]
     public void A_missing_end_is_a_gap()
     {
         var data = SeriesData.From(Enumerable.Range(0, 5).Select(i => Start.AddDays(i)).ToArray(), [20.0, 24, 18, double.NaN, 22])
