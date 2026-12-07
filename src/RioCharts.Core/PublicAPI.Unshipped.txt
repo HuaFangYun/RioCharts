@@ -1,9 +1,1 @@
 #nullable enable
-RioCharts.Core.ChartDefinition.HideEmptySeries.get -> RioCharts.Core.EmptySeries
-RioCharts.Core.ChartDefinition.HideEmptySeries.init -> void
-RioCharts.Core.EmptySeries
-RioCharts.Core.EmptySeries.NoData = 1 -> RioCharts.Core.EmptySeries
-RioCharts.Core.EmptySeries.NoDataOrZero = 2 -> RioCharts.Core.EmptySeries
-RioCharts.Core.EmptySeries.None = 0 -> RioCharts.Core.EmptySeries
-RioCharts.Core.SeriesOptions.PercentFormat.get -> string?
-RioCharts.Core.SeriesOptions.PercentFormat.init -> void
