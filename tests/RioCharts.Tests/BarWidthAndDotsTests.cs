@@ -141,6 +141,23 @@ public class BarWidthAndDotsTests
     }
 
     [Fact]
+    public void MarkerSize_sets_the_hover_dot_size_too()
+    {
+        // The hover dot's 2 px outline covers 1 px of it: radius 6 + 1 for a 12 px marker, with or without dots drawn.
+        Assert.Equal(7, Line(PointHighlight.All, markerSize: 12).Tooltip.Series[0].HoverRadius);
+        Assert.Equal(7, Line(PointHighlight.None, markerSize: 12).Tooltip.Series[0].HoverRadius);
+        Assert.Equal(0, Line(PointHighlight.All).Tooltip.Series[0].HoverRadius); // no MarkerSize: the default hover dot
+
+        Assert.Equal(2.5f, Line(PointHighlight.None, markerSize: 3).Tooltip.Series[0].HoverRadius);
+
+        // Scatter: the marker's size too, but never smaller than the default, so the hovered point stands out.
+        float Scatter(double size) => Layout(new ChartDefinition { Series = [new SeriesOptions { Id = "s", Type = SeriesType.Scatter, MarkerSize = size }] },
+            new() { ["s"] = SeriesData.From([1.0, 2, 3], [4.0, 5, 6]) }).Tooltip.Series[0].HoverRadius;
+        Assert.Equal(6, Scatter(10));
+        Assert.Equal(4, Scatter(3));
+    }
+
+    [Fact]
     public void Json_and_razor_carry_the_new_settings()
     {
         var spec = ChartDefinitionJson.Parse("""

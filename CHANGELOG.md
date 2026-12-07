@@ -30,6 +30,12 @@ frozen until 1.0, and breaking changes from earlier previews are called out unde
   `@bind-` (which counts for its `Changed` callback too), given as a child tag (`<TooltipTemplate>`), or named in the
   text of a page that shows the component.
 
+### Fixed
+
+- The dot on a hovered point follows the series' `MarkerSize` on lines and areas, with or without `Highlight` dots
+  (#114). It was always the default size. On scatter series it follows it too, but is never smaller than the default,
+  so the hovered point stands out among small markers.
+
 ## 1.0.132-rc (2026-12-06)
 
 Seventh release candidate for 1.0: two additions asked for in issues, nothing breaking. New API: `Defaults` on
