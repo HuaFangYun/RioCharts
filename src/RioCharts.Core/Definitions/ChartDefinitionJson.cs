@@ -567,6 +567,13 @@ public static class ChartDefinitionJson
             errors.Add(new DefinitionError("annotations", $"at most {MaxAnnotations} annotations (got {annotations.Count})."));
         }
 
+        // "palette": "#a, #b" as one string: split into the list.
+        if (root["palette"] is JsonValue paletteText && paletteText.TryGetValue<string>(out var paletteList))
+        {
+            root["palette"] = new JsonArray([.. paletteList.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(c => (JsonNode?)JsonValue.Create(c))]);
+        }
+
         if (root["stacking"] is { } rootStacking)
         {
             root.Remove("stacking");

@@ -88,7 +88,7 @@ internal static partial class ChartLayout
             vMax = fixedMax;
         }
 
-        var color = area?.Color ?? ThemeTokens.Series(0);
+        var color = area?.Color ?? PaletteColor(spec, 0);
 
         // Without a fixed Max, the color follows each value's rank, so a few large values do not wash out the rest.
         var ranks = values.Values.Select(v => v.Value).Distinct().Order().ToList();

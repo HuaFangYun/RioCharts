@@ -227,6 +227,24 @@ internal static partial class ChartLayout
         public bool Percent => StackGroup is not null && Axis.Spec.Stacking == StackMode.Percent;
     }
 
+    /// <summary>
+    /// The n-th palette color: from <see cref="ChartDefinition.Palette"/> when it has colors (repeating; a blank entry
+    /// falls back to the theme), else the theme token <see cref="ThemeTokens.Series"/>.
+    /// </summary>
+    internal static string PaletteColor(ChartDefinition spec, int index)
+    {
+        if (spec.Palette is { Count: > 0 } palette)
+        {
+            var color = palette[(index % palette.Count + palette.Count) % palette.Count];
+            if (!string.IsNullOrWhiteSpace(color))
+            {
+                return color.Trim();
+            }
+        }
+
+        return ThemeTokens.Series(index);
+    }
+
     /// <summary>True when <see cref="ChartDefinition.HideEmptySeries"/> leaves out a series with this data.</summary>
     private static bool IsLeftOut(EmptySeries hide, SeriesData d)
     {
@@ -307,7 +325,7 @@ internal static partial class ChartLayout
                 Spec = s,
                 Data = d,
                 ColorIndex = i,
-                Color = s.Color ?? ThemeTokens.Series(i),
+                Color = s.Color ?? PaletteColor(spec, i),
                 Type = ISeriesType.For(s.Type),
                 Visible = options.HiddenSeries?.Contains(s.Id) != true,
                 Empty = !d.Y.Any(double.IsFinite),

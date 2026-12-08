@@ -83,7 +83,7 @@ internal static partial class ChartLayout
             }
         }
 
-        string ColorOf(string category) => ownColors.TryGetValue(category, out var own) ? own : ThemeTokens.Series(categoryIndex.TryGetValue(category, out var i) ? i : -1);
+        string ColorOf(string category) => ownColors.TryGetValue(category, out var own) ? own : PaletteColor(spec, categoryIndex.TryGetValue(category, out var i) ? i : -1);
         bool Hidden(string category) => options.HiddenSeries?.Contains(category) == true;
 
         // Pies: categories grouped into "Other" in every ring they appear in get one "Other" legend item.

@@ -1,1 +1,3 @@
 #nullable enable
+RioCharts.Blazor.RioChart<TItem>.Palette.get -> System.Collections.Generic.IReadOnlyList<string!>?
+RioCharts.Blazor.RioChart<TItem>.Palette.set -> void

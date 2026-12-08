@@ -28,6 +28,7 @@ field legend
 field legend.mode
 field legend.position
 field legend.sizes
+field palette
 field projection
 field series
 field series[].aggregate

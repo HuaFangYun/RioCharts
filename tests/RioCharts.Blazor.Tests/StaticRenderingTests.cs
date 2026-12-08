@@ -135,6 +135,20 @@ public class StaticRenderingTests
     }
 
     [Fact]
+    public async Task Palette_colors_the_series_from_code()
+    {
+        var (html, _) = await RenderAsync(new()
+        {
+            [nameof(RioChart<Reading>.Items)] = London,
+            [nameof(RioChart<Reading>.ChildContent)] = (RenderFragment)Series,
+            [nameof(RioChart<Reading>.Palette)] = new[] { "#0b6e4f" },
+        });
+
+        Assert.Contains("#0b6e4f", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("--rio-series-1", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_compact_non_interactive_chart_renders_statically_at_its_width()
     {
         var (html, js) = await RenderAsync(new()

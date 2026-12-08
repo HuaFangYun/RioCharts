@@ -56,7 +56,7 @@ internal static partial class ChartLayout
             vMax = fixedMax; // e.g. 100 for percentages
         }
 
-        var color = rows.FirstOrDefault()?.Spec.Color ?? ThemeTokens.Series(0);
+        var color = rows.FirstOrDefault()?.Spec.Color ?? PaletteColor(spec, 0);
         var format = ValueFormat.Of(rows.FirstOrDefault()?.Spec.Format, spec.Y);
         string F(double v) => ValueFormatter.Format(v, culture, format);
 

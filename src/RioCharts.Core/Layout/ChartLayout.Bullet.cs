@@ -140,7 +140,7 @@ internal static partial class ChartLayout
             var baseValue = min > 0 ? min : max < 0 ? max : 0;
 
             // Rows are labeled, not told apart by color: every series takes the first palette color unless it sets its own.
-            var seriesColor = s.Color is null ? ThemeTokens.Series(0) : r.Color;
+            var seriesColor = s.Color is null ? PaletteColor(spec, 0) : r.Color;
             string Format(double v) => ValueFormatter.Format(v, culture, s.Format, compactFrom: 1e5);
             double TargetOf(int i) => r.Data.Targets?[i] is var t && double.IsFinite(t ?? double.NaN) ? t!.Value : s.Target ?? double.NaN;
 

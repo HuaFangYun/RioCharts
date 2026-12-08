@@ -123,7 +123,7 @@ internal static partial class ChartLayout
             var s = r0.Spec;
             var data = r0.Data;
             var cx = funnelLeft + funnelWidth / 2;
-            var color = s.Color is null ? ThemeTokens.Series(0) : r0.Color;
+            var color = s.Color is null ? PaletteColor(spec, 0) : r0.Color;
             var selected = options.SelectedPoints is { } picks && picks.TryGetValue(s.Id, out var picked) && picked.Count > 0 ? picked : null;
             string Format(double v) => ValueFormatter.Format(v, culture, s.Format, compactFrom: 1e6);
             var first = Math.Max(0, data.Y[stages[0]]);
@@ -154,7 +154,7 @@ internal static partial class ChartLayout
                 var wBottom = k + 1 < stages.Count ? Math.Min(wTop, WidthOf(k + 1)) : wTop;
 
                 // Stages are told apart by color, as in the usual funnel; a series color makes it one color.
-                var stageColor = data.Colors?[i] ?? (s.Color is null ? ThemeTokens.Series(k) : color);
+                var stageColor = data.Colors?[i] ?? (s.Color is null ? PaletteColor(spec, k) : color);
                 PathData Segment() => new PathBuilder().MoveTo(cx - wTop / 2, y1).LineTo(cx + wTop / 2, y1).LineTo(cx + wBottom / 2, y2).LineTo(cx - wBottom / 2, y2).Close().Build();
                 if (wTop > 0)
                 {

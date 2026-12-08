@@ -111,7 +111,7 @@ internal static partial class ChartLayout
             SetGroup(focus.Children[g], g);
         }
 
-        string ColorOf(int group) => groups.Count == 1 && !drilled && series.Spec.Color is { } own ? own : ThemeTokens.Series(group);
+        string ColorOf(int group) => groups.Count == 1 && !drilled && series.Spec.Color is { } own ? own : PaletteColor(spec, group);
 
         // An item's own color (SeriesData.Colors), else its group's; groups keep their group's color.
         string NodeColor(TreeNode n) => n.Children.Count == 0 && n.Index >= 0 ? series.Data.ColorAt(n.Index, ColorOf(n.Group)) : ColorOf(n.Group);

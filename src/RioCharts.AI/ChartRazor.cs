@@ -87,6 +87,11 @@ public static class ChartRazor
             sb.Append($" HideEmptySeries=\"EmptySeries.{spec.HideEmptySeries}\"");
         }
 
+        if (spec.Palette is { Count: > 0 } palette)
+        {
+            sb.Append($" Palette=\"@(new[] {{ {string.Join(", ", palette.Select(c => Str(c)))} }})\"");
+        }
+
         if (!spec.AutoCompact)
         {
             sb.Append(" AutoCompact=\"false\"");

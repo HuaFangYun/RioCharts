@@ -39,7 +39,7 @@
 </Example>
 
 <Example Title="Your own palette" Code="@PaletteCode">
-    <Description><p>Set any token anywhere above the chart, e.g. on <code>:root</code> or a wrapper element.</p></Description>
+    <Description><p>Set any token anywhere above the chart, e.g. on <code>:root</code> for every chart, or a wrapper element. For one chart's colors from code, see <code>Palette</code> below.</p></Description>
     <ChildContent>
         <div style="--rio-series-1: #0b6e4f; --rio-series-2: #c4721a; --rio-grid: #dfe7e2;">
             <RioChart TItem="Sales" Title="Revenue per quarter">
@@ -47,6 +47,22 @@
                 <LineSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" Format="#,0 €" />
             </RioChart>
         </div>
+    </ChildContent>
+</Example>
+
+<Example Title="A palette in code" Code="@CodePaletteCode">
+    <Description>
+        <p>
+            <code>Palette</code> on the chart sets its colors from code: CSS colors or theme variables, in order. Series take
+            them by their place, and so do pie and donut slices, funnel stages and treemap groups; the colors repeat when there
+            are more. A series' <code>Color</code> or <code>ColorValue</code> still wins. Unlike the CSS variables, it also
+            works in server-side export (<code>ChartExport</code>) and in JSON definitions (<code>"palette": ["#0b6e4f", …]</code>).
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Share" Title="Orders per channel" Palette="BrandColors">
+            <PieSeries Items="Channels" Name="Orders" XValue="s => s.Name" YValue="s => s.Value" InnerRadius="0.55" />
+        </RioChart>
     </ChildContent>
 </Example>
 
@@ -91,6 +107,20 @@
 
         @* Every chart in an app without a dark mode (Program.cs) *@
         builder.Services.AddRioCharts(new RioChartDefaults { Theme = ChartTheme.Light });
+        """;
+
+    private static readonly string[] BrandColors = ["#0b6e4f", "#c4721a", "#5b7fa6", "#8a5a9e"];
+
+    private static readonly List<Share> Channels = [new("Web", 214), new("App", 96), new("Marketplace", 38), new("Phone", 21)];
+
+    private const string CodePaletteCode = """
+        <RioChart TItem="Share" Title="Orders per channel" Palette="brandColors">
+            <PieSeries Items="channels" Name="Orders" XValue="s => s.Name" YValue="s => s.Value" InnerRadius="0.55" />
+        </RioChart>
+
+        @code {
+            private static readonly string[] brandColors = ["#0b6e4f", "#c4721a", "#5b7fa6", "#8a5a9e"];
+        }
         """;
 
     private const string PaletteCode = """
