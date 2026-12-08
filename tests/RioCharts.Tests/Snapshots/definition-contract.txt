@@ -113,6 +113,7 @@ field x.color
 field x.format
 field x.gridLines
 field x.id
+field x.labelMaxWidth
 field x.labelRotation
 field x.max
 field x.min
@@ -130,6 +131,7 @@ field y.color
 field y.format
 field y.gridLines
 field y.id
+field y.labelMaxWidth
 field y.labelRotation
 field y.max
 field y.min
@@ -147,6 +149,7 @@ field yAxes[].color
 field yAxes[].format
 field yAxes[].gridLines
 field yAxes[].id
+field yAxes[].labelMaxWidth
 field yAxes[].labelRotation
 field yAxes[].max
 field yAxes[].min

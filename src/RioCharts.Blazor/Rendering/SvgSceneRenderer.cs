@@ -220,6 +220,13 @@ internal sealed class SvgSceneRenderer : ComponentBase
         }
 
         b.AddContent(79, t.Text);
+        if (t.Title is not null)
+        {
+            b.OpenElement(80, "title");
+            b.AddContent(81, t.Title);
+            b.CloseElement();
+        }
+
         b.CloseElement();
     }
 

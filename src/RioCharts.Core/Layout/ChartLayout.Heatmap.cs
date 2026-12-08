@@ -116,7 +116,8 @@ internal static partial class ChartLayout
         var scaleBelow = scaleAtBottom ? ScaleRow(lineHeight) : 0;
 
         // ---------- Rows (y labels) ----------
-        var rowNames = rows.Select(r => r.Spec.DisplayName).ToList();
+        // Shortened only with LabelMaxWidth on the y axis (and to 60 % of the width at most).
+        var rowNames = rows.Select(r => Shorten(r.Spec.DisplayName, RowLabelWidth(spec.Y, double.PositiveInfinity, width), measure, font)).ToList();
         var showYLabels = !compact && chrome.YLabels;
         var labelWidth = showYLabels && rowNames.Count > 0 ? rowNames.Max(n => measure.Measure(n, font)) : 0;
         var xLabelHeight = compact || !chrome.XLabels ? 0 : lineHeight + 6;
@@ -256,9 +257,11 @@ internal static partial class ChartLayout
 
             if (showYLabels)
             {
-                statics.Add(new TextNode(r.Spec.DisplayName, new PointF((float)(plot.X - LabelGap), (float)cy), new TextStyle("axis-label"), Anchor.End)
+                var shownName = rowNames[rows.IndexOf(r)];
+                statics.Add(new TextNode(shownName, new PointF((float)(plot.X - LabelGap), (float)cy), new TextStyle("axis-label"), Anchor.End)
                 {
                     Class = "rio-row-label",
+                    Title = FullLabel(shownName, r.Spec.DisplayName),
                 });
             }
         }
@@ -270,7 +273,7 @@ internal static partial class ChartLayout
             if (band is not null)
             {
                 // Heatmap columns keep horizontal labels (thinned when they do not fit): the rows above need the height.
-                AddCategoryLabels(PlanCategoryLabels(band, 0, measure, font, lineHeight, height), band, plot.Bottom, xTicks);
+                AddCategoryLabels(PlanCategoryLabels(band, 0, LabelMaxWidth(spec.X), measure, font, lineHeight, height), band, plot.Bottom, xTicks);
             }
             else
             {

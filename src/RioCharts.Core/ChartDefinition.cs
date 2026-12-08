@@ -184,6 +184,15 @@ public sealed record AxisOptions
     [Description("Angle of category labels on the x axis, 0 to 90 degrees (sloping down to the left). Null: horizontal when they fit, else 45. 0: horizontal, every n-th label when they do not fit.")]
     public double? LabelRotation { get; init; }
 
+    /// <summary>
+    /// Widest a category label may be, in pixels; longer labels are shortened with "…" and show in full on hover. Applies
+    /// to the axis that has the category labels: x for columns and horizontal bars (their rows), y for range bars and
+    /// heatmap rows. Null (the default): the chart's own limit (45 % of the width for horizontal bar rows, 35 % for range
+    /// bars, none for columns, which thin out instead). Row labels never take more than 60 % of the chart's width.
+    /// </summary>
+    [Description("Widest a category label may be, in pixels; longer labels are shortened with an ellipsis and show in full on hover. On the axis with the category labels (x for columns and horizontal bars, y for range bars and heatmap rows). Null: the chart's own limit.")]
+    public double? LabelMaxWidth { get; init; }
+
     /// <summary>Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.</summary>
     [Description("Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.")]
     public AxisPosition Position { get; init; } = AxisPosition.Auto;

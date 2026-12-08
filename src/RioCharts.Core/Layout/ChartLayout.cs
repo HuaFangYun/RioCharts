@@ -624,7 +624,7 @@ internal static partial class ChartLayout
             }
 
             var plan = PlanCategoryLabels(new BandScale(categories, plotLeft, plotLeft + plotWidth, hasBars ? 0.2 : 0, hasBars ? 0.1 : 0),
-                spec.X.LabelRotation, measure, font, lineHeight, height);
+                spec.X.LabelRotation, LabelMaxWidth(spec.X), measure, font, lineHeight, height);
             xLabelAngle = plan.Angle;
             if (plan.Height <= xLabelHeight)
             {
@@ -657,7 +657,7 @@ internal static partial class ChartLayout
             xBand = new BandScale(categories, plotLeft, plotLeft + plotWidth, hasBars ? 0.2 : 0, hasBars ? 0.1 : 0);
             if (hasData && !compact)
             {
-                AddCategoryLabels(PlanCategoryLabels(xBand, xLabelAngle ?? spec.X.LabelRotation, measure, font, lineHeight, height), xBand, plotBottom, xTickNodes);
+                AddCategoryLabels(PlanCategoryLabels(xBand, xLabelAngle ?? spec.X.LabelRotation, LabelMaxWidth(spec.X), measure, font, lineHeight, height), xBand, plotBottom, xTickNodes);
             }
         }
         else

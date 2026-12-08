@@ -1,1 +1,3 @@
 #nullable enable
+RioCharts.Core.AxisOptions.LabelMaxWidth.get -> double?
+RioCharts.Core.AxisOptions.LabelMaxWidth.init -> void

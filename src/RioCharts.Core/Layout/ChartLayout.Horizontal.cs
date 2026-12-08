@@ -424,7 +424,7 @@ internal static partial class ChartLayout
 
         // ---------- Plot ----------
         var showRowLabels = !compact && chrome.YLabels;
-        var maxLabelWidth = width * 0.45;
+        var maxLabelWidth = RowLabelWidth(spec.X, width * 0.45, width);
         var rowLabels = rows.Select(l => Shorten(l, maxLabelWidth, measure, font)).ToList();
         var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => measure.Measure(l, font)) : 0;
         var valueLabelHeight = compact || !chrome.XLabels ? 0 : lineHeight + 6;
@@ -500,7 +500,7 @@ internal static partial class ChartLayout
         if (showRowLabels && hasData)
         {
             var labels = rowLabels.Select((l, i) => (Node)new TextNode(l, new PointF((float)(plot.X - LabelGap), (float)(band.Start(i) + band.Bandwidth / 2)),
-                new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label" }).ToList();
+                new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rows[i]) }).ToList();
             statics.Add(new GroupNode(labels) { Class = "rio-axis-y", AriaLabel = texts.YAxis + (spec.X.Title is { } ct ? ": " + ct : "") });
         }
 

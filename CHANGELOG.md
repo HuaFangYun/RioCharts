@@ -5,6 +5,14 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ## Unreleased
 
+### Added
+
+- `LabelMaxWidth` on `AxisOptions` (`labelMaxWidth` in JSON definitions): the widest a category label may be, in pixels.
+  Longer labels are shortened with "…". It goes on the axis with the categories: x for columns and horizontal bars, y for
+  range bars and heatmap rows. Without it, horizontal bar rows keep their limit of 45 % of the chart's width. Like
+  ApexCharts' `MaxWidth` on axis labels (#126).
+- A category label shortened with "…" shows its full text on hover (an SVG `<title>`), on every axis and in bullet charts.
+
 ## 1.0.159 (2026-12-07)
 
 ### Added
