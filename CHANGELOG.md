@@ -5,6 +5,8 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ## Unreleased
 
+## 1.0.167 (2026-12-08)
+
 ### Added
 
 - `LabelMaxWidth` on `AxisOptions` (`labelMaxWidth` in JSON definitions): the widest a category label may be, in pixels.

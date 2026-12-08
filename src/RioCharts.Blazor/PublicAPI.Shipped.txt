@@ -780,3 +780,5 @@ RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.get -> RioCharts.Core.ChartSort?
 RioCharts.Blazor.RangeAreaSeries<TItem>.Sort.set -> void
 RioCharts.Blazor.PieSeries<TItem>.PercentFormat.get -> string?
 RioCharts.Blazor.PieSeries<TItem>.PercentFormat.set -> void
+RioCharts.Blazor.RioChart<TItem>.Palette.get -> System.Collections.Generic.IReadOnlyList<string!>?
+RioCharts.Blazor.RioChart<TItem>.Palette.set -> void
