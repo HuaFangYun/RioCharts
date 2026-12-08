@@ -30,6 +30,8 @@ internal static partial class ChartLayout
         var height = Math.Max(compact ? 8 : 50, options.Height);
         var font = options.FontSize;
         var lineHeight = font * 1.3;
+        var legendFont = LegendFont(spec, options);
+        var legendLine = legendFont * 1.3;
         var chrome = FitChrome(spec.AutoCompact && !compact, width, height, font);
 
         foreach (var other in resolved.Where(r => r.Spec.Type != SeriesType.Calendar))
@@ -122,20 +124,20 @@ internal static partial class ChartLayout
 
         var showScale = !compact && hasData && spec.Legend.Mode != LegendMode.Hide && (chrome.Legend || spec.Legend.Mode == LegendMode.Show);
         GroupNode Scale(double y) => mid is { } md
-            ? DivergingLegend(PadLeft, y, lineHeight + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, font, styles,
+            ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, legendFont, styles,
                 texts.Legend, HeatMinOpacity, "heat")
-            : HeatLegend(PadLeft, y, lineHeight + 4, color, F(vMin), F(vMax), measure, font, styles, texts.Legend);
+            : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), measure, legendFont, styles, texts.Legend);
 
         // Above the plot, or below it with Legend.Position = Bottom.
         var scaleAtBottom = showScale && spec.Legend.Position == LegendPosition.Bottom;
         if (showScale && !scaleAtBottom)
         {
             statics.Add(Scale(y0));
-            y0 += ScaleRow(lineHeight);
+            y0 += ScaleRow(legendLine);
         }
         else if (scaleAtBottom)
         {
-            statics.Add(Scale(height - PadBottom - (lineHeight + 4)));
+            statics.Add(Scale(height - PadBottom - (legendLine + 4)));
         }
 
         // ---------- Blocks: the data's days, or one per calendar year ----------
@@ -169,7 +171,7 @@ internal static partial class ChartLayout
         var plotLeft = compact ? 0 : PadLeft + (labelWidth > 0 ? labelWidth + LabelGap : 0);
         var plotRight = compact ? width : width - PadRight;
         var plotTop = compact ? 0 : y0;
-        var plotBottom = compact ? height : height - PadBottom - (scaleAtBottom ? ScaleRow(lineHeight) : 0);
+        var plotBottom = compact ? height : height - PadBottom - (scaleAtBottom ? ScaleRow(legendLine) : 0);
         var monthRow = showMonths || years.Count > 0 ? lineHeight + 2 : 0;
         var blockGap = blocks.Count > 1 ? Math.Max(6, font * 0.8) : 0;
         var blockCount = Math.Max(1, blocks.Count);

@@ -113,6 +113,28 @@
     </ChildContent>
 </Example>
 
+<Example Title="Text sizes" Code="@TextSizesCode">
+    <Description>
+        <p>
+            <code>LabelFontSize</code> sets the size of an axis' tick labels and title, in pixels; <code>FontSize</code> on
+            <code>LegendOptions</code> sets the legend's. Each axis has its own (x, y and every extra y axis), and the layout measures the
+            labels at that size, so margins, rotation and the label row follow. Sizes stay within 8 to 24 px; without them, text is 12 px.
+            Data labels, annotations and the title keep their sizes. In JSON definitions:
+            <code>"x": { "labelFontSize": 14 }</code> and <code>"legend": { "fontSize": 11 }</code>.
+        </p>
+        <p>
+            The font itself comes from the page: set <code>font-family</code> in CSS, on the chart's container or above it. For
+            server-side export, see <a href="server-export#options">FontFamily</a>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart TItem="Sales" Height="260" XAxis="LargeXLabels" YAxis="LargeYLabels" Legend="SmallLegend">
+            <BarSeries Items="Quarters" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" />
+            <BarSeries Items="Quarters" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" />
+        </RioChart>
+    </ChildContent>
+</Example>
+
 <Example Title="Logarithmic axis" Code="@LogCode">
     <Description>
         <p>
@@ -332,6 +354,21 @@
     }.Select((name, i) => new Named(name, Math.Round(4200 * Math.Pow(0.82, i))))];
 
     private static readonly AxisOptions ClientLabels = new() { LabelMaxWidth = 120 };
+
+    private static readonly AxisOptions LargeXLabels = new() { Title = "Quarter", LabelFontSize = 15 };
+
+    private static readonly AxisOptions LargeYLabels = new() { Title = "Units", LabelFontSize = 15 };
+
+    private static readonly LegendOptions SmallLegend = new() { FontSize = 11 };
+
+    private const string TextSizesCode = """
+        <RioChart TItem="Sales" XAxis="@(new AxisOptions { Title = "Quarter", LabelFontSize = 15 })"
+                  YAxis="@(new AxisOptions { Title = "Units", LabelFontSize = 15 })"
+                  Legend="@(new LegendOptions { FontSize = 11 })">
+            <BarSeries Items="sales" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" />
+            <BarSeries Items="sales" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" />
+        </RioChart>
+        """;
 
     private static readonly Named[] RevenueByClient =
     [

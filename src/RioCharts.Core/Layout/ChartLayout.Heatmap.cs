@@ -35,6 +35,13 @@ internal static partial class ChartLayout
         var lineHeight = font * 1.3;
         var chrome = FitChrome(spec.AutoCompact && !compact, width, height, font);
 
+        // Rows are the y axis, columns the x axis; the color scale is the legend.
+        var rowFont = AxisFont(spec.Y, font);
+        var xFont = AxisFont(spec.X, font);
+        var xLine = xFont * 1.3;
+        var legendFont = LegendFont(spec, options);
+        var legendLine = legendFont * 1.3;
+
         foreach (var r in resolved.Where(r => r.Spec.Type != SeriesType.Heatmap))
         {
             warnings.Add($"series '{r.Spec.Id}': {r.Spec.Type} series cannot be mixed with heatmap series; the series is skipped.");
@@ -99,29 +106,29 @@ internal static partial class ChartLayout
 
         var showScale = !compact && hasData && spec.Legend.Mode != LegendMode.Hide && (chrome.Legend || spec.Legend.Mode == LegendMode.Show);
         GroupNode Scale(double y) => bands is not null
-                ? BandLegend(PadLeft, y, lineHeight + 4, Series.ColorBands.Ranges(bands, color), bands, F, measure, font, styles, texts.Legend)
+                ? BandLegend(PadLeft, y, legendLine + 4, Series.ColorBands.Ranges(bands, color), bands, F, measure, legendFont, styles, texts.Legend)
                 : mid is { } md
-                ? DivergingLegend(PadLeft, y, lineHeight + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, font, styles,
+                ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, legendFont, styles,
                     texts.Legend, HeatMinOpacity, "heat")
-                : HeatLegend(PadLeft, y, lineHeight + 4, color, F(vMin), F(vMax), measure, font, styles, texts.Legend);
+                : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), measure, legendFont, styles, texts.Legend);
 
         // The scale above the plot, or below it with Legend.Position = Bottom (Right keeps it above: it is a wide strip).
         var scaleAtBottom = showScale && spec.Legend.Position == LegendPosition.Bottom;
         if (showScale && !scaleAtBottom)
         {
             statics.Add(Scale(y0));
-            y0 += ScaleRow(lineHeight);
+            y0 += ScaleRow(legendLine);
         }
 
-        var scaleBelow = scaleAtBottom ? ScaleRow(lineHeight) : 0;
+        var scaleBelow = scaleAtBottom ? ScaleRow(legendLine) : 0;
 
         // ---------- Rows (y labels) ----------
         // Shortened only with LabelMaxWidth on the y axis (and to 60 % of the width at most).
-        var rowNames = rows.Select(r => Shorten(r.Spec.DisplayName, RowLabelWidth(spec.Y, double.PositiveInfinity, width), measure, font)).ToList();
+        var rowNames = rows.Select(r => Shorten(r.Spec.DisplayName, RowLabelWidth(spec.Y, double.PositiveInfinity, width), measure, rowFont)).ToList();
         var showYLabels = !compact && chrome.YLabels;
-        var labelWidth = showYLabels && rowNames.Count > 0 ? rowNames.Max(n => measure.Measure(n, font)) : 0;
-        var xLabelHeight = compact || !chrome.XLabels ? 0 : lineHeight + 6;
-        var xTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.X.Title) ? 0 : lineHeight + 4;
+        var labelWidth = showYLabels && rowNames.Count > 0 ? rowNames.Max(n => measure.Measure(n, rowFont)) : 0;
+        var xLabelHeight = compact || !chrome.XLabels ? 0 : xLine + 6;
+        var xTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.X.Title) ? 0 : xLine + 4;
         var plotLeft = compact ? 0 : PadLeft + (showYLabels ? labelWidth + LabelGap : 0);
         var plotRight = compact ? width : width - PadRight;
         var plotTop = compact ? 0 : y0;
@@ -258,7 +265,7 @@ internal static partial class ChartLayout
             if (showYLabels)
             {
                 var shownName = rowNames[rows.IndexOf(r)];
-                statics.Add(new TextNode(shownName, new PointF((float)(plot.X - LabelGap), (float)cy), new TextStyle("axis-label"), Anchor.End)
+                statics.Add(new TextNode(shownName, new PointF((float)(plot.X - LabelGap), (float)cy), AxisText(styles, options, "label", rowFont), Anchor.End)
                 {
                     Class = "rio-row-label",
                     Title = FullLabel(shownName, r.Spec.DisplayName),
@@ -273,11 +280,11 @@ internal static partial class ChartLayout
             if (band is not null)
             {
                 // Heatmap columns keep horizontal labels (thinned when they do not fit): the rows above need the height.
-                AddCategoryLabels(PlanCategoryLabels(band, 0, LabelMaxWidth(spec.X), measure, font, lineHeight, height), band, plot.Bottom, xTicks);
+                AddCategoryLabels(PlanCategoryLabels(band, 0, LabelMaxWidth(spec.X), measure, xFont, xLine, height), band, plot.Bottom, xTicks, AxisText(styles, options, "label", xFont));
             }
             else
             {
-                AddContinuousXLabels(xScale!, xKind, spec.X, culture, measure, font, plot.Bottom, width, xTicks, time);
+                AddContinuousXLabels(xScale!, xKind, spec.X, culture, measure, xFont, plot.Bottom, width, xTicks, AxisText(styles, options, "label", xFont), time);
             }
 
             statics.Add(new GroupNode(xTicks) { Class = "rio-axis-x", AriaLabel = texts.XAxis + (spec.X.Title is { } xt ? ": " + xt : "") });
@@ -285,13 +292,13 @@ internal static partial class ChartLayout
 
         if (xTitleHeight > 0)
         {
-            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), new TextStyle("axis-title"),
+            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), AxisText(styles, options, "title", xFont),
                 Anchor.Middle) { Class = "rio-axis-title" });
         }
 
         if (scaleAtBottom)
         {
-            statics.Add(Scale(height - PadBottom - (lineHeight + 4)));
+            statics.Add(Scale(height - PadBottom - (legendLine + 4)));
         }
 
         var overlay = new List<Node>();

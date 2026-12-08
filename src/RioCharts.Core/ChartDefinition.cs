@@ -36,6 +36,14 @@ public sealed record ChartDefinition
     [Description("Maps: how the round world is drawn flat. equalEarth (default) keeps every country's true relative size; mercator is the projection of web maps, familiar shapes but areas that grow toward the poles.")]
     public MapProjection Projection { get; init; }
 
+    /// <summary>
+    /// Server-side export (SVG, PNG, riocharts-mcp): the kind of font, turned into a list of fonts found on most
+    /// machines. Null (the default): the export's own <c>FontFamily</c>. In a page the chart inherits the page's font
+    /// (set it with CSS), so the Blazor component ignores this.
+    /// </summary>
+    [Description("Export only: the kind of font, sansSerif, serif or monospace. Null: the export's default (sans-serif). In a web page the chart uses the page's font instead.")]
+    public ChartFont? Font { get; init; }
+
     /// <summary>Leaves out series with nothing to show, as if they were not in <see cref="Series"/>: no legend item, nothing drawn, no tooltip row, no bar slot. None (default) keeps every series; NoData leaves out series without values (all null); NoDataOrZero also those whose values are all 0. Each series keeps the color of its place in <see cref="Series"/>, so colors do not change when others are left out.</summary>
     [Description("Leaves out series with nothing to show: no legend item, nothing drawn, no tooltip row, no bar slot. none (default) keeps every series; noData leaves out series without values (all null); noDataOrZero also those whose values are all 0. Colors stay with each series' place in the list.")]
     public EmptySeries HideEmptySeries { get; init; }
@@ -203,6 +211,14 @@ public sealed record AxisOptions
     [Description("Widest a category label may be, in pixels; longer labels are shortened with an ellipsis and show in full on hover. On the axis with the category labels (x for columns and horizontal bars, y for range bars and heatmap rows). Null: the chart's own limit.")]
     public double? LabelMaxWidth { get; init; }
 
+    /// <summary>
+    /// Font size of the axis' tick labels and title, in pixels (8 to 24). The layout measures labels at this size, so
+    /// spacing, rotation and margins follow it. Null (the default): the chart's base size, 12 px. On columns, lines, areas,
+    /// scatter, horizontal bars, range bars and heatmaps; other chart types keep the base size.
+    /// </summary>
+    [Description("Font size of the axis' tick labels and title, in pixels (8 to 24). Null: 12. Columns, lines, areas, scatter, horizontal bars, range bars and heatmaps.")]
+    public double? LabelFontSize { get; init; }
+
     /// <summary>Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.</summary>
     [Description("Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.")]
     public AxisPosition Position { get; init; } = AxisPosition.Auto;
@@ -229,6 +245,13 @@ public sealed record LegendOptions
     /// <summary>Bubble charts: a size legend right of the plot, with circles for a few round sizes. Null: shown when the chart is at least 360 px wide and has room for a legend.</summary>
     [Description("Bubble charts: a size legend right of the plot, with circles for a few round sizes. Null: shown when the chart is at least 360 px wide and has room for a legend.")]
     public bool? Sizes { get; init; }
+
+    /// <summary>
+    /// Font size of the legend's text, in pixels (8 to 24), on every chart type, including the color scale of heatmaps,
+    /// calendars and maps and the size legend of bubble charts. Null (the default): the chart's base size, 12 px.
+    /// </summary>
+    [Description("Font size of the legend's text, in pixels (8 to 24), on every chart type (also color scales and the bubble size legend). Null: 12.")]
+    public double? FontSize { get; init; }
 }
 
 /// <summary>Tooltip settings.</summary>
@@ -813,6 +836,20 @@ public enum MapProjection
 
     /// <summary>Mercator, as on web maps: familiar shapes on a rectangle, but areas grow toward the poles; cut at ±85° latitude.</summary>
     Mercator,
+}
+
+/// <summary>The kind of font of an exported chart (<see cref="ChartDefinition.Font"/>).</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<ChartFont>))]
+public enum ChartFont
+{
+    /// <summary>Sans-serif, such as Segoe UI, Roboto, Helvetica or Arial.</summary>
+    SansSerif,
+
+    /// <summary>Serif, such as Georgia, Cambria or Times New Roman.</summary>
+    Serif,
+
+    /// <summary>Monospace, such as Consolas, Cascadia Mono, Menlo or DejaVu Sans Mono.</summary>
+    Monospace,
 }
 
 /// <summary>Where the legend sits.</summary>

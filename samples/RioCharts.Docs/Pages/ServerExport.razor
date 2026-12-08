@@ -21,7 +21,8 @@
     <tr><td><code>Scale</code></td><td>2</td><td>Pixel density of the PNG (2 = sharp on high-density screens).</td></tr>
     <tr><td><code>Theme</code></td><td><code>ExportTheme.Light</code></td><td>Or <code>Dark</code>; <code>.With("--rio-series-1", "#0b6e4f")</code> overrides a token.</td></tr>
     <tr><td><code>Background</code></td><td>the surface color</td><td>Null for a transparent PNG.</td></tr>
-    <tr><td><code>FontFamily</code></td><td>Segoe UI, Inter, Roboto, ...</td><td>The first installed font is used. In Linux containers install fonts (e.g. <code>fonts-dejavu</code>).</td></tr>
+    <tr><td><code>FontFamily</code></td><td>Segoe UI, Inter, Roboto, ...</td><td>The first installed font is used. In Linux containers install fonts (e.g. <code>fonts-dejavu</code>). A definition's <code>Font</code> (<code>"font": "serif"</code> in JSON: <code>sansSerif</code>, <code>serif</code> or <code>monospace</code>) replaces it with a list of common fonts of that kind.</td></tr>
+    <tr><td><code>FontSize</code></td><td>12</td><td>Base text size. Axes (<code>LabelFontSize</code>) and the legend (<code>FontSize</code> on <code>LegendOptions</code>) can have their own.</td></tr>
     <tr><td><code>CssVariables</code></td><td>false</td><td>SVG only: write colors as <code>var(--rio-…, color)</code> so a page can restyle it.</td></tr>
 </table>
 </div>

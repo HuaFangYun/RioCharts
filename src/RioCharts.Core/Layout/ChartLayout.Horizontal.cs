@@ -188,6 +188,13 @@ internal static partial class ChartLayout
         var lineHeight = font * 1.3;
         var chrome = FitChrome(spec.AutoCompact && !compact, width, height, font);
 
+        // The rows are the x axis (categories), the values the y axis: each with its label size.
+        var rowFont = AxisFont(spec.X, font);
+        var valueFont = AxisFont(spec.Y, font);
+        var valueLine = valueFont * 1.3;
+        var legendFont = LegendFont(spec, options);
+        var legendLine = legendFont * 1.3;
+
         foreach (var r in resolved.Where(r => !DrawsHorizontally(r.Spec.Type)))
         {
             warnings.Add($"series '{r.Spec.Id}': {r.Spec.Type} series cannot be drawn in a horizontal chart; the series is skipped.");
@@ -407,11 +414,11 @@ internal static partial class ChartLayout
             _ => legendEntries.Count > 1 && chrome.Legend,
         };
         List<List<(LegendEntry Entry, double Width)>> legendRows = [];
-        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, font) : [];
+        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, legendFont) : [];
         if (showLegend)
         {
             legendRows = WrapRows(legendItems, width - PadLeft - PadRight);
-            var legendHeight = legendRows.Count * (lineHeight + 4);
+            var legendHeight = legendRows.Count * (legendLine + 4);
             if (LegendTooTall(spec, legendHeight, height))
             {
                 showLegend = false;
@@ -425,10 +432,10 @@ internal static partial class ChartLayout
         // ---------- Plot ----------
         var showRowLabels = !compact && chrome.YLabels;
         var maxLabelWidth = RowLabelWidth(spec.X, width * 0.45, width);
-        var rowLabels = rows.Select(l => Shorten(l, maxLabelWidth, measure, font)).ToList();
-        var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => measure.Measure(l, font)) : 0;
-        var valueLabelHeight = compact || !chrome.XLabels ? 0 : lineHeight + 6;
-        var valueTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.Y.Title) ? 0 : lineHeight + 4;
+        var rowLabels = rows.Select(l => Shorten(l, maxLabelWidth, measure, rowFont)).ToList();
+        var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => measure.Measure(l, rowFont)) : 0;
+        var valueLabelHeight = compact || !chrome.XLabels ? 0 : valueLine + 6;
+        var valueTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.Y.Title) ? 0 : valueLine + 4;
         var plotLeft = compact ? 1 : PadLeft + (showRowLabels ? labelWidth + LabelGap : 0);
         var plotRight = compact ? width - 1 : width - PadRight - 8; // room for the last tick label's half
         // Labels of value lines and bands go in a strip above the rows, not over the first bar.
@@ -482,8 +489,9 @@ internal static partial class ChartLayout
 
         if (hasData && valueLabelHeight > 0)
         {
-            var labels = ticks.Select(t => (Node)new TextNode(tickFormat(t), new PointF((float)valueScale.Map(t), (float)(plot.Bottom + 4 + lineHeight / 2)),
-                new TextStyle("axis-label"), Anchor.Middle)).ToList();
+            var valueStyle = AxisText(styles, options, "label", valueFont);
+            var labels = ticks.Select(t => (Node)new TextNode(tickFormat(t), new PointF((float)valueScale.Map(t), (float)(plot.Bottom + 4 + valueLine / 2)),
+                valueStyle, Anchor.Middle)).ToList();
             statics.Add(new GroupNode(labels)
             {
                 Class = "rio-axis-x",
@@ -493,20 +501,21 @@ internal static partial class ChartLayout
 
         if (valueTitleHeight > 0)
         {
-            statics.Add(new TextNode(spec.Y.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + valueLabelHeight + valueTitleHeight / 2)), new TextStyle("axis-title"),
+            statics.Add(new TextNode(spec.Y.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + valueLabelHeight + valueTitleHeight / 2)), AxisText(styles, options, "title", valueFont),
                 Anchor.Middle) { Class = "rio-axis-title" });
         }
 
         if (showRowLabels && hasData)
         {
+            var rowStyle = AxisText(styles, options, "label", rowFont);
             var labels = rowLabels.Select((l, i) => (Node)new TextNode(l, new PointF((float)(plot.X - LabelGap), (float)(band.Start(i) + band.Bandwidth / 2)),
-                new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rows[i]) }).ToList();
+                rowStyle, Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rows[i]) }).ToList();
             statics.Add(new GroupNode(labels) { Class = "rio-axis-y", AriaLabel = texts.YAxis + (spec.X.Title is { } ct ? ": " + ct : "") });
         }
 
         if (showLegend)
         {
-            statics.Add(BuildLegend(legendItems, legendRows, LegendPosition.Top, 0, plot, y0 - legendRows.Count * (lineHeight + 4) - 8, 0, lineHeight, styles,
+            statics.Add(BuildLegend(legendItems, legendRows, LegendPosition.Top, 0, plot, y0 - legendRows.Count * (legendLine + 4) - 8, 0, legendLine, styles,
                 texts));
         }
 

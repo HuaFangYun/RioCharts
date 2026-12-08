@@ -1636,3 +1636,29 @@ side by side. One switch is what most charts need, and it matches how ApexCharts
 For 1.x compatibility, `StackMode.Normal` stays as an obsolete alias of `None`, and series that share a `Stack` name still
 stack on an axis without stacking. Planned for 2.0: remove `Normal`; on a `None` axis, `Stack` names do nothing (with a
 warning).
+
+## Text sizes and the export font (#130)
+
+Design.md has one base font size and the page's font. Since 1.0.x two groups of text have their own size,
+and a definition can name the kind of font for server-side export:
+
+- `AxisOptions.LabelFontSize`: an axis' tick labels and title. Each axis has its own (x, y and every extra y
+  axis). It reaches the cartesian charts (columns, lines, areas, scatter), horizontal bars (rows follow x,
+  values y), range bars and heatmaps (rows follow y, the x axis x). Polar, radar, calendar, bullet, funnel and
+  gauge labels keep the base size for now.
+- `LegendOptions.FontSize`: the legend on every chart type, the color scale of heatmaps, calendars and maps,
+  and the bubble size legend (its values moved from the `axis-label` style to `legend-value`).
+- Both stay within 8 to 24 px (`ChartLayout.CheckFontSizes` warns, `FontOr` clamps); a value that is not a
+  number is left out. Unset sizes use `LayoutOptions.FontSize`, so default charts are unchanged
+  (the snapshots did not move).
+- The layout measures labels at the axis' size (widths, the y label column, the x label row, rotation, the
+  y title row and the room for the top y label). The y tick density uses the largest y size, and stays
+  at one tick per 42 px up to about 17 px text. The room for bar data labels above the highest bar still
+  uses the base size: data labels keep it.
+- Data labels, annotations and the title keep their sizes. A data label size is planned with `DataLabels`
+  as an object in 2.0 (it is a `bool?` in 1.x).
+- `ChartDefinition.Font` (`ChartFont`: `sansSerif`, `serif`, `monospace`) is for export only: `ChartExport`
+  and `ChartTool` replace `ExportOptions.FontFamily` with a list of fonts common on Windows, macOS and Linux
+  (`ChartExport.FontFamilyFor`), used for measuring, drawing and the SVG's `font-family`. A kind instead of
+  font names, because a named font may be missing on the server or on the machine that opens the SVG. The
+  Blazor component ignores it: in a page the chart inherits the page's font, set with CSS.

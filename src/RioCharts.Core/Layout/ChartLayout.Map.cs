@@ -28,6 +28,8 @@ internal static partial class ChartLayout
         var font = options.FontSize;
         var small = Math.Max(9, font - 1);
         var lineHeight = font * 1.3;
+        var legendFont = LegendFont(spec, options);
+        var legendLine = legendFont * 1.3;
         var chrome = FitChrome(spec, options, out var compact, out var width, out var height);
 
         foreach (var r in resolved.Where(r => r.Spec.Type is not (SeriesType.Map or SeriesType.MapBubble)))
@@ -170,20 +172,20 @@ internal static partial class ChartLayout
 
         var showScale = !compact && values.Count > 0 && spec.Legend.Mode != LegendMode.Hide && (chrome.Legend || spec.Legend.Mode == LegendMode.Show);
         GroupNode Scale(double y) => mid is { } md
-            ? DivergingLegend(PadLeft, y, lineHeight + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, font, styles,
+            ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, legendFont, styles,
                 texts.Legend, MapMinOpacity, "heat")
-            : HeatLegend(PadLeft, y, lineHeight + 4, color, F(vMin), F(vMax), measure, font, styles, texts.Legend, MapMinOpacity);
+            : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), measure, legendFont, styles, texts.Legend, MapMinOpacity);
 
         // Above the map, or below it with Legend.Position = Bottom.
         var scaleAtBottom = showScale && spec.Legend.Position == LegendPosition.Bottom;
         if (showScale && !scaleAtBottom)
         {
             statics.Add(Scale(y0));
-            y0 += ScaleRow(lineHeight);
+            y0 += ScaleRow(legendLine);
         }
         else if (scaleAtBottom)
         {
-            statics.Add(Scale(height - PadBottom - (lineHeight + 4)));
+            statics.Add(Scale(height - PadBottom - (legendLine + 4)));
         }
 
         // ---------- Series legend: names the bubbles (the color scale explains the countries) ----------
@@ -198,20 +200,20 @@ internal static partial class ChartLayout
         };
         if (showLegend)
         {
-            var legendItems = MeasureLegend(legendEntries, measure, font);
+            var legendItems = MeasureLegend(legendEntries, measure, legendFont);
             var legendRows = WrapRows(legendItems, width - PadLeft - PadRight);
-            var legendHeight = legendRows.Count * (lineHeight + 4);
+            var legendHeight = legendRows.Count * (legendLine + 4);
             if (!LegendTooTall(spec, legendHeight, height))
             {
                 statics.Add(BuildLegend(legendItems, legendRows, LegendPosition.Top, width - PadRight, new RectF((float)PadLeft, (float)y0, 1, 1), y0, y0,
-                    lineHeight, styles, texts));
+                    legendLine, styles, texts));
                 y0 += legendHeight + 6;
             }
         }
 
         var plot = compact
             ? CompactPlot(width, height)
-            : new RectF((float)PadLeft, (float)y0, (float)Math.Max(10, width - PadLeft - PadRight), (float)Math.Max(10, height - PadBottom - (scaleAtBottom ? ScaleRow(lineHeight) : 0) - y0));
+            : new RectF((float)PadLeft, (float)y0, (float)Math.Max(10, width - PadLeft - PadRight), (float)Math.Max(10, height - PadBottom - (scaleAtBottom ? ScaleRow(legendLine) : 0) - y0));
 
         // ---------- Projection: the world, a continent, or the country zoomed into ----------
         var project = Projector(spec.Projection);
