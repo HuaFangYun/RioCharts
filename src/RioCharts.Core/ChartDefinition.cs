@@ -60,6 +60,16 @@ public sealed record ChartDefinition
     [Description("Tooltip settings. On by default, with one tooltip per x position across series.")]
     public TooltipOptions Tooltip { get; init; } = new();
 
+    /// <summary>
+    /// The chart's own color palette, in order: CSS colors such as "#0b6e4f" or theme variables such as "--rio-negative".
+    /// Series take the colors by their place in the list, and so do pie and donut slices, funnel stages and treemap
+    /// groups. The colors repeat when there are more than in the list. A series' own
+    /// <see cref="SeriesOptions.Color"/> or colors from the data still win. Null or empty: the theme's palette
+    /// (<c>--rio-series-1</c> … <c>--rio-series-10</c>).
+    /// </summary>
+    [Description("The chart's own color palette, in order, e.g. [\"#0b6e4f\", \"#f2c14e\", \"#c0392b\"]: CSS colors or theme variables such as \"--rio-negative\". Series, slices, funnel stages and treemap groups take the colors by position, repeating when there are more. A series' color or colors from the data still win. Omit for the theme's palette.")]
+    public IReadOnlyList<string>? Palette { get; init; }
+
     /// <summary>Series to draw, in order. Colors are assigned from the palette in this order.</summary>
     [Description("Series to draw, in order. Colors are assigned from the palette in this order.")]
     public IReadOnlyList<SeriesOptions> Series { get; init; } = [];

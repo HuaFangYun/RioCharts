@@ -12,6 +12,9 @@ the public API or saved chart definitions; breaking changes from earlier preview
   range bars and heatmap rows. Without it, horizontal bar rows keep their limit of 45 % of the chart's width. Like
   ApexCharts' `MaxWidth` on axis labels (#126).
 - A category label shortened with "…" shows its full text on hover (an SVG `<title>`), on every axis and in bullet charts.
+- `Palette` on `RioChart` and `ChartDefinition` (`"palette"` in JSON definitions): the chart's own colors in order, CSS
+  colors or theme variables. Series, pie and donut slices, funnel stages and treemap groups take them by position,
+  repeating. Unlike the `--rio-series-*` CSS variables, it also works in server-side export (#121).
 - `StackMode.Stacked` on an axis (`"y": { "stacking": "stacked" }` in JSON definitions) stacks its line, area and bar series
   without `Stack` names, the way `StackMode.Percent` already did. `Stack` names are now only needed for several stacks side
   by side. `StackMode.None` is the default (#127).

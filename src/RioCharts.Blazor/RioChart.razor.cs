@@ -235,6 +235,15 @@ public partial class RioChart<TItem> : IChartContext
     [Parameter] public EmptySeries HideEmptySeries { get; set; }
 
     /// <summary>
+    /// The chart's own color palette, in order: CSS colors such as <c>"#0b6e4f"</c> or theme variables such as
+    /// <c>"--rio-negative"</c>. Series take the colors by their place, and so do pie and donut slices, funnel stages
+    /// and treemap groups; the colors repeat when there are more. A series' <c>Color</c> or <c>ColorValue</c> still
+    /// wins. Null: the theme's palette (<c>--rio-series-1</c> … <c>--rio-series-10</c>, which CSS can change for
+    /// every chart). Overrides a <see cref="Definition"/>'s palette when set.
+    /// </summary>
+    [Parameter] public IReadOnlyList<string>? Palette { get; set; }
+
+    /// <summary>
     /// False draws plain SVG without the JS module: no tooltip, hover, zoom, keyboard navigation,
     /// download button or width measuring. For many small charts (compact charts in a table) or static
     /// pages. Set <see cref="Width"/> for exact geometry; otherwise the chart is laid out at a default
@@ -317,6 +326,7 @@ public partial class RioChart<TItem> : IChartContext
         ? (Compact && !_bound.Definition.Compact) || (!AutoCompact && _bound.Definition.AutoCompact) || (Horizontal && !_bound.Definition.Horizontal)
             || (Projection != MapProjection.EqualEarth && Projection != _bound.Definition.Projection)
             || (HideEmptySeries != EmptySeries.None && HideEmptySeries != _bound.Definition.HideEmptySeries)
+            || (Palette is not null && Palette != _bound.Definition.Palette)
             ? _bound.Definition with
             {
                 Compact = Compact || _bound.Definition.Compact,
@@ -324,6 +334,7 @@ public partial class RioChart<TItem> : IChartContext
                 Horizontal = Horizontal || _bound.Definition.Horizontal,
                 Projection = Projection != MapProjection.EqualEarth ? Projection : _bound.Definition.Projection,
                 HideEmptySeries = HideEmptySeries != EmptySeries.None ? HideEmptySeries : _bound.Definition.HideEmptySeries,
+                Palette = Palette ?? _bound.Definition.Palette,
             }
             : _bound.Definition
         : BuildDefinition();
@@ -607,7 +618,7 @@ public partial class RioChart<TItem> : IChartContext
         }
 
         var parameters = (Height, Width, Title, XAxis, YAxis, YAxes, Legend, Tooltip, Annotations, Culture?.Name, OnAnnotationClick.HasDelegate, TimeZone, UnspecifiedTimes, SeriesLayer, DownsampleThreshold, Definition, Datasets,
-            TooltipHeader is not null, TooltipTemplate is not null, Compact, AutoCompact, Horizontal, Projection, HideEmptySeries, CurrentTexts);
+            TooltipHeader is not null, TooltipTemplate is not null, Compact, AutoCompact, Horizontal, Projection, HideEmptySeries, Palette, CurrentTexts);
         if (!Equals(parameters, _lastParameters))
         {
             _lastParameters = parameters;
@@ -626,6 +637,7 @@ public partial class RioChart<TItem> : IChartContext
         Horizontal = Horizontal,
         Projection = Projection,
         HideEmptySeries = HideEmptySeries,
+        Palette = Palette,
         X = XAxis ?? new AxisOptions(),
         Y = YAxis ?? new AxisOptions(),
         YAxes = YAxes ?? [],
