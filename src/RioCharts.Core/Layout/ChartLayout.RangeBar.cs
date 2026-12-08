@@ -211,7 +211,7 @@ internal static partial class ChartLayout
 
         // ---------- Plot ----------
         var showRowLabels = !compact && chrome.YLabels;
-        var rowLabels = rowNames.Select(l => Shorten(l, width * 0.35, measure, font)).ToList();
+        var rowLabels = rowNames.Select(l => Shorten(l, RowLabelWidth(spec.Y, width * 0.35, width), measure, font)).ToList();
         var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => measure.Measure(l, font)) : 0;
         var xLabelHeight = compact || !chrome.XLabels ? 0 : lineHeight + 6;
         var xTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.X.Title) ? 0 : lineHeight + 4;
@@ -282,7 +282,7 @@ internal static partial class ChartLayout
         if (showRowLabels && hasData)
         {
             var labels = rowLabels.Select((l, i) => (Node)new TextNode(l, new PointF((float)(plot.X - LabelGap), (float)band.Center(i)),
-                new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label" }).ToList();
+                new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rowNames[i]) }).ToList();
             statics.Add(new GroupNode(labels) { Class = "rio-axis-y", AriaLabel = texts.YAxis + (spec.Y.Title is { } yt ? ": " + yt : "") });
         }
 

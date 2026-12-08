@@ -97,6 +97,22 @@
     </ChildContent>
 </Example>
 
+<Example Title="Long labels" Code="@LongLabelsCode">
+    <Description>
+        <p>
+            <code>LabelMaxWidth</code> (in pixels) caps how wide a category label may be: longer names are shortened with "…" and show in
+            full when you hover them, and in the tooltip. Set it on the axis with the categories: the x axis for columns and horizontal bars
+            (whose rows are the x categories turned sideways), the y axis for range bars and heatmap rows. Without it, horizontal bar
+            rows take up to 45 % of the chart's width. In JSON definitions: <code>"x": { "labelMaxWidth": 120 }</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart Items="RevenueByClient" Horizontal="true" XAxis="ClientLabels" Height="220">
+            <BarSeries Name="Revenue" XValue="c => c.Name" YValue="c => c.Value" Format="#,0 €" />
+        </RioChart>
+    </ChildContent>
+</Example>
+
 <Example Title="Logarithmic axis" Code="@LogCode">
     <Description>
         <p>
@@ -314,6 +330,20 @@
         "Germany", "France", "United Kingdom", "Spain", "Italy", "Netherlands", "Poland", "Sweden", "Belgium", "Austria",
         "Switzerland", "Denmark", "Norway", "Finland", "Portugal", "Ireland", "Czech Republic", "Greece",
     }.Select((name, i) => new Named(name, Math.Round(4200 * Math.Pow(0.82, i))))];
+
+    private static readonly AxisOptions ClientLabels = new() { LabelMaxWidth = 120 };
+
+    private static readonly Named[] RevenueByClient =
+    [
+        new("Northwind Traders International", 840_000), new("Contoso", 620_000), new("Fabrikam Industrial Supplies and Services", 515_000),
+        new("Tailspin Toys", 390_000), new("Wide World Importers of Fine Goods", 270_000),
+    ];
+
+    private const string LongLabelsCode = """
+        <RioChart Items="revenueByClient" Horizontal="true" XAxis="@(new AxisOptions { LabelMaxWidth = 120 })">
+            <BarSeries Name="Revenue" XValue="c => c.Name" YValue="c => c.Value" Format="#,0 €" />
+        </RioChart>
+        """;
 
     private const string CategoryLabelsCode = """
         @* Labels that do not fit slope at 45 degrees. XAxis="@(new AxisOptions { LabelRotation = 0 })" keeps them horizontal. *@

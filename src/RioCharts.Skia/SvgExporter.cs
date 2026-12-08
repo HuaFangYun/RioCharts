@@ -150,7 +150,13 @@ internal static class SvgExporter
                         sb.Append(" transform=\"rotate(").Append(N(t.Rotation)).Append(' ').Append(N(t.At.X)).Append(' ').Append(N(t.At.Y)).Append(")\"");
                     }
 
-                    sb.Append('>').Append(Escape(t.Text)).Append("</text>");
+                    sb.Append('>').Append(Escape(t.Text));
+                    if (t.Title is not null)
+                    {
+                        sb.Append("<title>").Append(Escape(t.Title)).Append("</title>");
+                    }
+
+                    sb.Append("</text>");
                     break;
             }
         }

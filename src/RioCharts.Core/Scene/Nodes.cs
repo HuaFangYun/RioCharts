@@ -62,6 +62,9 @@ internal sealed record TextNode(string Text, PointF At, TextStyle Style, Anchor 
 
     /// <summary>Rotation in degrees around <see cref="TextNode.At"/>.</summary>
     public float Rotation { get; init; }
+
+    /// <summary>Hover text, e.g. the full label of a shortened one; SVG renders it as &lt;title&gt;.</summary>
+    public string? Title { get; init; }
 }
 
 /// <summary>A group of nodes with optional clipping and transform.</summary>

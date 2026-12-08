@@ -615,7 +615,7 @@ internal static partial class ChartLayout
     }
 
     /// <summary>Category labels as drawn: their angle, which ones show (every n-th), their text and the height of the row.</summary>
-    private readonly record struct CategoryLabelPlan(double Angle, int Every, List<string> Texts, double Height, double LineHeight);
+    private readonly record struct CategoryLabelPlan(double Angle, int Every, List<string> Texts, double Height, double LineHeight, IReadOnlyList<string> Full);
 
     /// <summary>
     /// Plans the category labels. Horizontal when every label fits under its band. Otherwise (or with
@@ -623,22 +623,24 @@ internal static partial class ChartLayout
     /// more of them; only when even those overlap is every n-th label shown. A rotation of 0 keeps them horizontal and
     /// thins them. Rotated labels are shortened with "…" to stay within a third of the chart's height and inside its left edge.
     /// </summary>
-    private static CategoryLabelPlan PlanCategoryLabels(BandScale band, double? rotation, ITextMeasurer measure, double font,
+    private static CategoryLabelPlan PlanCategoryLabels(BandScale band, double? rotation, double? maxWidth, ITextMeasurer measure, double font,
         double lineHeight, double chartHeight)
     {
-        var categories = band.Categories;
-        if (categories.Count == 0)
+        var full = band.Categories;
+        if (full.Count == 0)
         {
-            return new CategoryLabelPlan(0, 1, [], lineHeight + 6, lineHeight);
+            return new CategoryLabelPlan(0, 1, [], lineHeight + 6, lineHeight, full);
         }
 
+        // LabelMaxWidth: shorten first, then plan with the shortened labels.
+        IReadOnlyList<string> categories = maxWidth is { } cap ? [.. full.Select(c => Shorten(c, cap, measure, font))] : full;
         var step = Math.Max(1, band.Step);
         var widest = categories.Max(c => measure.Measure(c, font));
         var horizontalEvery = Math.Max(1, (int)Math.Ceiling((widest + 8) / step));
         var angle = rotation is { } r && double.IsFinite(r) ? Math.Clamp(Math.Abs(r), 0, 90) : horizontalEvery == 1 ? 0 : 45;
         if (angle == 0)
         {
-            return new CategoryLabelPlan(0, horizontalEvery, [.. categories], lineHeight + 6, lineHeight);
+            return new CategoryLabelPlan(0, horizontalEvery, [.. categories], lineHeight + 6, lineHeight, full);
         }
 
         var radians = angle * Math.PI / 180;
@@ -653,7 +655,7 @@ internal static partial class ChartLayout
         {
             // A label runs from its band's center down to the left: keep it inside the chart's left edge.
             var limit = cos > 0.01 ? Math.Min(maxLength, (band.Center(i) - 2) / cos) : maxLength;
-            var text = Shorten(categories[i], Math.Max(font, limit), measure, font);
+            var text = Shorten(full[i], Math.Max(font, Math.Min(limit, maxWidth ?? double.PositiveInfinity)), measure, font);
             texts.Add(text);
             if (i % every == 0)
             {
@@ -661,7 +663,7 @@ internal static partial class ChartLayout
             }
         }
 
-        return new CategoryLabelPlan(angle, every, texts, 4 + lineHeight * cos + longest * sin + 2, lineHeight);
+        return new CategoryLabelPlan(angle, every, texts, 4 + lineHeight * cos + longest * sin + 2, lineHeight, full);
     }
 
     private static void AddCategoryLabels(CategoryLabelPlan plan, BandScale band, double plotBottom, List<Node> output)
@@ -673,6 +675,7 @@ internal static partial class ChartLayout
                 output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)(plotBottom + 6)), new TextStyle("axis-label"), Anchor.Middle)
                 {
                     Baseline = Baseline.Top,
+                    Title = FullLabel(plan.Texts[i], plan.Full[i]),
                 });
             }
 
@@ -686,7 +689,21 @@ internal static partial class ChartLayout
             output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)y), new TextStyle("axis-label"), Anchor.End)
             {
                 Rotation = (float)-plan.Angle,
+                Title = FullLabel(plan.Texts[i], plan.Full[i]),
             });
         }
     }
+
+    /// <summary>An axis' <see cref="AxisOptions.LabelMaxWidth"/> when it is a positive number, else null.</summary>
+    private static double? LabelMaxWidth(AxisOptions axis) => axis.LabelMaxWidth is { } w && double.IsFinite(w) && w > 0 ? w : null;
+
+    /// <summary>
+    /// The width row labels (horizontal bars, range bars, heatmap rows) are shortened to: the axis'
+    /// <see cref="AxisOptions.LabelMaxWidth"/> or the chart's own limit, and never more than 60 % of the chart.
+    /// </summary>
+    private static double RowLabelWidth(AxisOptions axis, double auto, double chartWidth) =>
+        Math.Min(LabelMaxWidth(axis) ?? auto, chartWidth * 0.6);
+
+    /// <summary>The full label as hover text when the shown one was shortened, else null.</summary>
+    private static string? FullLabel(string shown, string full) => string.Equals(shown, full, StringComparison.Ordinal) ? null : full;
 }

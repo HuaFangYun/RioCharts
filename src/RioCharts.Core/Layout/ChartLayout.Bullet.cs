@@ -203,7 +203,7 @@ internal static partial class ChartLayout
                 var label = LabelOf(r, i);
                 if (showLabels && label.Length > 0)
                 {
-                    rowLabelNodes.Add(new TextNode(shown[row], new PointF((float)(plot.X - LabelGap), (float)cy), new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label" });
+                    rowLabelNodes.Add(new TextNode(shown[row], new PointF((float)(plot.X - LabelGap), (float)cy), new TextStyle("axis-label"), Anchor.End) { Class = "rio-row-label", Title = FullLabel(shown[row], labels[row]) });
                 }
 
                 var valueText = Format(v);
