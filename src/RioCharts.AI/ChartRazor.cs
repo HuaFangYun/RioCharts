@@ -18,7 +18,7 @@ public static class ChartRazor
     private static string AxisProperties(AxisOptions axis) => string.Join(", ", new[]
     {
         axis.Title is { } title ? $"Title = {Str(title)}" : null,
-        axis.Stacking != StackMode.Normal ? $"Stacking = StackMode.{axis.Stacking}" : null,
+        axis.Stacking != StackMode.None ? $"Stacking = StackMode.{axis.Stacking}" : null,
         axis.Position != AxisPosition.Auto ? $"Position = AxisPosition.{axis.Position}" : null,
         axis.Color is { } color ? $"Color = {Str(color)}" : null,
         axis.SeriesColor ? "SeriesColor = true" : null,

@@ -16,9 +16,10 @@
 
     <section>
         <h2>Stacked bars</h2>
-        <RioChart TItem="Sale" Items="Sales" Height="240" OnPointClick="(PointClickEventArgs<Sale> e) => Clicked(e.SeriesName, e.Index)" Title="Orders per quarter">
-            <BarSeries Name="Web" XValue="s => s.Quarter" YValue="s => s.Web" Stack="all" />
-            <BarSeries Name="Store" XValue="s => s.Quarter" YValue="s => s.Store" Stack="all" />
+        <RioChart TItem="Sale" Items="Sales" Height="240" OnPointClick="(PointClickEventArgs<Sale> e) => Clicked(e.SeriesName, e.Index)" Title="Orders per quarter"
+                  YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+            <BarSeries Name="Web" XValue="s => s.Quarter" YValue="s => s.Web" />
+            <BarSeries Name="Store" XValue="s => s.Quarter" YValue="s => s.Store" />
         </RioChart>
     </section>
 

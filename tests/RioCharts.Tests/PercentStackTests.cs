@@ -170,7 +170,7 @@ public class PercentStackTests
             """);
 
         Assert.Empty(parsed.Errors);
-        Assert.Equal(StackMode.Normal, parsed.Definition!.Y.Stacking);
+        Assert.Equal(StackMode.None, parsed.Definition!.Y.Stacking);
         Assert.Equal(StackMode.Percent, parsed.Definition.YAxes[0].Stacking);
     }
 

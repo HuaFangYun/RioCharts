@@ -130,7 +130,7 @@ internal static partial class AgentGuide
 
             if (type.IsEnum)
             {
-                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.GetCustomAttribute<ObsoleteAttribute>() is null))
                 {
                     members.Add(new RefMember(field.Name, "", "", Summary(field) ?? "", [], "", null));
                 }
@@ -181,7 +181,7 @@ internal static partial class AgentGuide
         private static string[] EnumValues(Type type)
         {
             type = Nullable.GetUnderlyingType(type) ?? type;
-            return type.IsEnum ? type.GetEnumNames() : [];
+            return type.IsEnum ? [.. type.GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.GetCustomAttribute<ObsoleteAttribute>() is null).Select(f => f.Name)] : [];
         }
 
         /// <summary>

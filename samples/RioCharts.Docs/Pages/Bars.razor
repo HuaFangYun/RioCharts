@@ -19,12 +19,19 @@
 </Example>
 
 <Example Title="Stacked bars with data labels" Code="@StackedCode">
-    <Description><p>Same <code>Stack</code> name, same slot. Labels show inside segments that are big enough.</p></Description>
+    <Description>
+        <p>
+            <code>Stacking = StackMode.Stacked</code> on the y axis stacks its bar series, and its line and area series among
+            themselves; the top of a stack is the total. Labels show inside segments that are big enough. For several stacks side
+            by side, e.g. this year and last year each split by product, give the series a <code>Stack</code> name: series with
+            the same name share a stack. In JSON definitions: <code>"y": { "stacking": "stacked" }</code> or the type <code>"stackedBar"</code>.
+        </p>
+    </Description>
     <ChildContent>
-        <RioChart TItem="Monthly" Title="Revenue per product group" YAxis="KiloEuros">
-            <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
-            <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
-            <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+        <RioChart TItem="Monthly" Title="Revenue per product group" YAxis="StackedKiloEuros">
+            <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" DataLabels="true" Format="0 k€" />
         </RioChart>
     </ChildContent>
 </Example>
@@ -33,7 +40,7 @@
     <Description>
         <p>
             <code>Stacking = StackMode.Percent</code> on the y axis stacks its bar, line and area series to 100 %, so each
-            month shows the product groups' shares. Series without a <code>Stack</code> name are stacked together. The tooltip
+            month shows the product groups' shares; <code>Stack</code> names split it into several stacks as above. The tooltip
             shows the value and its share; hide a series in the legend and the others fill its share. In JSON definitions:
             <code>"y": { "stacking": "percent" }</code> or the type <code>"stackedBar100"</code>.
         </p>
@@ -214,6 +221,7 @@
 @code {
     private static readonly AxisOptions OrdersAxis = new() { Title = "Orders per day" };
     private static readonly AxisOptions KiloEuros = new() { Title = "k€" };
+    private static readonly AxisOptions StackedKiloEuros = KiloEuros with { Stacking = StackMode.Stacked };
     private static readonly AxisOptions PercentAxis = new() { Stacking = StackMode.Percent };
     private static readonly TooltipOptions _single = new() { Shared = false };
     private int _quarters = 1;
@@ -252,9 +260,11 @@
         """;
 
     private const string StackedCode = """
-        <BarSeries Items="mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
-        <BarSeries Items="mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
-        <BarSeries Items="mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+        <RioChart TItem="Monthly" YAxis="@(new AxisOptions { Title = "k€", Stacking = StackMode.Stacked })">
+            <BarSeries Items="mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" DataLabels="true" Format="0 k€" />
+        </RioChart>
         """;
 
     private const string PercentCode = """

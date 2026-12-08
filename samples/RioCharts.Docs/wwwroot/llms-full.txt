@@ -64,8 +64,8 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 | To show | Component | Key parameters |
 | --- | --- | --- |
 | Change over time, trends | `LineSeries` | `XValue`, `YValue`, `Curve` |
-| Volume over time, parts of a total over time | `AreaSeries` | `Stack` to stack |
-| Compare categories | `BarSeries` | `Aggregate`, `Stack`, `Horizontal="true"` on the chart |
+| Volume over time, parts of a total over time | `AreaSeries` | `YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })"` on the chart to stack |
+| Compare categories | `BarSeries` | `Aggregate`, `Horizontal="true"` on the chart; stacked: `Stacking = StackMode.Stacked` on the y axis, `Stack` names for several stacks side by side |
 | Shares per x value (100 % stacked) | `BarSeries`, `AreaSeries` | `YAxis="@(new AxisOptions { Stacking = StackMode.Percent })"` on the chart |
 | Min to max band | `RangeAreaSeries` | `LowValue`, `YValue` |
 | Relation between two numbers | `ScatterSeries` | `XValue` and `YValue` numeric, `TrendLine` |
@@ -143,10 +143,10 @@ Raw items in, one bar per category: Aggregate sums the items with the same x. Ca
 Series with the same Stack value stack on each other.
 
 ```razor
-<RioChart Items="sales" Title="Sales per month, k€">
-    <BarSeries Name="Shoes" XValue="s => s.Month" YValue="s => s.Shoes" Stack="total" />
-    <BarSeries Name="Clothing" XValue="s => s.Month" YValue="s => s.Clothing" Stack="total" />
-    <BarSeries Name="Gear" XValue="s => s.Month" YValue="s => s.Gear" Stack="total" />
+<RioChart Items="sales" Title="Sales per month, k€" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+    <BarSeries Name="Shoes" XValue="s => s.Month" YValue="s => s.Shoes" />
+    <BarSeries Name="Clothing" XValue="s => s.Month" YValue="s => s.Clothing" />
+    <BarSeries Name="Gear" XValue="s => s.Month" YValue="s => s.Gear" />
 </RioChart>
 
 @code {
@@ -413,7 +413,7 @@ Every series component below takes these, plus its own.
 - `ColorBands`: `IReadOnlyList<ColorBand>?` — Colors by value, e.g. `[new() { Above = 120, Color = "--rio-negative" }]`: a line or area changes color where it crosses into a band, a bar, scatter point or heatmap cell takes the color of the band its value is in. Later bands win where they overlap; `SeriesBase.ColorValue` wins over bands.
 - `ZIndex`: `int?` — Draw order override (default: areas, then bars, then lines).
 - `YAxisId`: `string?` — Id of the vertical axis to use (see `RioChart.YAxes`). Default: the primary axis.
-- `Stack`: `string?` — Stack group: series of the same type with the same stack name are stacked.
+- `Stack`: `string?` — Stack name, for several stacks side by side when the axis stacks (`Stacking` on `AxisOptions`): series with the same name share a stack. Without a name, the series on the axis share one stack.
 - `DataLabels`: `bool?` — Show values on the chart. Default: off, except for pie, donut and radial bar.
 - `Format`: `string?` — .NET format string for values in tooltips, data labels and the screen reader text, e.g. "0.0". Default: the format of the series' axis (its `Format` or `LabelFormatter`), else automatic. It does not change the axis labels: set the same format on the axis once, and leave it off the series.
 - `TooltipValue`: `Func<TooltipPoint<TItem>, string?>?` — Text for this series' value in the tooltip, e.g. `p => $"{p.Y:0} ms"` or `p => $"{p.Y:0} ms (target {p.Item!.Target} ms)"`; null keeps the default (`SeriesBase.Format`). Runs once per layout for the points that can be hovered, not on pointer moves.
@@ -748,7 +748,7 @@ Settings for one axis: title, range, scale, label format and grid lines.
 - `LabelRotation`: `double?` — Angle of category labels on the x axis, in degrees from 0 to 90; they slope down to the left. Null (the default): horizontal when every label fits, otherwise 45 degrees. 0 keeps them horizontal and shows every n-th label when they do not all fit. Rotated labels still thin out when even they overlap.
 - `LabelMaxWidth`: `double?` — Widest a category label may be, in pixels; longer labels are shortened with "…" and show in full on hover. Applies to the axis that has the category labels: x for columns and horizontal bars (their rows), y for range bars and heatmap rows. Null (the default): the chart's own limit (45 % of the width for horizontal bar rows, 35 % for range bars, none for columns, which thin out instead). Row labels never take more than 60 % of the chart's width.
 - `Position`: `AxisPosition` — Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.
-- `Stacking`: `StackMode` — How stacked series on a vertical axis add up. Percent: each stack fills the axis (0–100 %), so the series show their share per x value; line, area and bar series without a stack name are stacked together.
+- `Stacking`: `StackMode` — Whether the line, area and bar series on a vertical axis stack. Stacked: values add up, the top of a stack is the total. Percent: each stack fills the axis (0–100 %), so the series show their share per x value. Bars stack with bars, lines and areas with lines and areas; give series a `Stack` name to make several stacks side by side.
 
 #### `LegendOptions` (record, RioCharts.Core)
 
@@ -1206,10 +1206,11 @@ Side of a vertical axis.
 
 #### `StackMode` (enum, RioCharts.Core)
 
-How stacked series add up on their axis.
+Whether and how the line, area and bar series on a vertical axis stack.
 
-- `Normal` — Values stack on each other: the top of a stack is the total.
+- `None` — Not stacked: each series is drawn with its own values.
 - `Percent` — Each stack fills the axis (100 %): the series show their share of the total per x value.
+- `Stacked` — Values stack on each other: the top of a stack is the total.
 
 #### `LegendMode` (enum, RioCharts.Core)
 

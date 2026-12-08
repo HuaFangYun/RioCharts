@@ -1626,3 +1626,13 @@ or `donut` resolve; bars over time count as Columns under "Change over time" and
   is set, which wins).
 - Null x: `SeriesData.FromItems` leaves out items with a null x, as `FromGroups` and numeric and time x
   already did; up to 1.0.146 a null category became an empty-label category without an aggregate.
+
+## Stacking on the axis (#127)
+
+Design.md has named stacking groups on the series. Since 1.0.x the axis says whether its series stack
+(`AxisOptions.Stacking`: `None`, `Stacked`, `Percent`), and a `Stack` name only splits an axis' series into several stacks
+side by side. One switch is what most charts need, and it matches how ApexCharts, Chart.js and Vega-Lite set it up.
+
+For 1.x compatibility, `StackMode.Normal` stays as an obsolete alias of `None`, and series that share a `Stack` name still
+stack on an axis without stacking. Planned for 2.0: remove `Normal`; on a `None` axis, `Stack` names do nothing (with a
+warning).

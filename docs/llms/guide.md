@@ -64,8 +64,8 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 | To show | Component | Key parameters |
 | --- | --- | --- |
 | Change over time, trends | `LineSeries` | `XValue`, `YValue`, `Curve` |
-| Volume over time, parts of a total over time | `AreaSeries` | `Stack` to stack |
-| Compare categories | `BarSeries` | `Aggregate`, `Stack`, `Horizontal="true"` on the chart |
+| Volume over time, parts of a total over time | `AreaSeries` | `YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })"` on the chart to stack |
+| Compare categories | `BarSeries` | `Aggregate`, `Horizontal="true"` on the chart; stacked: `Stacking = StackMode.Stacked` on the y axis, `Stack` names for several stacks side by side |
 | Shares per x value (100 % stacked) | `BarSeries`, `AreaSeries` | `YAxis="@(new AxisOptions { Stacking = StackMode.Percent })"` on the chart |
 | Min to max band | `RangeAreaSeries` | `LowValue`, `YValue` |
 | Relation between two numbers | `ScatterSeries` | `XValue` and `YValue` numeric, `TrendLine` |

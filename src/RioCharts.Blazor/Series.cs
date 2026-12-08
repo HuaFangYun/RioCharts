@@ -105,7 +105,10 @@ public abstract class SeriesBase<TItem> : ComponentBase, ISeriesSource, IDisposa
     /// <summary>Id of the vertical axis to use (see <c>RioChart.YAxes</c>). Default: the primary axis.</summary>
     [Parameter] public string? YAxisId { get; set; }
 
-    /// <summary>Stack group: series of the same type with the same stack name are stacked.</summary>
+    /// <summary>
+    /// Stack name, for several stacks side by side when the axis stacks (<c>Stacking</c> on <c>AxisOptions</c>): series with the
+    /// same name share a stack. Without a name, the series on the axis share one stack.
+    /// </summary>
     [Parameter] public string? Stack { get; set; }
 
     /// <summary>Show values on the chart. Default: off, except for pie, donut and radial bar.</summary>

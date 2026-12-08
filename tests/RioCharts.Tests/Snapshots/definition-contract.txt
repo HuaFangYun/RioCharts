@@ -309,15 +309,20 @@ word axis.scale linear
 word axis.scale log
 word axis.scale time
 word axis.stacking 100 -> percent
-word axis.stacking absolute -> normal
+word axis.stacking absolute -> stacked
 word axis.stacking expand -> percent
+word axis.stacking none -> none
 word axis.stacking normal -> normal
 word axis.stacking normalize -> percent
 word axis.stacking normalized -> percent
+word axis.stacking off -> none
 word axis.stacking percent -> percent
 word axis.stacking percentage -> percent
 word axis.stacking relative -> percent
-word axis.stacking stacked -> normal
+word axis.stacking stack -> stacked
+word axis.stacking stacked -> stacked
+word axis.stacking value -> stacked
+word axis.stacking values -> stacked
 word hideEmptySeries noData
 word hideEmptySeries noDataOrZero
 word hideEmptySeries none

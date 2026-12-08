@@ -159,10 +159,10 @@
 <Example Title="Stacked areas" Code="@StackedCode">
     <Description><p>Series with the same <code>Stack</code> name are stacked: sessions by channel add up to the total. Hide one in the legend and the stack closes up.</p></Description>
     <ChildContent>
-        <RioChart TItem="Reading" Height="240" YAxis="Sessions">
-            <AreaSeries Items="Search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
-            <AreaSeries Items="Social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
-            <AreaSeries Items="Email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
+        <RioChart TItem="Reading" Height="240" YAxis="StackedSessions">
+            <AreaSeries Items="Search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+            <AreaSeries Items="Social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+            <AreaSeries Items="Email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
     </ChildContent>
 </Example>
@@ -214,6 +214,7 @@
     private static readonly AxisOptions StockAxis = new() { Title = "Items" };
     private static readonly AxisOptions Euros = new() { Title = "€ per 15 min" };
     private static readonly AxisOptions Sessions = new() { Title = "Sessions per 15 min" };
+    private static readonly AxisOptions StackedSessions = Sessions with { Stacking = StackMode.Stacked };
     private static readonly AxisOptions RevenueAxis = new() { Title = "Revenue per day" };
     private static readonly List<Reading> _empty = [];
     private static readonly List<Reading> _one = [new(Start, 120)];
@@ -291,10 +292,10 @@
         """;
 
     private const string StackedCode = """
-        <RioChart TItem="Reading" YAxis="@(new AxisOptions { Title = "Sessions per 15 min" })">
-            <AreaSeries Items="search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" />
-            <AreaSeries Items="social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" />
-            <AreaSeries Items="email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" />
+        <RioChart TItem="Reading" YAxis="@(new AxisOptions { Title = "Sessions per 15 min", Stacking = StackMode.Stacked })">
+            <AreaSeries Items="search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" />
+            <AreaSeries Items="social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" />
+            <AreaSeries Items="email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" />
         </RioChart>
         """;
 
