@@ -150,9 +150,9 @@
                 <LineSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
                 <LineSeries Items="AppSessions" Name="App" XValue="r => r.Time" YValue="r => r.Value" />
             </RioChart>
-            <RioChart TItem="Reading" Title="Sessions, total" YAxis="@(_defaults.YAxis! with { Title = "Total" })">
-                <AreaSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" Stack="all" />
-                <AreaSeries Items="AppSessions" Name="App" XValue="r => r.Time" YValue="r => r.Value" Stack="all" />
+            <RioChart TItem="Reading" Title="Sessions, total" YAxis="@(_defaults.YAxis! with { Title = "Total", Stacking = StackMode.Stacked })">
+                <AreaSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+                <AreaSeries Items="AppSessions" Name="App" XValue="r => r.Time" YValue="r => r.Value" />
             </RioChart>
         </CascadingValue>
     </ChildContent>

@@ -407,7 +407,8 @@ public static class ChartDefinitionJson
 
     private static readonly Dictionary<string, string> Stackings = new(StringComparer.Ordinal)
     {
-        ["normal"] = "normal", ["stacked"] = "normal", ["absolute"] = "normal", ["percent"] = "percent", ["percentage"] = "percent",
+        ["none"] = "none", ["off"] = "none", ["normal"] = "normal",
+        ["stacked"] = "stacked", ["stack"] = "stacked", ["absolute"] = "stacked", ["value"] = "stacked", ["values"] = "stacked", ["percent"] = "percent", ["percentage"] = "percent",
         ["100"] = "percent", ["normalize"] = "percent", ["normalized"] = "percent", ["expand"] = "percent", ["relative"] = "percent",
     };
 

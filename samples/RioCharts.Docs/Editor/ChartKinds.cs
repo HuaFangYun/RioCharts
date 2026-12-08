@@ -139,20 +139,20 @@ public static class ChartKinds
              Value("Value", "How high the area reaches."),
              SplitBy("An area for each", "One area per value of this field.")],
             ["titles", "axis", "look", "legend", "lines"],
-            (c, s, d) => s.Type == SeriesType.Area && s.Stack is null),
+            (c, s, d) => s.Type == SeriesType.Area && !IsStacked(c, s)),
         new("stacked-area", "trend", "Stacked area", "area",
             [new("x", "Time", "Along the bottom. Group the rows per hour, day or month.", AnyX, SlotPart.TimeBucket),
              Value("Value", "Each area's height; the areas add up to the total."),
              new("groupBy", "Stack an area for each", "The parts that add up, e.g. per sales channel.", Text)],
             ["titles", "axis", "look", "legend", "lines"],
-            (c, s, d) => s.Type == SeriesType.Area && s.Stack is not null,
-            (c, s) => s["stack"] = "stack"),
+            (c, s, d) => s.Type == SeriesType.Area && IsStacked(c, s),
+            (c, s) => SetStacking(c, "stacked")),
         new("columns-time", "trend", "Columns", "bar",
             [new("x", "Time", "One column per period: group the rows per day, week or month.", Time, SlotPart.TimeBucket),
              Value("Column height", "Rows in the same period are combined."),
              SplitBy("Split by", "Columns in a different color for each value.")],
             ["titles", "axis", "legend", "lines"],
-            (c, s, d) => s.Type == SeriesType.Bar && !c.Horizontal && s.Stack is null),
+            (c, s, d) => s.Type == SeriesType.Bar && !c.Horizontal && !IsStacked(c, s)),
         new("calendar", "trend", "Calendar", "calendar",
             [new("x", "Day", "One square per day, laid out like a calendar.", Time),
              new("y", "Color by", "How dark each day is; leave empty to count the rows per day.", Number, SlotPart.Aggregate, Required: false)],
@@ -165,7 +165,7 @@ public static class ChartKinds
              Value("Bar height", "Rows with the same category are combined."),
              SplitBy("Split by", "Bars in a different color for each value, side by side.")],
             ["titles", "sort", "axis", "legend", "lines"],
-            (c, s, d) => s.Type == SeriesType.Bar && !c.Horizontal && s.Stack is null),
+            (c, s, d) => s.Type == SeriesType.Bar && !c.Horizontal && !IsStacked(c, s)),
         new("horizontal-bars", "compare", "Horizontal bars", "bar",
             [new("x", "Categories", "One bar for each value, listed down the side. Good for long names and rankings.", Category, SlotPart.TimeBucket),
              Value("Bar length", "Rows with the same category are combined."),
@@ -178,15 +178,15 @@ public static class ChartKinds
              Value("Bar height", "Each part's size; the parts add up to the bar."),
              new("groupBy", "Stack by", "The parts of each bar, e.g. per sales channel.", Text)],
             ["titles", "sort", "axis", "legend", "lines"],
-            (c, s, d) => s.Type == SeriesType.Bar && s.Stack is not null && c.Y.Stacking != StackMode.Percent,
-            (c, s) => s["stack"] = "stack"),
+            (c, s, d) => s.Type == SeriesType.Bar && IsStacked(c, s) && c.Y.Stacking != StackMode.Percent,
+            (c, s) => SetStacking(c, "stacked")),
         new("percent-bars", "compare", "100 % bars", "bar",
             [new("x", "Categories", "One bar for each value, each filled to 100 %.", Category, SlotPart.TimeBucket),
              Value("Share of", "Each part's share of its bar."),
              new("groupBy", "Stack by", "The parts of each bar.", Text)],
             ["titles", "sort", "legend"],
             (c, s, d) => s.Type == SeriesType.Bar && c.Y.Stacking == StackMode.Percent,
-            (c, s) => { s["stack"] = "stack"; ((JsonObject)(c["y"] ??= new JsonObject()))["stacking"] = "percent"; }),
+            (c, s) => SetStacking(c, "percent")),
         new("dumbbell", "compare", "Before and after", "dumbbell",
             [new("x", "Categories", "One row for each value.", Names),
              new("from", "Before", "The first value, drawn as a hollow dot.", Number),
@@ -298,6 +298,11 @@ public static class ChartKinds
             ["titles", "scale"],
             (c, s, d) => s.Type == SeriesType.Bullet),
     ];
+
+    // Stacked on the axis, or (the 1.0 way) by a stack name.
+    private static bool IsStacked(ChartDefinition c, SeriesOptions s) => s.Stack is not null || c.Y.Stacking != StackMode.None;
+
+    private static void SetStacking(JsonObject c, string stacking) => ((JsonObject)(c["y"] ??= new JsonObject()))["stacking"] = stacking;
 
     /// <summary>Every property a kind's Apply sets; switching kind removes them first.</summary>
     private static readonly (OptionScope Scope, string Property)[] Variants =

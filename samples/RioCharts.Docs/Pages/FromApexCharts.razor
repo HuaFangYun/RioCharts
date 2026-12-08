@@ -42,7 +42,7 @@
     <tr><td>X and y axis options, several y axes</td><td><code>XAxis</code>, <code>YAxis</code> and <code>YAxes</code> (<code>AxisOptions</code>), and <code>YAxisId</code> on the series.</td></tr>
     <tr><td>Annotations in the options</td><td>Child components: <code>ReferenceLine</code>, <code>ReferenceBand</code>, <code>PointAnnotation</code>, <code>Callout</code>; a reference line can be dragged (<code>@@bind-Value</code>).</td></tr>
     <tr><td>Curve in the stroke options</td><td><code>Curve="CurveType.Monotone"</code> (or <code>Step</code>) on the series.</td></tr>
-    <tr><td>Stacking in the chart options</td><td><code>Stack="name"</code> on each series to stack; <code>Stacking = StackMode.Percent</code> on the y axis for 100 % stacked.</td></tr>
+    <tr><td>Stacking in the chart options</td><td><code>Stacking = StackMode.Stacked</code> on the y axis (<code>StackMode.Percent</code> for 100 % stacked); a <code>Stack</code> name on series for several stacks side by side.</td></tr>
     <tr><td><code>ApexChartOptions</code> plus the series, built in code</td><td>A <a href="definitions">chart definition</a> (<code>ChartDefinition</code>): the whole chart in one object, series and their fields included, passed as <code>&lt;RioChart Definition&gt;</code>. Its parts are options: <code>AxisOptions</code>, <code>SeriesOptions</code>, <code>LegendOptions</code>, <code>TooltipOptions</code>.</td></tr>
     <tr><td>Tooltip options, custom tooltip</td><td><code>Tooltip</code> (<code>TooltipOptions</code>), <code>TooltipValue</code> per series, or a <code>TooltipTemplate</code> with your own Razor.</td></tr>
     <tr><td>Chart group (synced charts)</td><td><code>Group="name"</code>: shared crosshair and zoom, and the plots line up.</td></tr>

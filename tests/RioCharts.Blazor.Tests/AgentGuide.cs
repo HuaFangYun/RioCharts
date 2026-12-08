@@ -281,7 +281,7 @@ internal static partial class AgentGuide
             if (type.IsEnum)
             {
                 var flags = type.GetCustomAttribute<FlagsAttribute>() is not null;
-                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static))
+                foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Static).Where(f => f.GetCustomAttribute<ObsoleteAttribute>() is null))
                 {
                     _sb.Append("- `").Append(field.Name).Append('`');
                     if (Summary(field) is { Length: > 0 } s)

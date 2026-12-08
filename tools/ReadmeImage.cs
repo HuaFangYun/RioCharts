@@ -38,11 +38,12 @@ string[] quarters = ["Q1", "Q2", "Q3", "Q4"];
 var orders = (new ChartDefinition
 {
     Title = "Orders per quarter",
+    Y = new AxisOptions { Stacking = StackMode.Stacked },
     Series =
     [
-        new SeriesOptions { Id = "shop", Name = "Web shop", Type = SeriesType.Bar, Stack = "o" },
-        new SeriesOptions { Id = "store", Name = "Stores", Type = SeriesType.Bar, Stack = "o" },
-        new SeriesOptions { Id = "market", Name = "Marketplaces", Type = SeriesType.Bar, Stack = "o" },
+        new SeriesOptions { Id = "shop", Name = "Web shop", Type = SeriesType.Bar },
+        new SeriesOptions { Id = "store", Name = "Stores", Type = SeriesType.Bar },
+        new SeriesOptions { Id = "market", Name = "Marketplaces", Type = SeriesType.Bar },
     ],
 }, new Dictionary<string, SeriesData>
 {

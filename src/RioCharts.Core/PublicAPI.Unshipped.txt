@@ -1,3 +1,5 @@
 #nullable enable
 RioCharts.Core.AxisOptions.LabelMaxWidth.get -> double?
 RioCharts.Core.AxisOptions.LabelMaxWidth.init -> void
+RioCharts.Core.StackMode.None = 0 -> RioCharts.Core.StackMode
+RioCharts.Core.StackMode.Stacked = 2 -> RioCharts.Core.StackMode

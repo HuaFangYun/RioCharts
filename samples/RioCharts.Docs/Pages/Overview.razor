@@ -80,10 +80,10 @@
                 <span class="tile-label">Areas <span aria-hidden="true">→</span></span>
             </a>
             <a class="tile" href="bars">
-                <RioChart TItem="Monthly" Height="170" Legend="NoLegend" Tooltip="NoTooltip">
-                    <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" />
-                    <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" />
-                    <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" />
+                <RioChart TItem="Monthly" Height="170" Legend="NoLegend" Tooltip="NoTooltip" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+                    <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" />
+                    <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" />
+                    <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" />
                 </RioChart>
                 <span class="tile-label">Stacked bars <span aria-hidden="true">→</span></span>
             </a>

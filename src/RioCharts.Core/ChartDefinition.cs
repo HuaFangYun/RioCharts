@@ -198,11 +198,12 @@ public sealed record AxisOptions
     public AxisPosition Position { get; init; } = AxisPosition.Auto;
 
     /// <summary>
-    /// How stacked series on a vertical axis add up. Percent: each stack fills the axis (0–100 %), so the series show
-    /// their share per x value; line, area and bar series without a stack name are stacked together.
+    /// Whether the line, area and bar series on a vertical axis stack. Stacked: values add up, the top of a stack is the
+    /// total. Percent: each stack fills the axis (0–100 %), so the series show their share per x value. Bars stack with
+    /// bars, lines and areas with lines and areas; give series a <c>Stack</c> name to make several stacks side by side.
     /// </summary>
-    [Description("Vertical axes: normal, or percent to stack the line, area and bar series on the axis to 100 % (each series' share per x value). Series without a stack name are stacked together.")]
-    public StackMode Stacking { get; init; } = StackMode.Normal;
+    [Description("Vertical axes: none, stacked (values add up) or percent (each stack fills the axis, 0–100 %). Stacks the line, area and bar series on the axis; series with different stack names make separate stacks.")]
+    public StackMode Stacking { get; init; } = StackMode.None;
 }
 
 /// <summary>Legend settings: when to show it and where.</summary>
@@ -320,8 +321,11 @@ public sealed record SeriesOptions
     [Description("Id of the vertical axis this series uses. Null uses the primary axis.")]
     public string? YAxisId { get; init; }
 
-    /// <summary>Stack group name. Series of the same type with the same stack name (and axis) are stacked on top of each other.</summary>
-    [Description("Stack group name. Series of the same type with the same stack name (and axis) are stacked on top of each other.")]
+    /// <summary>
+    /// Stack name, for several stacks side by side on an axis that stacks (<see cref="AxisOptions.Stacking"/>): series with
+    /// the same name share a stack. Without a name, the series on the axis share one stack.
+    /// </summary>
+    [Description("Stack name, for several stacks side by side on an axis with stacking: series with the same name share a stack. Without a name the series on the axis share one stack.")]
     public string? Stack { get; init; }
 
     /// <summary>Show values on the chart. Null uses the default: on for pie, donut and radial bar, off otherwise.</summary>
@@ -933,15 +937,26 @@ public enum FilterOp
     Contains,
 }
 
-/// <summary>How stacked series add up on their axis.</summary>
+/// <summary>Whether and how the line, area and bar series on a vertical axis stack.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<StackMode>))]
 public enum StackMode
 {
-    /// <summary>Values stack on each other: the top of a stack is the total.</summary>
-    Normal,
+    /// <summary>Not stacked: each series is drawn with its own values.</summary>
+    None = 0,
+
+    /// <summary>
+    /// Replaced by <see cref="None"/> and <see cref="Stacked"/>. Until 2.0, series that share a <c>Stack</c> name still stack
+    /// on an axis left at this value.
+    /// </summary>
+    [Obsolete("Use StackMode.Stacked on the axis to stack its series, or StackMode.None for no stacking.")]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    Normal = 0,
 
     /// <summary>Each stack fills the axis (100 %): the series show their share of the total per x value.</summary>
-    Percent,
+    Percent = 1,
+
+    /// <summary>Values stack on each other: the top of a stack is the total.</summary>
+    Stacked = 2,
 }
 
 /// <summary>Time interval that rows are grouped into before aggregating.</summary>

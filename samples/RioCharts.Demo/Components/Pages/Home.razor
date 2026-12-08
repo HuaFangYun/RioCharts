@@ -135,20 +135,20 @@
 
         <section>
             <h2>Stacked bars with data labels</h2>
-            <RioChart TItem="CategoryMix" Title="Revenue per month" YAxis="_keur">
-                <BarSeries Items="_mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="revenue" DataLabels="true" />
-                <BarSeries Items="_mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="revenue" DataLabels="true" />
-                <BarSeries Items="_mix" Name="Camping" XValue="m => m.Month" YValue="m => m.Camping" Stack="revenue" DataLabels="true" />
+            <RioChart TItem="CategoryMix" Title="Revenue per month" YAxis="_stackedKeur">
+                <BarSeries Items="_mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" DataLabels="true" />
+                <BarSeries Items="_mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" DataLabels="true" />
+                <BarSeries Items="_mix" Name="Camping" XValue="m => m.Month" YValue="m => m.Camping" DataLabels="true" />
             </RioChart>
             <p class="note">Labels show inside segments that are big enough. Toggle a series and the stack closes up.</p>
         </section>
 
         <section>
             <h2>Stacked areas</h2>
-            <RioChart TItem="Reading" YAxis="_sessionsAxis">
-                <AreaSeries Items="_organic" Name="Organic search" XValue="r => r.Time" YValue="r => r.Value" Stack="traffic" Curve="CurveType.Monotone" />
-                <AreaSeries Items="_ads" Name="Ads" XValue="r => r.Time" YValue="r => r.Value" Stack="traffic" Curve="CurveType.Monotone" />
-                <AreaSeries Items="_email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Stack="traffic" Curve="CurveType.Monotone" />
+            <RioChart TItem="Reading" YAxis="_stackedSessions">
+                <AreaSeries Items="_organic" Name="Organic search" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+                <AreaSeries Items="_ads" Name="Ads" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+                <AreaSeries Items="_email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
             </RioChart>
             <p class="note">Sessions per hour by traffic source.</p>
         </section>
@@ -398,9 +398,10 @@
     public void Dispose() => _liveTimer?.Dispose();
 
     private readonly AxisOptions _sessionsAxis = new() { Title = "Sessions" };
+    private readonly AxisOptions _stackedSessions = new() { Title = "Sessions", Stacking = StackMode.Stacked };
     private readonly AxisOptions _ordersAxis = new() { Title = "Orders" };
     private readonly AxisOptions _eur = new() { Title = "€" };
-    private readonly AxisOptions _keur = new() { Title = "k€" };
+    private readonly AxisOptions _stackedKeur = new() { Title = "k€", Stacking = StackMode.Stacked };
     private readonly AxisOptions _ms = new() { Title = "ms" };
     private readonly IReadOnlyList<AxisOptions> _ordersAxes = [new() { Id = "orders", Title = "Orders" }];
     private readonly AxisOptions _conversionAxis = new() { Title = "Conversion", SeriesColor = true };

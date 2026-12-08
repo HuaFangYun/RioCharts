@@ -12,6 +12,19 @@ the public API or saved chart definitions; breaking changes from earlier preview
   range bars and heatmap rows. Without it, horizontal bar rows keep their limit of 45 % of the chart's width. Like
   ApexCharts' `MaxWidth` on axis labels (#126).
 - A category label shortened with "…" shows its full text on hover (an SVG `<title>`), on every axis and in bullet charts.
+- `StackMode.Stacked` on an axis (`"y": { "stacking": "stacked" }` in JSON definitions) stacks its line, area and bar series
+  without `Stack` names, the way `StackMode.Percent` already did. `Stack` names are now only needed for several stacks side
+  by side. `StackMode.None` is the default (#127).
+
+### Deprecated
+
+- `StackMode.Normal`: use `StackMode.None`, the same value, or `StackMode.Stacked`. Until 2.0, series that share a `Stack`
+  name still stack on an axis without stacking, so existing charts look the same.
+
+### Changed
+
+- `"stacking": "stacked"` (and `"absolute"`) in a JSON definition now means `StackMode.Stacked`, so series without a
+  `stack` name stack too. Before, the words meant the default, and only named series stacked.
 
 ## 1.0.159 (2026-12-07)
 

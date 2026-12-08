@@ -31,10 +31,10 @@
         <span class="tile-label">Area <span aria-hidden="true">→</span></span>
     </a>
     <a class="tile" href="lines-and-areas#stacked-areas" data-family="time part">
-        <RioChart TItem="Reading" Height="170" Legend="NoLegend">
-            <AreaSeries Items="Search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
-            <AreaSeries Items="Social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
-            <AreaSeries Items="Email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Stack="channels" Curve="CurveType.Monotone" />
+        <RioChart TItem="Reading" Height="170" Legend="NoLegend" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+            <AreaSeries Items="Search" Name="Search" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+            <AreaSeries Items="Social" Name="Social" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+            <AreaSeries Items="Email" Name="Email" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
         </RioChart>
         <span class="tile-label">Stacked area <span aria-hidden="true">→</span></span>
     </a>
@@ -53,10 +53,10 @@
         <span class="tile-label">Grouped bars <span aria-hidden="true">→</span></span>
     </a>
     <a class="tile" href="bars#stacked-bars-with-data-labels" data-family="compare part">
-        <RioChart TItem="Monthly" Items="Mix" Height="170" Legend="NoLegend">
-            <BarSeries Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" />
-            <BarSeries Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" />
-            <BarSeries Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" />
+        <RioChart TItem="Monthly" Items="Mix" Height="170" Legend="NoLegend" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+            <BarSeries Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" />
+            <BarSeries Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" />
+            <BarSeries Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" />
         </RioChart>
         <span class="tile-label">Stacked bars <span aria-hidden="true">→</span></span>
     </a>

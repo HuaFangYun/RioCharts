@@ -1092,21 +1092,23 @@ internal static partial class ChartLayout
 
     /// <summary>
     /// The stack a series is in (see <see cref="Resolved.StackGroup"/>). Range areas, box plots, candlesticks and waterfalls are
-    /// never stacked; on a percent axis, lines, areas and bars without a stack name share one.
+    /// never stacked; on a stacked or percent axis, lines, areas and bars without a stack name share one. On an axis without
+    /// stacking, series that share a stack name still stack (the 1.0 way, until 2.0).
     /// </summary>
     private static string? StackGroupOf(Resolved r, int index, List<string> warnings)
     {
-        var percent = r.Axis.Spec.Stacking == StackMode.Percent;
+        var stacking = r.Axis.Spec.Stacking is StackMode.Stacked or StackMode.Percent;
         var named = r.Spec.Stack is { Length: > 0 } stack ? stack : null;
         if (r.Spec.Type is SeriesType.Line or SeriesType.Area or SeriesType.Bar)
         {
-            return named ?? (percent ? "" : null);
+            return named ?? (stacking ? "" : null);
         }
 
         var stackable = r.Spec.Type is not (SeriesType.RangeArea or SeriesType.Dumbbell or SeriesType.BoxPlot or SeriesType.Candlestick or SeriesType.Waterfall or SeriesType.Histogram);
-        if (percent && (named is null || !stackable) && r.Spec.Type is SeriesType.Scatter or SeriesType.RangeArea or SeriesType.Dumbbell or SeriesType.BoxPlot or SeriesType.Candlestick or SeriesType.Waterfall or SeriesType.Histogram)
+        if (stacking && (named is null || !stackable) && r.Spec.Type is SeriesType.Scatter or SeriesType.RangeArea or SeriesType.Dumbbell or SeriesType.BoxPlot or SeriesType.Candlestick or SeriesType.Waterfall or SeriesType.Histogram)
         {
-            warnings.Add($"series[{index}]: a percent axis stacks line, area and bar series; this {r.Spec.Type} series is drawn with its own values.");
+            var kind = r.Axis.Spec.Stacking == StackMode.Percent ? "a percent axis" : "a stacked axis";
+            warnings.Add($"series[{index}]: {kind} stacks line, area and bar series; this {r.Spec.Type} series is drawn with its own values.");
         }
 
         return stackable ? named : null;

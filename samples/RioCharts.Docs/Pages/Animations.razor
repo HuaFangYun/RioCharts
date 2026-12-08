@@ -16,10 +16,10 @@
             <button type="button" @onclick="() => _replay++">Replay</button>
         </div>
         <div class="row" @key="_replay">
-            <RioChart TItem="Monthly" Title="Revenue per product group" Height="240" Animation="ChartAnimation.Entry">
-                <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
-                <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
-                <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+            <RioChart TItem="Monthly" Title="Revenue per product group" Height="240" Animation="ChartAnimation.Entry" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+                <BarSeries Items="Mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" DataLabels="true" Format="0 k€" />
+                <BarSeries Items="Mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" DataLabels="true" Format="0 k€" />
+                <BarSeries Items="Mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" DataLabels="true" Format="0 k€" />
             </RioChart>
             <RioChart TItem="Reading" Title="Sessions per hour" Height="240" Animation="ChartAnimation.Entry">
                 <AreaSeries Items="WebSessions" Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
@@ -102,10 +102,10 @@
     private static readonly List<Share> _ranking = [.. CategoryRevenue.OrderByDescending(s => s.Value).Take(6)];
 
     private const string EntryCode = """
-        <RioChart TItem="Monthly" Title="Revenue per product group" Animation="ChartAnimation.Entry">
-            <BarSeries Items="mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" Stack="mix" DataLabels="true" Format="0 k€" />
-            <BarSeries Items="mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" Stack="mix" DataLabels="true" Format="0 k€" />
-            <BarSeries Items="mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" Stack="mix" DataLabels="true" Format="0 k€" />
+        <RioChart TItem="Monthly" Title="Revenue per product group" Animation="ChartAnimation.Entry" YAxis="@(new AxisOptions { Stacking = StackMode.Stacked })">
+            <BarSeries Items="mix" Name="Shoes" XValue="m => m.Month" YValue="m => m.Shoes" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Clothing" XValue="m => m.Month" YValue="m => m.Clothing" DataLabels="true" Format="0 k€" />
+            <BarSeries Items="mix" Name="Gear" XValue="m => m.Month" YValue="m => m.Gear" DataLabels="true" Format="0 k€" />
         </RioChart>
         """;
 
