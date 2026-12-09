@@ -31,6 +31,7 @@ internal static partial class ChartLayout
         var font = options.FontSize;
         var lineHeight = font * 1.3;
         var legendFont = LegendFont(spec, options);
+        var legendMeasure = LegendMeasure(spec, measure);
         var legendLine = legendFont * 1.3;
         var chrome = FitChrome(spec.AutoCompact && !compact, width, height, font);
 
@@ -124,9 +125,9 @@ internal static partial class ChartLayout
 
         var showScale = !compact && hasData && spec.Legend.Mode != LegendMode.Hide && (chrome.Legend || spec.Legend.Mode == LegendMode.Show);
         GroupNode Scale(double y) => mid is { } md
-            ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, legendFont, styles,
+            ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, legendMeasure, legendFont, styles,
                 texts.Legend, HeatMinOpacity, "heat")
-            : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), measure, legendFont, styles, texts.Legend);
+            : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), legendMeasure, legendFont, styles, texts.Legend);
 
         // Above the plot, or below it with Legend.Position = Bottom.
         var scaleAtBottom = showScale && spec.Legend.Position == LegendPosition.Bottom;

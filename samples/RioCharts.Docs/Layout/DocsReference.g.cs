@@ -395,6 +395,7 @@ public static partial class DocsReference
                 new("LabelRotation", "double?", "", "Angle of category labels on the x axis, in degrees from 0 to 90; they slope down to the left. Null (the default): horizontal when every label fits, otherwise 45 degrees. 0 keeps them horizontal and shows every n-th label when they do not all fit. Rotated labels still thin out when even they overlap.", "", [], []),
                 new("LabelMaxWidth", "double?", "", "Widest a category label may be, in pixels; longer labels are shortened with \"…\" and show in full on hover. Applies to the axis that has the category labels: x for columns and horizontal bars (their rows), y for range bars and heatmap rows. Null (the default): the chart's own limit (45 % of the width for horizontal bar rows, 35 % for range bars, none for columns, which thin out instead). Row labels never take more than 60 % of the chart's width.", "", [], []),
                 new("LabelFontSize", "double?", "", "Font size of the axis' tick labels and title, in pixels (8 to 24). The layout measures labels at this size, so spacing, rotation and margins follow it. Null (the default): the chart's base size, 12 px. On columns, lines, areas, scatter, horizontal bars, range bars and heatmaps; other chart types keep the base size.", "", [], []),
+                new("LabelFontWeight", "FontWeight", "FontWeight.Normal", "Weight of the axis' tick labels, such as `FontWeight.Bold`; the title is at least as heavy. The layout measures heavier text wider, so spacing and margins follow it. Default Normal. On the same chart types as `AxisOptions.LabelFontSize`.", "", ["Normal", "Medium", "SemiBold", "Bold"], []),
                 new("Position", "AxisPosition", "AxisPosition.Auto", "Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.", "", ["Auto", "Left", "Right"], []),
                 new("Stacking", "StackMode", "StackMode.None", "Whether the line, area and bar series on a vertical axis stack. Stacked: values add up, the top of a stack is the total. Percent: each stack fills the axis (0–100 %), so the series show their share per x value. Bars stack with bars, lines and areas with lines and areas; give series a `Stack` name to make several stacks side by side.", "", ["None", "Percent", "Stacked"], []),
             ], []),
@@ -537,6 +538,13 @@ public static partial class DocsReference
                 new("Time", "", "", "Times (DateTime or DateTimeOffset).", "", [], []),
                 new("Text", "", "", "Text (string).", "", [], []),
             ], []),
+            new("fontweight", "FontWeight", "enum, RioCharts.Core", "Weight of text (`AxisOptions.LabelFontWeight`, `LegendOptions.FontWeight`). The values are the CSS weights, so another weight can be cast from its number, such as `(FontWeight)800`.", "", [],
+            [
+                new("Normal", "", "", "Regular text (400).", "", [], []),
+                new("Medium", "", "", "Slightly heavier (500).", "", [], []),
+                new("SemiBold", "", "", "Between medium and bold (600).", "", [], []),
+                new("Bold", "", "", "Bold (700).", "", [], []),
+            ], []),
             new("labelposition", "LabelPosition", "enum, RioCharts.Core", "Where an annotation label sits along its line or band.", "", [],
             [
                 new("Start", "", "", "At the start: the left of a horizontal line, the bottom of a vertical line.", "", [], []),
@@ -568,6 +576,7 @@ public static partial class DocsReference
                 new("Position", "LegendPosition", "LegendPosition.Top", "Where the legend sits. Default Top.", "", ["Top", "Bottom", "Right"], []),
                 new("Sizes", "bool?", "", "Bubble charts: a size legend right of the plot, with circles for a few round sizes. Null: shown when the chart is at least 360 px wide and has room for a legend.", "", [], []),
                 new("FontSize", "double?", "", "Font size of the legend's text, in pixels (8 to 24), on every chart type, including the color scale of heatmaps, calendars and maps and the size legend of bubble charts. Null (the default): the chart's base size, 12 px.", "", [], []),
+                new("FontWeight", "FontWeight", "FontWeight.Normal", "Weight of the legend's text, such as `FontWeight.SemiBold`, on every chart type. Default Normal.", "", ["Normal", "Medium", "SemiBold", "Bold"], []),
             ], []),
             new("legendposition", "LegendPosition", "enum, RioCharts.Core", "Where the legend sits.", "", [],
             [

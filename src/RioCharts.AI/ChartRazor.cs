@@ -27,6 +27,7 @@ public static class ChartRazor
         axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
         axis.LabelMaxWidth is { } labelMaxWidth ? $"LabelMaxWidth = {Number(labelMaxWidth)}" : null,
         axis.LabelFontSize is { } labelFontSize ? $"LabelFontSize = {Number(labelFontSize)}" : null,
+        axis.LabelFontWeight != FontWeight.Normal ? $"LabelFontWeight = {Weight(axis.LabelFontWeight)}" : null,
     }.OfType<string>());
 
     // The horizontal axis settings the export writes: title, label rotation, width and size, tooltip format and stripes.
@@ -39,7 +40,12 @@ public static class ChartRazor
         axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
         axis.LabelMaxWidth is { } labelMaxWidth ? $"LabelMaxWidth = {Number(labelMaxWidth)}" : null,
         axis.LabelFontSize is { } labelFontSize ? $"LabelFontSize = {Number(labelFontSize)}" : null,
+        axis.LabelFontWeight != FontWeight.Normal ? $"LabelFontWeight = {Weight(axis.LabelFontWeight)}" : null,
     }.OfType<string>());
+
+    // A named weight, or the cast of its CSS number.
+    private static string Weight(FontWeight weight) =>
+        Enum.IsDefined(weight) ? $"FontWeight.{weight}" : $"(FontWeight){(int)weight}";
 
     /// <param name="itemType">The C# type of the rows, e.g. "Reading".</param>
     /// <param name="itemsName">The expression that holds the rows, e.g. "readings".</param>
@@ -94,9 +100,14 @@ public static class ChartRazor
             sb.Append($" Palette=\"@(new[] {{ {string.Join(", ", palette.Select(c => Str(c)))} }})\"");
         }
 
-        if (spec.Legend.FontSize is { } legendFontSize)
+        var legend = string.Join(", ", new[]
         {
-            sb.Append($" Legend=\"@(new LegendOptions {{ FontSize = {Number(legendFontSize)} }})\"");
+            spec.Legend.FontSize is { } legendFontSize ? $"FontSize = {Number(legendFontSize)}" : null,
+            spec.Legend.FontWeight != FontWeight.Normal ? $"FontWeight = {Weight(spec.Legend.FontWeight)}" : null,
+        }.OfType<string>());
+        if (legend.Length > 0)
+        {
+            sb.Append($" Legend=\"@(new LegendOptions {{ {legend} }})\"");
         }
 
         if (!spec.AutoCompact)

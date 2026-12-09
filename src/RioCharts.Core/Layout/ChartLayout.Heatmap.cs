@@ -37,9 +37,14 @@ internal static partial class ChartLayout
 
         // Rows are the y axis, columns the x axis; the color scale is the legend.
         var rowFont = AxisFont(spec.Y, font);
+        var rowWeight = WeightOf(spec.Y.LabelFontWeight);
+        var rowMeasure = Weighted(measure, rowWeight);
         var xFont = AxisFont(spec.X, font);
+        var xWeight = WeightOf(spec.X.LabelFontWeight);
+        var xMeasure = Weighted(measure, xWeight);
         var xLine = xFont * 1.3;
         var legendFont = LegendFont(spec, options);
+        var legendMeasure = LegendMeasure(spec, measure);
         var legendLine = legendFont * 1.3;
 
         foreach (var r in resolved.Where(r => r.Spec.Type != SeriesType.Heatmap))
@@ -106,11 +111,11 @@ internal static partial class ChartLayout
 
         var showScale = !compact && hasData && spec.Legend.Mode != LegendMode.Hide && (chrome.Legend || spec.Legend.Mode == LegendMode.Show);
         GroupNode Scale(double y) => bands is not null
-                ? BandLegend(PadLeft, y, legendLine + 4, Series.ColorBands.Ranges(bands, color), bands, F, measure, legendFont, styles, texts.Legend)
+                ? BandLegend(PadLeft, y, legendLine + 4, Series.ColorBands.Ranges(bands, color), bands, F, legendMeasure, legendFont, styles, texts.Legend)
                 : mid is { } md
-                ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, measure, legendFont, styles,
+                ? DivergingLegend(PadLeft, y, legendLine + 4, below, color, vMin < md ? F(vMin) : null, F(md), vMax > md ? F(vMax) : null, legendMeasure, legendFont, styles,
                     texts.Legend, HeatMinOpacity, "heat")
-                : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), measure, legendFont, styles, texts.Legend);
+                : HeatLegend(PadLeft, y, legendLine + 4, color, F(vMin), F(vMax), legendMeasure, legendFont, styles, texts.Legend);
 
         // The scale above the plot, or below it with Legend.Position = Bottom (Right keeps it above: it is a wide strip).
         var scaleAtBottom = showScale && spec.Legend.Position == LegendPosition.Bottom;
@@ -124,9 +129,9 @@ internal static partial class ChartLayout
 
         // ---------- Rows (y labels) ----------
         // Shortened only with LabelMaxWidth on the y axis (and to 60 % of the width at most).
-        var rowNames = rows.Select(r => Shorten(r.Spec.DisplayName, RowLabelWidth(spec.Y, double.PositiveInfinity, width), measure, rowFont)).ToList();
+        var rowNames = rows.Select(r => Shorten(r.Spec.DisplayName, RowLabelWidth(spec.Y, double.PositiveInfinity, width), rowMeasure, rowFont)).ToList();
         var showYLabels = !compact && chrome.YLabels;
-        var labelWidth = showYLabels && rowNames.Count > 0 ? rowNames.Max(n => measure.Measure(n, rowFont)) : 0;
+        var labelWidth = showYLabels && rowNames.Count > 0 ? rowNames.Max(n => rowMeasure.Measure(n, rowFont)) : 0;
         var xLabelHeight = compact || !chrome.XLabels ? 0 : xLine + 6;
         var xTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.X.Title) ? 0 : xLine + 4;
         var plotLeft = compact ? 0 : PadLeft + (showYLabels ? labelWidth + LabelGap : 0);
@@ -265,7 +270,7 @@ internal static partial class ChartLayout
             if (showYLabels)
             {
                 var shownName = rowNames[rows.IndexOf(r)];
-                statics.Add(new TextNode(shownName, new PointF((float)(plot.X - LabelGap), (float)cy), AxisText(styles, options, "label", rowFont), Anchor.End)
+                statics.Add(new TextNode(shownName, new PointF((float)(plot.X - LabelGap), (float)cy), AxisText(styles, options, "label", rowFont, rowWeight), Anchor.End)
                 {
                     Class = "rio-row-label",
                     Title = FullLabel(shownName, r.Spec.DisplayName),
@@ -280,11 +285,11 @@ internal static partial class ChartLayout
             if (band is not null)
             {
                 // Heatmap columns keep horizontal labels (thinned when they do not fit): the rows above need the height.
-                AddCategoryLabels(PlanCategoryLabels(band, 0, LabelMaxWidth(spec.X), measure, xFont, xLine, height), band, plot.Bottom, xTicks, AxisText(styles, options, "label", xFont));
+                AddCategoryLabels(PlanCategoryLabels(band, 0, LabelMaxWidth(spec.X), xMeasure, xFont, xLine, height), band, plot.Bottom, xTicks, AxisText(styles, options, "label", xFont, xWeight));
             }
             else
             {
-                AddContinuousXLabels(xScale!, xKind, spec.X, culture, measure, xFont, plot.Bottom, width, xTicks, AxisText(styles, options, "label", xFont), time);
+                AddContinuousXLabels(xScale!, xKind, spec.X, culture, xMeasure, xFont, plot.Bottom, width, xTicks, AxisText(styles, options, "label", xFont, xWeight), time);
             }
 
             statics.Add(new GroupNode(xTicks) { Class = "rio-axis-x", AriaLabel = texts.XAxis + (spec.X.Title is { } xt ? ": " + xt : "") });
@@ -292,7 +297,7 @@ internal static partial class ChartLayout
 
         if (xTitleHeight > 0)
         {
-            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), AxisText(styles, options, "title", xFont),
+            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), AxisText(styles, options, "title", xFont, xWeight),
                 Anchor.Middle) { Class = "rio-axis-title" });
         }
 

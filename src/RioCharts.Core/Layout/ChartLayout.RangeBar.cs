@@ -30,9 +30,14 @@ internal static partial class ChartLayout
 
         // Rows are the y axis, times or values the x axis.
         var rowFont = AxisFont(spec.Y, font);
+        var rowWeight = WeightOf(spec.Y.LabelFontWeight);
+        var rowMeasure = Weighted(measure, rowWeight);
         var xFont = AxisFont(spec.X, font);
+        var xWeight = WeightOf(spec.X.LabelFontWeight);
+        var xMeasure = Weighted(measure, xWeight);
         var xLine = xFont * 1.3;
         var legendFont = LegendFont(spec, options);
+        var legendMeasure = LegendMeasure(spec, measure);
         var legendLine = legendFont * 1.3;
 
         foreach (var r in resolved.Where(r => r.Spec.Type != SeriesType.RangeBar))
@@ -201,7 +206,7 @@ internal static partial class ChartLayout
             _ => legendEntries.Count > 1 && chrome.Legend,
         };
         List<List<(LegendEntry Entry, double Width)>> legendRows = [];
-        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, legendFont) : [];
+        var legendItems = showLegend ? MeasureLegend(legendEntries, legendMeasure, legendFont) : [];
         if (showLegend)
         {
             legendRows = WrapRows(legendItems, width - PadLeft - PadRight);
@@ -218,8 +223,8 @@ internal static partial class ChartLayout
 
         // ---------- Plot ----------
         var showRowLabels = !compact && chrome.YLabels;
-        var rowLabels = rowNames.Select(l => Shorten(l, RowLabelWidth(spec.Y, width * 0.35, width), measure, rowFont)).ToList();
-        var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => measure.Measure(l, rowFont)) : 0;
+        var rowLabels = rowNames.Select(l => Shorten(l, RowLabelWidth(spec.Y, width * 0.35, width), rowMeasure, rowFont)).ToList();
+        var labelWidth = showRowLabels && rowLabels.Count > 0 ? rowLabels.Max(l => rowMeasure.Measure(l, rowFont)) : 0;
         var xLabelHeight = compact || !chrome.XLabels ? 0 : xLine + 6;
         var xTitleHeight = compact || !chrome.XTitle || string.IsNullOrWhiteSpace(spec.X.Title) ? 0 : xLine + 4;
         var plotLeft = compact ? 1 : PadLeft + (showRowLabels ? labelWidth + LabelGap : 0);
@@ -244,7 +249,7 @@ internal static partial class ChartLayout
 
         // ---------- Grid, x labels, row labels ----------
         var xTicks = new List<Node>();
-        var gridX = hasData && !compact ? AddContinuousXLabels(xScale, xKind == XKind.Category ? XKind.Numeric : xKind, spec.X, culture, measure, xFont, plot.Bottom, width, xTicks, AxisText(styles, options, "label", xFont), time) : [];
+        var gridX = hasData && !compact ? AddContinuousXLabels(xScale, xKind == XKind.Category ? XKind.Numeric : xKind, spec.X, culture, xMeasure, xFont, plot.Bottom, width, xTicks, AxisText(styles, options, "label", xFont, xWeight), time) : [];
         if (hasData && (spec.X.HasStripes || spec.Y.HasStripes))
         {
             // The rows are the vertical axis here: Y.Stripes stripes every other row.
@@ -282,14 +287,14 @@ internal static partial class ChartLayout
 
         if (xTitleHeight > 0)
         {
-            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), AxisText(styles, options, "title", xFont),
+            statics.Add(new TextNode(spec.X.Title!, new PointF(plot.CenterX, (float)(plot.Bottom + xLabelHeight + xTitleHeight / 2)), AxisText(styles, options, "title", xFont, xWeight),
                 Anchor.Middle) { Class = "rio-axis-title" });
         }
 
         if (showRowLabels && hasData)
         {
             var labels = rowLabels.Select((l, i) => (Node)new TextNode(l, new PointF((float)(plot.X - LabelGap), (float)band.Center(i)),
-                AxisText(styles, options, "label", rowFont), Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rowNames[i]) }).ToList();
+                AxisText(styles, options, "label", rowFont, rowWeight), Anchor.End) { Class = "rio-row-label", Title = FullLabel(l, rowNames[i]) }).ToList();
             statics.Add(new GroupNode(labels) { Class = "rio-axis-y", AriaLabel = texts.YAxis + (spec.Y.Title is { } yt ? ": " + yt : "") });
         }
 

@@ -113,7 +113,7 @@
     </ChildContent>
 </Example>
 
-<Example Title="Text sizes" Code="@TextSizesCode">
+<Example Title="Text sizes and weight" Code="@TextSizesCode">
     <Description>
         <p>
             <code>LabelFontSize</code> sets the size of an axis' tick labels and title, in pixels; <code>FontSize</code> on
@@ -121,6 +121,12 @@
             labels at that size, so margins, rotation and the label row follow. Sizes stay within 8 to 24 px; without them, text is 12 px.
             Data labels, annotations and the title keep their sizes. In JSON definitions:
             <code>"x": { "labelFontSize": 14 }</code> and <code>"legend": { "fontSize": 11 }</code>.
+        </p>
+        <p>
+            <code>LabelFontWeight</code> on an axis and <code>FontWeight</code> on <code>LegendOptions</code> make the text heavier:
+            <code>FontWeight.Normal</code>, <code>Medium</code>, <code>SemiBold</code> or <code>Bold</code>. An axis title is at least as heavy
+            as its labels, and the layout measures heavier text wider. In JSON definitions: <code>"y": { "labelFontWeight": "bold" }</code>
+            (a CSS number such as 700 also works).
         </p>
         <p>
             The font itself comes from the page: set <code>font-family</code> in CSS, on the chart's container or above it. For
@@ -357,13 +363,13 @@
 
     private static readonly AxisOptions LargeXLabels = new() { Title = "Quarter", LabelFontSize = 15 };
 
-    private static readonly AxisOptions LargeYLabels = new() { Title = "Units", LabelFontSize = 15 };
+    private static readonly AxisOptions LargeYLabels = new() { Title = "Units", LabelFontSize = 15, LabelFontWeight = FontWeight.SemiBold };
 
     private static readonly LegendOptions SmallLegend = new() { FontSize = 11 };
 
     private const string TextSizesCode = """
         <RioChart TItem="Sales" XAxis="@(new AxisOptions { Title = "Quarter", LabelFontSize = 15 })"
-                  YAxis="@(new AxisOptions { Title = "Units", LabelFontSize = 15 })"
+                  YAxis="@(new AxisOptions { Title = "Units", LabelFontSize = 15, LabelFontWeight = FontWeight.SemiBold })"
                   Legend="@(new LegendOptions { FontSize = 11 })">
             <BarSeries Items="sales" Name="2025" XValue="s => s.Quarter" YValue="s => s.LastYear" />
             <BarSeries Items="sales" Name="2026" XValue="s => s.Quarter" YValue="s => s.ThisYear" />

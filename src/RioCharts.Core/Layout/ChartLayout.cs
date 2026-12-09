@@ -291,8 +291,11 @@ internal static partial class ChartLayout
 
         // Axis labels and the legend may have sizes of their own; data labels and annotations keep the base size.
         var xFont = AxisFont(spec.X, font);
+        var xWeight = WeightOf(spec.X.LabelFontWeight);
+        var xMeasure = Weighted(measure, xWeight);
         var xLine = xFont * 1.3;
         var legendFont = LegendFont(spec, options);
+        var legendMeasure = LegendMeasure(spec, measure);
         var legendLine = legendFont * 1.3;
 
         // ---------- Axes and series ----------
@@ -482,7 +485,7 @@ internal static partial class ChartLayout
             : XExtent(drawable, spec.X, xKind, hasBars, annotations.Where(a => a.ExpandsDomain));
         var scatter = drawable.Where(r => r.Spec.Type == SeriesType.Scatter).ToList();
         var bubbles = BubbleScale.For(drawable.Select(r => (r.Spec, r.Data)), width, height);
-        var sizeLegend = MeasureSizeLegend(spec, drawable, bubbles, compact, chrome.Legend, width, culture, texts, measure, legendFont, legendLine);
+        var sizeLegend = MeasureSizeLegend(spec, drawable, bubbles, compact, chrome.Legend, width, culture, texts, legendMeasure, legendFont, legendLine);
         if (bubbles is { } bubbleScale && xKind != XKind.Category && options.XRange is null && !xLog)
         {
             // Room for the bubbles at the ends, about as much as their radius on a plot of this size.
@@ -544,7 +547,7 @@ internal static partial class ChartLayout
         };
 
         var legendPosition = FitLegendPosition(spec.Legend.Position, chrome);
-        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, legendFont) : [];
+        var legendItems = showLegend ? MeasureLegend(legendEntries, legendMeasure, legendFont) : [];
         double legendTop = 0, legendBottom = 0, legendRight = 0;
         List<List<(LegendEntry Entry, double Width)>> legendRows = [];
         if (showLegend)
@@ -652,7 +655,7 @@ internal static partial class ChartLayout
             }
 
             var plan = PlanCategoryLabels(new BandScale(categories, plotLeft, plotLeft + plotWidth, hasBars ? 0.2 : 0, hasBars ? 0.1 : 0),
-                spec.X.LabelRotation, LabelMaxWidth(spec.X), measure, xFont, xLine, height);
+                spec.X.LabelRotation, LabelMaxWidth(spec.X), xMeasure, xFont, xLine, height);
             xLabelAngle = plan.Angle;
             if (plan.Height <= xLabelHeight)
             {
@@ -685,8 +688,8 @@ internal static partial class ChartLayout
             xBand = new BandScale(categories, plotLeft, plotLeft + plotWidth, hasBars ? 0.2 : 0, hasBars ? 0.1 : 0);
             if (hasData && !compact)
             {
-                AddCategoryLabels(PlanCategoryLabels(xBand, xLabelAngle ?? spec.X.LabelRotation, LabelMaxWidth(spec.X), measure, xFont, xLine, height), xBand, plotBottom, xTickNodes,
-                    AxisText(styles, options, "label", xFont));
+                AddCategoryLabels(PlanCategoryLabels(xBand, xLabelAngle ?? spec.X.LabelRotation, LabelMaxWidth(spec.X), xMeasure, xFont, xLine, height), xBand, plotBottom, xTickNodes,
+                    AxisText(styles, options, "label", xFont, xWeight));
             }
         }
         else
@@ -694,7 +697,7 @@ internal static partial class ChartLayout
             xScale = xLog ? ContinuousScale.Log(xMin, xMax, plotLeft, plotLeft + plotWidth) : new ContinuousScale(xMin, xMax, plotLeft, plotLeft + plotWidth);
             if (hasData && !compact)
             {
-                xGrid = AddContinuousXLabels(xScale, xKind, spec.X, culture, measure, xFont, plotBottom, width, xTickNodes, AxisText(styles, options, "label", xFont), time);
+                xGrid = AddContinuousXLabels(xScale, xKind, spec.X, culture, xMeasure, xFont, plotBottom, width, xTickNodes, AxisText(styles, options, "label", xFont, xWeight), time);
             }
         }
 
@@ -784,7 +787,7 @@ internal static partial class ChartLayout
         TextStyle AxisTextStyle(YAxisLayout axis, string part)
         {
             var color = axis.Spec.Color ?? (axis.Spec.SeriesColor ? axis.Series.FirstOrDefault(r => r.Visible && !r.Empty)?.Color : null);
-            return AxisText(styles, options, part, axis.Font, color, axis.Id);
+            return AxisText(styles, options, part, axis.Font, axis.Weight, color, axis.Id);
         }
 
         if (hasData && !compact)
@@ -812,7 +815,7 @@ internal static partial class ChartLayout
         if (!compact && chrome.XTitle && !string.IsNullOrWhiteSpace(spec.X.Title))
         {
             statics.Add(new TextNode(spec.X.Title!, new PointF((float)(plotLeft + plotWidth / 2), (float)(plotBottom + xLabelHeight + xTitleHeight / 2)),
-                AxisText(styles, options, "title", xFont), Anchor.Middle) { Class = "rio-axis-title" });
+                AxisText(styles, options, "title", xFont, xWeight), Anchor.Middle) { Class = "rio-axis-title" });
         }
 
         var titleY = (float)(plotTop - yFont / 2 - yTitleHeight / 2 - 2);
@@ -827,7 +830,7 @@ internal static partial class ChartLayout
                     : axis.Right ? (axis.LabelX + axis.ColumnWidth, Anchor.End)
                     : (axis.LabelX - axis.ColumnWidth, Anchor.Start);
                 statics.Add(new TextNode(title, new PointF((float)tx, titleY), AxisTextStyle(axis, "title"), anchor) { Class = "rio-axis-title" });
-                topRowUsed = Math.Max(topRowUsed, anchor == Anchor.End ? tx : tx + measure.Measure(title, axis.Font));
+                topRowUsed = Math.Max(topRowUsed, anchor == Anchor.End ? tx : tx + Weighted(measure, axis.Weight).Measure(title, axis.Font));
             }
         }
 
@@ -1157,6 +1160,25 @@ internal static partial class ChartLayout
     /// <summary>Font size of the legend's text.</summary>
     private static double LegendFont(ChartDefinition spec, LayoutOptions options) => FontOr(spec.Legend.FontSize, options.FontSize);
 
+    /// <summary>A CSS weight from the definition, kept within 100 to 900.</summary>
+    private static int WeightOf(FontWeight weight) => Math.Clamp((int)weight, 100, 900);
+
+    /// <summary>How much wider text of this weight is than regular text: about 8 % at bold, never narrower.</summary>
+    private static double WidthFactor(int weight) => 1 + Math.Max(0, weight - 400) * 0.00027;
+
+    /// <summary>The measurer for text of this weight: the measurer itself for regular text.</summary>
+    private static ITextMeasurer Weighted(ITextMeasurer measure, int weight) =>
+        weight <= 400 ? measure : new WeightedMeasurer(measure, WidthFactor(weight));
+
+    /// <summary>The measurer for the legend's text.</summary>
+    private static ITextMeasurer LegendMeasure(ChartDefinition spec, ITextMeasurer measure) => Weighted(measure, WeightOf(spec.Legend.FontWeight));
+
+    /// <summary>Measures text wider by a factor, for heavier text.</summary>
+    private sealed class WeightedMeasurer(ITextMeasurer inner, double factor) : ITextMeasurer
+    {
+        public double Measure(string text, double fontSize) => inner.Measure(text, fontSize) * factor;
+    }
+
     /// <summary>Warns about font sizes outside 8 to 24 px (they are kept within it) or that are not numbers (left out).</summary>
     private static void CheckFontSizes(ChartDefinition spec, List<string> warnings)
     {
@@ -1190,20 +1212,21 @@ internal static partial class ChartLayout
 
     /// <summary>
     /// The text style of an axis' labels or title (<paramref name="part"/> "label" or "title"): the shared axis style,
-    /// or one of its own for another font size or a color.
+    /// or one of its own for another font size, weight or a color. The title is at least as heavy as the labels.
     /// </summary>
-    private static TextStyle AxisText(StyleTable styles, LayoutOptions options, string part, double font, string? color = null, string? key = null)
+    private static TextStyle AxisText(StyleTable styles, LayoutOptions options, string part, double font, int weight = 400, string? color = null, string? key = null)
     {
-        if (color is null && font == options.FontSize)
+        if (color is null && font == options.FontSize && weight == 400)
         {
             return new TextStyle("axis-" + part);
         }
 
-        var size = font.ToString(CultureInfo.InvariantCulture);
+        var shown = part == "title" ? Math.Max(500, weight) : weight;
+        var size = font.ToString(CultureInfo.InvariantCulture) + (weight == 400 ? "" : "-" + weight.ToString(CultureInfo.InvariantCulture));
         return styles.Add(color is null ? $"axis-{part}-{size}" : $"axis-{key}-{part}-{size}", new TextStyleDef
         {
             FontSize = (float)font,
-            FontWeight = part == "title" ? 500 : 400,
+            FontWeight = shown,
             Fill = color ?? ThemeTokens.TextMuted,
         });
     }
@@ -1212,13 +1235,14 @@ internal static partial class ChartLayout
     {
         var small = (float)Math.Max(9, options.FontSize - 1);
         var legend = (float)LegendFont(spec, options);
+        var legendWeight = WeightOf(spec.Legend.FontWeight);
         var styles = new StyleTable();
         styles.Add("grid", new Style { Stroke = ThemeTokens.Grid, StrokeWidth = 1 });
         styles.Add("axis", new Style { Stroke = ThemeTokens.Axis, StrokeWidth = 1 });
         styles.Add("axis-label", new TextStyleDef { FontSize = (float)options.FontSize, Fill = ThemeTokens.TextMuted });
         styles.Add("axis-title", new TextStyleDef { FontSize = (float)options.FontSize, FontWeight = 500, Fill = ThemeTokens.TextMuted });
-        styles.Add("legend-label", new TextStyleDef { FontSize = legend, Fill = ThemeTokens.Text });
-        styles.Add("legend-value", new TextStyleDef { FontSize = legend, Fill = ThemeTokens.TextMuted });
+        styles.Add("legend-label", new TextStyleDef { FontSize = legend, FontWeight = legendWeight, Fill = ThemeTokens.Text });
+        styles.Add("legend-value", new TextStyleDef { FontSize = legend, FontWeight = legendWeight, Fill = ThemeTokens.TextMuted });
         styles.Add("title", new TextStyleDef { FontSize = (float)options.TitleFontSize, FontWeight = 600, Fill = ThemeTokens.Text });
         styles.Add("empty", new TextStyleDef { FontSize = (float)options.FontSize + 1, Fill = ThemeTokens.TextMuted });
         styles.Add("legend-hit", new Style { Fill = "transparent" });

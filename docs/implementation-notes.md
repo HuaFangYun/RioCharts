@@ -1662,3 +1662,9 @@ and a definition can name the kind of font for server-side export:
   (`ChartExport.FontFamilyFor`), used for measuring, drawing and the SVG's `font-family`. A kind instead of
   font names, because a named font may be missing on the server or on the machine that opens the SVG. The
   Blazor component ignores it: in a page the chart inherits the page's font, set with CSS.
+- `AxisOptions.LabelFontWeight` and `LegendOptions.FontWeight` (`FontWeight`, the CSS weights as enum values, so
+  `(FontWeight)800` and JSON numbers work too; kept within 100 to 900). An enum with names, not a number or a
+  `bool Bold`: readable for users who do not know CSS weights, and SemiBold, often the better choice on a chart, fits.
+  Axis weights reach the same chart types as the axis sizes; an axis title is drawn at least 500 (its default) or
+  the labels' weight. Measuring has no weight, so a `WeightedMeasurer` widens text by 2.7 % per 100 above 400
+  (about 8 % at bold, close to Segoe UI, Roboto and Arial bold), for labels, row labels, y titles and the legend.
