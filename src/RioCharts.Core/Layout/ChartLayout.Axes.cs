@@ -19,6 +19,9 @@ internal static partial class ChartLayout
         /// <summary>Font size of the axis' tick labels and title: <see cref="AxisOptions.LabelFontSize"/> or the base size.</summary>
         public required double Font { get; init; }
 
+        /// <summary>CSS weight of the tick labels: <see cref="AxisOptions.LabelFontWeight"/>.</summary>
+        public required int Weight { get; init; }
+
         public List<Resolved> Series { get; } = [];
 
         /// <summary>A logarithmic axis (<see cref="ScaleType.Log"/>).</summary>
@@ -67,7 +70,7 @@ internal static partial class ChartLayout
     {
         var axes = new List<YAxisLayout>
         {
-            new() { Spec = spec.Y, Id = spec.Y.Id ?? "y", Right = spec.Y.Position == AxisPosition.Right, Font = AxisFont(spec.Y, baseFont) },
+            new() { Spec = spec.Y, Id = spec.Y.Id ?? "y", Right = spec.Y.Position == AxisPosition.Right, Font = AxisFont(spec.Y, baseFont), Weight = WeightOf(spec.Y.LabelFontWeight) },
         };
         for (var i = 0; i < spec.YAxes.Count; i++)
         {
@@ -79,7 +82,7 @@ internal static partial class ChartLayout
                 continue;
             }
 
-            axes.Add(new YAxisLayout { Spec = a, Id = id, Right = a.Position != AxisPosition.Left, Font = AxisFont(a, baseFont) });
+            axes.Add(new YAxisLayout { Spec = a, Id = id, Right = a.Position != AxisPosition.Left, Font = AxisFont(a, baseFont), Weight = WeightOf(a.LabelFontWeight) });
         }
 
         return axes;
@@ -356,7 +359,7 @@ internal static partial class ChartLayout
         axis.Ticks =NiceTicks.Ticks(axis.DomainMin, axis.DomainMax, step);
         var format = NumberFormatter.ForTicks(axis.Ticks, step, culture, axis.Format);
         axis.Labels = axis.Ticks.Select(format).ToList();
-        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font)).DefaultIfEmpty(0).Max() : 0;
+        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font) * WidthFactor(axis.Weight)).DefaultIfEmpty(0).Max() : 0;
     }
 
     /// <summary>
@@ -390,7 +393,7 @@ internal static partial class ChartLayout
         axis.Ticks = NiceTicks.LogTicks(axis.DomainMin, axis.DomainMax, target);
         var format = NumberFormatter.ForLogTicks(culture, ValueFormat.Of(axis.Spec));
         axis.Labels = axis.Ticks.Select(format).ToList();
-        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font)).DefaultIfEmpty(0).Max() : 0;
+        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font) * WidthFactor(axis.Weight)).DefaultIfEmpty(0).Max() : 0;
     }
 
     /// <summary>
@@ -407,9 +410,9 @@ internal static partial class ChartLayout
             axis.ShownTitle = titles && !string.IsNullOrWhiteSpace(axis.Spec.Title) ? axis.Spec.Title : null;
             if (i > 0 && axis.ShownTitle is { } title)
             {
-                var shown = Shorten(title, Math.Max(axis.LabelWidth, maxTitle), measure, axis.Font);
+                var shown = Shorten(title, Math.Max(axis.LabelWidth, maxTitle), Weighted(measure, axis.Weight), axis.Font);
                 axis.ShownTitle = shown;
-                axis.ColumnWidth = Math.Max(axis.LabelWidth, measure.Measure(shown, axis.Font));
+                axis.ColumnWidth = Math.Max(axis.LabelWidth, Weighted(measure, axis.Weight).Measure(shown, axis.Font));
             }
         }
     }

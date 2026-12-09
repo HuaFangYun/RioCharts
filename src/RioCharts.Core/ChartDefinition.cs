@@ -219,6 +219,14 @@ public sealed record AxisOptions
     [Description("Font size of the axis' tick labels and title, in pixels (8 to 24). Null: 12. Columns, lines, areas, scatter, horizontal bars, range bars and heatmaps.")]
     public double? LabelFontSize { get; init; }
 
+    /// <summary>
+    /// Weight of the axis' tick labels, such as <see cref="FontWeight.Bold"/>; the title is at least as heavy. The layout
+    /// measures heavier text wider, so spacing and margins follow it. Default Normal. On the same chart types as
+    /// <see cref="LabelFontSize"/>.
+    /// </summary>
+    [Description("Weight of the axis' tick labels: normal, medium, semiBold or bold (a CSS number such as 700 also works). Default normal. Columns, lines, areas, scatter, horizontal bars, range bars and heatmaps.")]
+    public FontWeight LabelFontWeight { get; init; } = FontWeight.Normal;
+
     /// <summary>Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.</summary>
     [Description("Side of a vertical axis. Auto: the primary axis on the left, additional axes on the right.")]
     public AxisPosition Position { get; init; } = AxisPosition.Auto;
@@ -252,6 +260,10 @@ public sealed record LegendOptions
     /// </summary>
     [Description("Font size of the legend's text, in pixels (8 to 24), on every chart type (also color scales and the bubble size legend). Null: 12.")]
     public double? FontSize { get; init; }
+
+    /// <summary>Weight of the legend's text, such as <see cref="FontWeight.SemiBold"/>, on every chart type. Default Normal.</summary>
+    [Description("Weight of the legend's text: normal, medium, semiBold or bold (a CSS number such as 700 also works). Default normal.")]
+    public FontWeight FontWeight { get; init; } = FontWeight.Normal;
 }
 
 /// <summary>Tooltip settings.</summary>
@@ -850,6 +862,26 @@ public enum ChartFont
 
     /// <summary>Monospace, such as Consolas, Cascadia Mono, Menlo or DejaVu Sans Mono.</summary>
     Monospace,
+}
+
+/// <summary>
+/// Weight of text (<see cref="AxisOptions.LabelFontWeight"/>, <see cref="LegendOptions.FontWeight"/>). The values are
+/// the CSS weights, so another weight can be cast from its number, such as <c>(FontWeight)800</c>.
+/// </summary>
+[JsonConverter(typeof(JsonStringEnumConverter<FontWeight>))]
+public enum FontWeight
+{
+    /// <summary>Regular text (400).</summary>
+    Normal = 400,
+
+    /// <summary>Slightly heavier (500).</summary>
+    Medium = 500,
+
+    /// <summary>Between medium and bold (600).</summary>
+    SemiBold = 600,
+
+    /// <summary>Bold (700).</summary>
+    Bold = 700,
 }
 
 /// <summary>Where the legend sits.</summary>

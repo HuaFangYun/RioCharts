@@ -15,6 +15,10 @@ the public API or saved chart definitions; breaking changes from earlier preview
 - `Font` on `ChartDefinition` (`"font": "serif"` in JSON definitions: `sansSerif`, `serif` or `monospace`): the kind of
   font for server-side export and riocharts-mcp, turned into a list of fonts common on Windows, macOS and Linux. In a page
   the chart keeps using the page's font, set with CSS (#130).
+- `LabelFontWeight` on `AxisOptions` and `FontWeight` on `LegendOptions` (`"labelFontWeight": "bold"`,
+  `"legend": { "fontWeight": "semiBold" }`): heavier axis labels and legend text, with the new `FontWeight` enum
+  (`Normal`, `Medium`, `SemiBold`, `Bold`; the values are the CSS weights). An axis title is at least as heavy as its
+  labels, and the layout measures heavier text wider (#130).
 
 ## 1.0.167 (2026-12-08)
 

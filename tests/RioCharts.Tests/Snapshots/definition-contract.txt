@@ -27,6 +27,7 @@ field hideEmptySeries
 field horizontal
 field legend
 field legend.fontSize
+field legend.fontWeight
 field legend.mode
 field legend.position
 field legend.sizes
@@ -117,6 +118,7 @@ field x.format
 field x.gridLines
 field x.id
 field x.labelFontSize
+field x.labelFontWeight
 field x.labelMaxWidth
 field x.labelRotation
 field x.max
@@ -136,6 +138,7 @@ field y.format
 field y.gridLines
 field y.id
 field y.labelFontSize
+field y.labelFontWeight
 field y.labelMaxWidth
 field y.labelRotation
 field y.max
@@ -155,6 +158,7 @@ field yAxes[].format
 field yAxes[].gridLines
 field yAxes[].id
 field yAxes[].labelFontSize
+field yAxes[].labelFontWeight
 field yAxes[].labelMaxWidth
 field yAxes[].labelRotation
 field yAxes[].max
@@ -306,6 +310,10 @@ word annotations.type band
 word annotations.type callout
 word annotations.type line
 word annotations.type point
+word axis.labelFontWeight bold
+word axis.labelFontWeight medium
+word axis.labelFontWeight normal
+word axis.labelFontWeight semiBold
 word axis.position auto
 word axis.position left
 word axis.position right
@@ -335,6 +343,10 @@ word font serif
 word hideEmptySeries noData
 word hideEmptySeries noDataOrZero
 word hideEmptySeries none
+word legend.fontWeight bold
+word legend.fontWeight medium
+word legend.fontWeight normal
+word legend.fontWeight semiBold
 word legend.mode auto
 word legend.mode hide
 word legend.mode show

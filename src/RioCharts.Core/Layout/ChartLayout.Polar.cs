@@ -25,6 +25,7 @@ internal static partial class ChartLayout
         var font = options.FontSize;
         var lineHeight = font * 1.3;
         var legendFont = LegendFont(spec, options);
+        var legendMeasure = LegendMeasure(spec, measure);
         var legendLine = legendFont * 1.3;
         var chrome = FitChrome(spec, options, out var compact, out var width, out var height);
 
@@ -164,7 +165,7 @@ internal static partial class ChartLayout
             y0 += titleHeight + 6;
         }
 
-        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, legendFont) : [];
+        var legendItems = showLegend ? MeasureLegend(legendEntries, legendMeasure, legendFont) : [];
         double legendTop = 0, legendBottom = 0, legendRight = 0;
         List<List<(LegendEntry Entry, double Width)>> legendRows = [];
         if (showLegend)

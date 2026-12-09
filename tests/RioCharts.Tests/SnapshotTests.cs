@@ -126,7 +126,7 @@ public class SnapshotTests
         ["font-sizes"] = new(new ChartDefinition
         {
             X = new AxisOptions { Title = "Quarter", LabelFontSize = 16 },
-            Y = new AxisOptions { Title = "Units", LabelFontSize = 15 },
+            Y = new AxisOptions { Title = "Units", LabelFontSize = 15, LabelFontWeight = FontWeight.SemiBold },
             Legend = new LegendOptions { FontSize = 10 },
             Series =
             [
