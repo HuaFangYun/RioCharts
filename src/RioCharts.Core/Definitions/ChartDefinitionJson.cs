@@ -627,6 +627,7 @@ public static class ChartDefinitionJson
                 CheckEnum<AnnotationAxis>(list[i], "axis", $"annotations[{i}].axis", errors);
                 CheckEnum<LabelPosition>(list[i], "labelPosition", $"annotations[{i}].labelPosition", errors);
                 CheckEnum<AnnotationLayer>(list[i], "layer", $"annotations[{i}].layer", errors);
+                Vocabulary(list[i] as JsonObject, "dash", Dashes, $"annotations[{i}].dash", errors);
             }
         }
     }
@@ -716,6 +717,7 @@ public static class ChartDefinitionJson
 
         Words("series.curve", Curves);
         Words("series.dash", Dashes);
+        Words("annotations.dash", Dashes);
         Words("series.aggregate", Aggregates);
         Words("series.timeBucket", Buckets);
         Words("series.sort", Sorts);

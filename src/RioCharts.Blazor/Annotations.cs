@@ -107,6 +107,12 @@ public sealed class ReferenceLine<TValue> : AnnotationBase
     /// <summary>Let the user drag the line; the new value goes to <see cref="ValueChanged"/>.</summary>
     [Parameter] public bool Draggable { get; set; }
 
+    /// <summary>Solid, Dashed or Dotted. Default: dashed.</summary>
+    [Parameter] public LineDash? Dash { get; set; }
+
+    /// <summary>Width of the line in pixels (0.5 to 8). Default 1.25.</summary>
+    [Parameter] public double? StrokeWidth { get; set; }
+
     /// <inheritdoc />
     protected override Annotation CreateAnnotation() => Common(AnnotationType.Line) with
     {
@@ -114,6 +120,8 @@ public sealed class ReferenceLine<TValue> : AnnotationBase
         Axis = Axis,
         LabelPosition = LabelPosition,
         Draggable = Draggable,
+        Dash = Dash,
+        StrokeWidth = StrokeWidth,
     };
 
     /// <inheritdoc />

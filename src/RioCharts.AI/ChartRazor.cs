@@ -490,12 +490,15 @@ public static class ChartRazor
     {
         var axis = a.Axis == AnnotationAxis.X ? " Axis=\"AnnotationAxis.X\"" : "";
         var label = a.Label is null ? "" : $" Label=\"{Attr(a.Label)}\"";
+        var color = a.Color is null ? "" : $" Color=\"{Attr(a.Color)}\"";
+        var style = (a.Dash is { } dash ? $" Dash=\"LineDash.{dash}\"" : "")
+            + (a.StrokeWidth is { } width ? $" StrokeWidth=\"{Number(width)}\"" : "");
         return a.Type switch
         {
-            AnnotationType.Band => $"<ReferenceBand{axis} From=\"{Value(a.From)}\" To=\"{Value(a.To)}\"{label} />",
-            AnnotationType.Point => $"<PointAnnotation X=\"{Value(a.X)}\" Y=\"{Value(a.Y)}\"{label} />",
-            AnnotationType.Callout => $"<Callout X=\"{Value(a.X)}\" Y=\"{Value(a.Y)}\"{label} />",
-            _ => $"<ReferenceLine{axis} Value=\"{Value(a.Value)}\"{label} />",
+            AnnotationType.Band => $"<ReferenceBand{axis} From=\"{Value(a.From)}\" To=\"{Value(a.To)}\"{label}{color} />",
+            AnnotationType.Point => $"<PointAnnotation X=\"{Value(a.X)}\" Y=\"{Value(a.Y)}\"{label}{color} />",
+            AnnotationType.Callout => $"<Callout X=\"{Value(a.X)}\" Y=\"{Value(a.Y)}\"{label}{color} />",
+            _ => $"<ReferenceLine{axis} Value=\"{Value(a.Value)}\"{label}{color}{style} />",
         };
     }
 

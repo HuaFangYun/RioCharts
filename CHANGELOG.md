@@ -19,6 +19,14 @@ the public API or saved chart definitions; breaking changes from earlier preview
   `"legend": { "fontWeight": "semiBold" }`): heavier axis labels and legend text, with the new `FontWeight` enum
   (`Normal`, `Medium`, `SemiBold`, `Bold`; the values are the CSS weights). An axis title is at least as heavy as its
   labels, and the layout measures heavier text wider (#130).
+- `Dash` and `StrokeWidth` on `ReferenceLine` (`"dash": "solid"`, `"strokeWidth": 2` on an annotation in JSON
+  definitions): a solid, dashed (the default) or dotted reference line, 0.5 to 8 px wide (default 1.25) (#134).
+
+### Fixed
+
+- `Color` on reference lines and bands did nothing on horizontal bar and range bar charts: the line, band and label
+  now take it, as on other charts (#134).
+- `ChartRazor` (get_razor) left out the `Color` of annotations.
 
 ## 1.0.167 (2026-12-08)
 

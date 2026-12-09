@@ -47,6 +47,7 @@ Other packages, only when needed: `RioCharts.Skia` (PNG/SVG export on the server
 - Bars never take more than a fifth of the plot, so a lone bar after filtering stays narrow; `MaxBarWidth="40"` on a `BarSeries` caps them in pixels.
 - `OnPointClick` on lines fires for a click within 16 px of a point (the closest point wins), so a click on the line next to a point picks it; between points far apart nothing is picked. Bars: anywhere on the bar.
 - Pins: `OnPointClick` gives the item; add a `<PointAnnotation Id="..." X="item.Time" Y="item.Value" />` for it. With `OnAnnotationClick` set, a click on the pin raises `OnAnnotationClick` (with its `Id`), even on a data point: remove the pin there.
+- Reference line style: `<ReferenceLine Value="200" Label="Target" Color="#dc2626" Dash="LineDash.Solid" StrokeWidth="2" />` (dashed, 1.25 px and muted by default; `LineDash.Dotted` too).
 - Tooltip time: `XAxis="@(new AxisOptions { TooltipFormat = "d MMM HH:mm" })"` formats the tooltip header only (no seconds, no zone offset); `Format` is for the axis labels.
 - Several items with the same x: `Aggregate="Aggregate.Sum"` (also Average, Min, Max, Count, Last), or `YAggregate="g => ..."` with your own calculation over the group.
 - Error bars (bar, line and scatter series): `ErrorValue="m => m.StdDev"` (plus or minus, per item), `Error="2.5"` (the same for every point), or `ErrorLowValue` and `ErrorHighValue` (the ends, as values). JSON: `errorField`, `error`, `errorLow` and `errorHigh`.

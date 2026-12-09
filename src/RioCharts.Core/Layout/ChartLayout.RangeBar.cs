@@ -119,6 +119,7 @@ internal static partial class ChartLayout
 
         // ---------- Annotations: x lines and bands ----------
         var lines = new List<(Annotation Spec, double A, double B)>();
+        CheckAnnotationStyles(spec, warnings);
         double ToValue(object? v) => time is not null && xKind == XKind.Time ? time.ToInstant(v) : AxisValue.ToDouble(v, xKind, []);
         foreach (var (a, i) in spec.Annotations.Select((a, i) => (a, i)))
         {
@@ -375,8 +376,9 @@ internal static partial class ChartLayout
         var above = new List<Node>();
         if (hasData)
         {
-            foreach (var (a, first, second) in lines)
+            foreach (var ((a, first, second), index) in lines.Select((l, index) => (l, index)))
             {
+                var (lineStyle, bandStyle, labelStyle) = AnnotationStyles(a, index, styles, Math.Max(9, font - 1));
                 var label = compact ? null : a.Label;
                 if (a.Type == AnnotationType.Band)
                 {
@@ -387,13 +389,13 @@ internal static partial class ChartLayout
                         continue;
                     }
 
-                    below.Add(new RectNode(new RectF((float)bx0, plot.Y, (float)(bx1 - bx0), plot.Height), new StyleRef("annotation-band"))
+                    below.Add(new RectNode(new RectF((float)bx0, plot.Y, (float)(bx1 - bx0), plot.Height), bandStyle)
                     {
                         Class = "rio-annotation rio-annotation-band",
                     });
                     if (label is not null)
                     {
-                        above.Add(new TextNode(label, new PointF((float)bx0, (float)(plot.Y - lineLabels / 2)), new TextStyle("annotation-label"), Anchor.Start)
+                        above.Add(new TextNode(label, new PointF((float)bx0, (float)(plot.Y - lineLabels / 2)), labelStyle, Anchor.Start)
                         {
                             Class = "rio-annotation-label",
                         });
@@ -407,13 +409,13 @@ internal static partial class ChartLayout
                         continue;
                     }
 
-                    above.Add(new PathNode(new PathBuilder().MoveTo(x, plot.Y).LineTo(x, plot.Bottom).Build(), new StyleRef("annotation-line"))
+                    above.Add(new PathNode(new PathBuilder().MoveTo(x, plot.Y).LineTo(x, plot.Bottom).Build(), lineStyle)
                     {
                         Class = "rio-annotation rio-annotation-line",
                     });
                     if (label is not null)
                     {
-                        above.Add(new TextNode(label, new PointF((float)x, (float)(plot.Y - lineLabels / 2)), new TextStyle("annotation-label"), Anchor.Middle)
+                        above.Add(new TextNode(label, new PointF((float)x, (float)(plot.Y - lineLabels / 2)), labelStyle, Anchor.Middle)
                         {
                             Class = "rio-annotation-label",
                         });

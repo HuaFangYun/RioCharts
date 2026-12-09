@@ -79,6 +79,24 @@
     </ChildContent>
 </Example>
 
+<Example Title="Line styles" Code="@StyleCode">
+    <Description>
+        <p>
+            A reference line is dashed and 1.25 px wide in the muted annotation color. <code>Color</code> takes any CSS color,
+            <code>Dash</code> makes it <code>LineDash.Solid</code>, <code>Dashed</code> or <code>Dotted</code>, and <code>StrokeWidth</code>
+            sets its width in pixels (0.5 to 8); dashes and dots grow with the width. A colored line has a label in the same color. In JSON
+            definitions: <code>{ "value": 200, "color": "#dc2626", "dash": "solid", "strokeWidth": 2 }</code>.
+        </p>
+    </Description>
+    <ChildContent>
+        <RioChart Items="WebSessions" YAxis="Sessions" Height="240">
+            <ReferenceLine Value="200" Label="Target" Color="#dc2626" Dash="LineDash.Solid" StrokeWidth="2" />
+            <ReferenceLine Value="120" Label="Last week's average" Color="#2563eb" Dash="LineDash.Dotted" StrokeWidth="2.5" LabelPosition="LabelPosition.Start" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" Curve="CurveType.Monotone" />
+        </RioChart>
+    </ChildContent>
+</Example>
+
 <Example Title="Lines outside the data" Code="@DomainCode">
     <Description>
         <p>
@@ -192,6 +210,15 @@
         <RioChart Items="sessions">
             <ReferenceLine Value="200" Label="Target" LabelPosition="LabelPosition.Start" />
             <ReferenceBand Axis="AnnotationAxis.X" From="saleStart" To="saleEnd" Label="Evening sale" LabelPosition="LabelPosition.Start" />
+            <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>
+        """;
+
+    private const string StyleCode = """
+        <RioChart Items="sessions">
+            <ReferenceLine Value="200" Label="Target" Color="#dc2626" Dash="LineDash.Solid" StrokeWidth="2" />
+            <ReferenceLine Value="120" Label="Last week's average" Color="#2563eb" Dash="LineDash.Dotted" StrokeWidth="2.5"
+                           LabelPosition="LabelPosition.Start" />
             <LineSeries Name="Web" XValue="r => r.Time" YValue="r => r.Value" />
         </RioChart>
         """;
