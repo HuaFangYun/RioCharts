@@ -1,5 +1,1 @@
 #nullable enable
-RioCharts.Blazor.ReferenceLine<TValue>.Dash.get -> RioCharts.Core.LineDash?
-RioCharts.Blazor.ReferenceLine<TValue>.Dash.set -> void
-RioCharts.Blazor.ReferenceLine<TValue>.StrokeWidth.get -> double?
-RioCharts.Blazor.ReferenceLine<TValue>.StrokeWidth.set -> void
