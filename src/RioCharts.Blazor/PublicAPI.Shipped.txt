@@ -782,3 +782,7 @@ RioCharts.Blazor.PieSeries<TItem>.PercentFormat.get -> string?
 RioCharts.Blazor.PieSeries<TItem>.PercentFormat.set -> void
 RioCharts.Blazor.RioChart<TItem>.Palette.get -> System.Collections.Generic.IReadOnlyList<string!>?
 RioCharts.Blazor.RioChart<TItem>.Palette.set -> void
+RioCharts.Blazor.ReferenceLine<TValue>.Dash.get -> RioCharts.Core.LineDash?
+RioCharts.Blazor.ReferenceLine<TValue>.Dash.set -> void
+RioCharts.Blazor.ReferenceLine<TValue>.StrokeWidth.get -> double?
+RioCharts.Blazor.ReferenceLine<TValue>.StrokeWidth.set -> void

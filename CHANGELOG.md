@@ -3,7 +3,7 @@
 All notable changes are listed here. From 1.0, updates within 1.x never break code that uses
 the public API or saved chart definitions; breaking changes from earlier previews are called out under **Breaking**.
 
-## Unreleased
+## 1.0.175 (2026-12-09)
 
 ### Added
 
