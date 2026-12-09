@@ -22,9 +22,11 @@ field autoCompact
 field compact
 field data
 field dataset
+field font
 field hideEmptySeries
 field horizontal
 field legend
+field legend.fontSize
 field legend.mode
 field legend.position
 field legend.sizes
@@ -114,6 +116,7 @@ field x.color
 field x.format
 field x.gridLines
 field x.id
+field x.labelFontSize
 field x.labelMaxWidth
 field x.labelRotation
 field x.max
@@ -132,6 +135,7 @@ field y.color
 field y.format
 field y.gridLines
 field y.id
+field y.labelFontSize
 field y.labelMaxWidth
 field y.labelRotation
 field y.max
@@ -150,6 +154,7 @@ field yAxes[].color
 field yAxes[].format
 field yAxes[].gridLines
 field yAxes[].id
+field yAxes[].labelFontSize
 field yAxes[].labelMaxWidth
 field yAxes[].labelRotation
 field yAxes[].max
@@ -324,6 +329,9 @@ word axis.stacking stack -> stacked
 word axis.stacking stacked -> stacked
 word axis.stacking value -> stacked
 word axis.stacking values -> stacked
+word font monospace
+word font sansSerif
+word font serif
 word hideEmptySeries noData
 word hideEmptySeries noDataOrZero
 word hideEmptySeries none

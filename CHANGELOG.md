@@ -5,6 +5,17 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 ## Unreleased
 
+### Added
+
+- `LabelFontSize` on `AxisOptions` (`labelFontSize` in JSON definitions): the size of an axis' tick labels and title,
+  in pixels (8 to 24). Each axis has its own, and the layout measures the labels at that size, so margins, rotation and
+  the label row follow. On columns, lines, areas, scatter, horizontal bars, range bars and heatmaps (#130).
+- `FontSize` on `LegendOptions` (`"legend": { "fontSize": 11 }`): the legend's text size, on every chart type, also the
+  color scale of heatmaps, calendars and maps and the bubble size legend (#130).
+- `Font` on `ChartDefinition` (`"font": "serif"` in JSON definitions: `sansSerif`, `serif` or `monospace`): the kind of
+  font for server-side export and riocharts-mcp, turned into a list of fonts common on Windows, macOS and Linux. In a page
+  the chart keeps using the page's font, set with CSS (#130).
+
 ## 1.0.167 (2026-12-08)
 
 ### Added

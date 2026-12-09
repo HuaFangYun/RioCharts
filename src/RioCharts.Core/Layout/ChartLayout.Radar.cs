@@ -22,6 +22,8 @@ internal static partial class ChartLayout
         var font = options.FontSize;
         var small = Math.Max(9, font - 1);
         var lineHeight = font * 1.3;
+        var legendFont = LegendFont(spec, options);
+        var legendLine = legendFont * 1.3;
         var chrome = FitChrome(spec, options, out var compact, out var width, out var height);
 
         foreach (var r in resolved.Where(r => r.Spec.Type != SeriesType.Radar))
@@ -105,7 +107,7 @@ internal static partial class ChartLayout
             y0 += titleHeight + 6;
         }
 
-        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, font) : [];
+        var legendItems = showLegend ? MeasureLegend(legendEntries, measure, legendFont) : [];
         double legendTop = 0, legendBottom = 0, legendRight = 0;
         List<List<(LegendEntry Entry, double Width)>> legendRows = [];
         if (showLegend)
@@ -117,7 +119,7 @@ internal static partial class ChartLayout
             else
             {
                 legendRows = WrapRows(legendItems, width - PadLeft - PadRight);
-                var legendHeight = legendRows.Count * (lineHeight + 4);
+                var legendHeight = legendRows.Count * (legendLine + 4);
                 if (LegendTooTall(spec, legendHeight, height))
                 {
                     showLegend = false;
@@ -137,7 +139,7 @@ internal static partial class ChartLayout
         if (showLegend)
         {
             statics.Add(BuildLegend(legendItems, legendRows, legendPosition, width - PadRight - legendRight + 16, plot, y0,
-                plotBottom + 8, lineHeight, styles, texts));
+                plotBottom + 8, legendLine, styles, texts));
         }
 
         var drawable = radar.Where(r => r.Visible && !r.Empty).ToList();

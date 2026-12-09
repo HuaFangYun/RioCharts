@@ -14,7 +14,7 @@ namespace RioCharts.AI;
 /// </summary>
 public static class ChartRazor
 {
-    // The vertical axis settings the export writes: title, stacking, side, color, stripes and label width.
+    // The vertical axis settings the export writes: title, stacking, side, color, stripes, label width and size.
     private static string AxisProperties(AxisOptions axis) => string.Join(", ", new[]
     {
         axis.Title is { } title ? $"Title = {Str(title)}" : null,
@@ -26,9 +26,10 @@ public static class ChartRazor
         axis.Stripes ? "Stripes = true" : null,
         axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
         axis.LabelMaxWidth is { } labelMaxWidth ? $"LabelMaxWidth = {Number(labelMaxWidth)}" : null,
+        axis.LabelFontSize is { } labelFontSize ? $"LabelFontSize = {Number(labelFontSize)}" : null,
     }.OfType<string>());
 
-    // The horizontal axis settings the export writes: title, label rotation and width, tooltip format and stripes.
+    // The horizontal axis settings the export writes: title, label rotation, width and size, tooltip format and stripes.
     private static string XAxisProperties(AxisOptions axis) => string.Join(", ", new[]
     {
         axis.Title is { } title ? $"Title = {Str(title)}" : null,
@@ -37,6 +38,7 @@ public static class ChartRazor
         axis.Stripes ? "Stripes = true" : null,
         axis.StripeColor is { } stripeColor ? $"StripeColor = {Str(stripeColor)}" : null,
         axis.LabelMaxWidth is { } labelMaxWidth ? $"LabelMaxWidth = {Number(labelMaxWidth)}" : null,
+        axis.LabelFontSize is { } labelFontSize ? $"LabelFontSize = {Number(labelFontSize)}" : null,
     }.OfType<string>());
 
     /// <param name="itemType">The C# type of the rows, e.g. "Reading".</param>
@@ -90,6 +92,11 @@ public static class ChartRazor
         if (spec.Palette is { Count: > 0 } palette)
         {
             sb.Append($" Palette=\"@(new[] {{ {string.Join(", ", palette.Select(c => Str(c)))} }})\"");
+        }
+
+        if (spec.Legend.FontSize is { } legendFontSize)
+        {
+            sb.Append($" Legend=\"@(new LegendOptions {{ FontSize = {Number(legendFontSize)} }})\"");
         }
 
         if (!spec.AutoCompact)

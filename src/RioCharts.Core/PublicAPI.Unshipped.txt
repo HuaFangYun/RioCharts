@@ -1,1 +1,11 @@
 #nullable enable
+RioCharts.Core.AxisOptions.LabelFontSize.get -> double?
+RioCharts.Core.AxisOptions.LabelFontSize.init -> void
+RioCharts.Core.LegendOptions.FontSize.get -> double?
+RioCharts.Core.LegendOptions.FontSize.init -> void
+RioCharts.Core.ChartDefinition.Font.get -> RioCharts.Core.ChartFont?
+RioCharts.Core.ChartDefinition.Font.init -> void
+RioCharts.Core.ChartFont
+RioCharts.Core.ChartFont.Monospace = 2 -> RioCharts.Core.ChartFont
+RioCharts.Core.ChartFont.SansSerif = 0 -> RioCharts.Core.ChartFont
+RioCharts.Core.ChartFont.Serif = 1 -> RioCharts.Core.ChartFont

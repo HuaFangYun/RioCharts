@@ -25,7 +25,10 @@ public sealed record ExportOptions
     /// <summary>Background color or token; null for transparent. Default: the theme's surface color.</summary>
     public string? Background { get; init; } = ThemeTokens.Surface;
 
-    /// <summary>Font families in order of preference (the first installed one is used for PNG and measurement).</summary>
+    /// <summary>
+    /// Font families in order of preference (the first installed one is used for PNG and measurement). A definition's
+    /// <see cref="ChartDefinition.Font"/> (sans-serif, serif or monospace), when set, replaces it.
+    /// </summary>
     public string FontFamily { get; init; } = "Segoe UI, Inter, Roboto, Helvetica Neue, Helvetica, Arial, sans-serif";
 
     /// <summary>Culture for number and date labels. Default: the current culture.</summary>
@@ -66,6 +69,21 @@ public static class ChartExport
     private static readonly Dictionary<string, SkiaFonts> Fonts = new(StringComparer.Ordinal);
     private static readonly Lock FontsLock = new();
 
+    /// <summary>
+    /// Font lists for <see cref="ChartDefinition.Font"/>: fonts found on Windows, macOS and Linux, ending in the CSS
+    /// generic name for viewers of the SVG. Skia uses the first one installed, so the generic names are never needed there.
+    /// </summary>
+    internal static string FontFamilyFor(ChartFont font) => font switch
+    {
+        ChartFont.Serif => "Georgia, Cambria, Times New Roman, DejaVu Serif, Liberation Serif, serif",
+        ChartFont.Monospace => "Consolas, Cascadia Mono, Menlo, DejaVu Sans Mono, Liberation Mono, Courier New, monospace",
+        _ => new ExportOptions().FontFamily,
+    };
+
+    /// <summary>The options with the definition's <see cref="ChartDefinition.Font"/>, when it has one.</summary>
+    internal static ExportOptions WithFont(ExportOptions options, ChartDefinition spec) =>
+        spec.Font is { } font ? options with { FontFamily = FontFamilyFor(font) } : options;
+
     /// <summary>Lays out the chart with Skia text measurement. The result holds the scene, scales and warnings.</summary>
     internal static ChartLayoutResult Layout(ChartDefinition spec, IReadOnlyDictionary<string, SeriesData> data, ExportOptions? options = null)
     {
@@ -88,7 +106,7 @@ public static class ChartExport
     /// <summary>The chart as a standalone SVG document.</summary>
     public static string ToSvg(ChartDefinition spec, IReadOnlyDictionary<string, SeriesData> data, ExportOptions? options = null)
     {
-        options ??= new ExportOptions();
+        options = WithFont(options ?? new ExportOptions(), spec);
         return ToSvg(Layout(spec, data, options).Scene, options);
     }
 
@@ -102,7 +120,7 @@ public static class ChartExport
     /// <summary>The chart as a PNG image, <see cref="ExportOptions.Scale"/> times the chart size.</summary>
     public static byte[] ToPng(ChartDefinition spec, IReadOnlyDictionary<string, SeriesData> data, ExportOptions? options = null)
     {
-        options ??= new ExportOptions();
+        options = WithFont(options ?? new ExportOptions(), spec);
         return ToPng(Layout(spec, data, options).Scene, options);
     }
 

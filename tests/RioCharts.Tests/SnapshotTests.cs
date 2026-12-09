@@ -122,6 +122,19 @@ public class SnapshotTests
             Series = [new SeriesOptions { Id = "a", Name = "2025", Type = SeriesType.Bar }],
         }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110) }),
 
+        // Larger axis labels and a smaller legend (#130): the margins, label row and legend row follow the sizes.
+        ["font-sizes"] = new(new ChartDefinition
+        {
+            X = new AxisOptions { Title = "Quarter", LabelFontSize = 16 },
+            Y = new AxisOptions { Title = "Units", LabelFontSize = 15 },
+            Legend = new LegendOptions { FontSize = 10 },
+            Series =
+            [
+                new SeriesOptions { Id = "a", Name = "2024", Type = SeriesType.Bar },
+                new SeriesOptions { Id = "b", Name = "2025", Type = SeriesType.Bar },
+            ],
+        }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110), ["b"] = Categories(Quarters, 130, 105, 80, 125) }),
+
         ["bars-stacked-negative"] = new(new ChartDefinition
         {
             Series =

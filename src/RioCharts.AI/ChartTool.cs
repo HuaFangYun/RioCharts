@@ -154,7 +154,7 @@ public sealed class ChartTool(IChartDataSource dataSource, ChartToolOptions? opt
     public async Task<ChartToolResult> CreateChartAsync(string definition, CancellationToken cancellationToken = default)
     {
         var export = _options.Export;
-        var (result, layout) = await BindAsync(definition, export, ToolName, cancellationToken).ConfigureAwait(false);
+        var (result, layout, used) = await BindAsync(definition, export, ToolName, cancellationToken).ConfigureAwait(false);
         if (layout is null)
         {
             return result;
@@ -162,8 +162,8 @@ public sealed class ChartTool(IChartDataSource dataSource, ChartToolOptions? opt
 
         result = result with
         {
-            Png = ChartExport.ToPng(layout.Scene, export),
-            Svg = _options.RenderSvg ? ChartExport.ToSvg(layout.Scene, export) : null,
+            Png = ChartExport.ToPng(layout.Scene, used),
+            Svg = _options.RenderSvg ? ChartExport.ToSvg(layout.Scene, used) : null,
         };
         ChartCreated?.Invoke(result);
         return result;
@@ -188,14 +188,14 @@ public sealed class ChartTool(IChartDataSource dataSource, ChartToolOptions? opt
         }
 
         var export = ExportFor(request);
-        var (result, layout) = await BindAsync(definition, export, RenderToolName, cancellationToken).ConfigureAwait(false);
+        var (result, layout, used) = await BindAsync(definition, export, RenderToolName, cancellationToken).ConfigureAwait(false);
         if (layout is null)
         {
             return result;
         }
 
-        var svg = request.Format == ChartImageFormat.Svg ? ChartExport.ToSvg(layout.Scene, export) : null;
-        var png = svg is null ? ChartExport.ToPng(layout.Scene, export) : null;
+        var svg = request.Format == ChartImageFormat.Svg ? ChartExport.ToSvg(layout.Scene, used) : null;
+        var png = svg is null ? ChartExport.ToPng(layout.Scene, used) : null;
 
         string? file = null;
         if (_options.OutputDirectory is { } directory)
@@ -345,22 +345,23 @@ public sealed class ChartTool(IChartDataSource dataSource, ChartToolOptions? opt
     private static string ImageName(ChartToolResult result, string fallback) =>
         result.File is null ? fallback : Path.GetFileName(result.File);
 
-    private async Task<(ChartToolResult Result, ChartLayoutResult? Layout)> BindAsync(
+    private async Task<(ChartToolResult Result, ChartLayoutResult? Layout, ExportOptions Export)> BindAsync(
         string definition, ExportOptions export, string toolName, CancellationToken cancellationToken)
     {
         var parsed = ChartDefinitionJson.Parse(definition);
         if (!parsed.Success)
         {
-            return (Failure(parsed.Errors.Select(e => e.ToString()), parsed.Warnings, toolName), null);
+            return (Failure(parsed.Errors.Select(e => e.ToString()), parsed.Warnings, toolName), null, export);
         }
 
         var bound = await ChartDefinitionBinder.BindAsync(parsed.Definition!, dataSource, cancellationToken).ConfigureAwait(false);
         var warnings = parsed.Warnings.Concat(bound.Warnings).ToList();
         if (!bound.Success)
         {
-            return (Failure(bound.Errors.Select(e => e.ToString()), warnings, toolName), null);
+            return (Failure(bound.Errors.Select(e => e.ToString()), warnings, toolName), null, export);
         }
 
+        export = ChartExport.WithFont(export, bound.Definition); // the definition's font, for measuring and drawing
         var layout = ChartExport.Layout(bound.Definition, bound.Data, export);
         warnings.AddRange(layout.Warnings);
         var result = new ChartToolResult
@@ -372,7 +373,7 @@ public sealed class ChartTool(IChartDataSource dataSource, ChartToolOptions? opt
             BoundDefinition = bound.Definition,
             Data = bound.Data,
         };
-        return (result, layout);
+        return (result, layout, export);
     }
 
     private ExportOptions ExportFor(ChartImageRequest request)

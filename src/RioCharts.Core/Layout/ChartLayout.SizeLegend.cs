@@ -88,7 +88,7 @@ internal static partial class ChartLayout
             var top = bottom - 2 * r;
             nodes.Add(new PathNode(new PathBuilder().MoveTo(cx, top).Arc(cx, bottom - r, r, 0, Math.PI * 2).Close().Build(), circleStyle));
             nodes.Add(new PathNode(new PathBuilder().MoveTo(cx, top).LineTo(labelX - 3, top).Build(), leaderStyle));
-            nodes.Add(new TextNode(label, new PointF((float)labelX, (float)top), new TextStyle("axis-label"), Anchor.Start));
+            nodes.Add(new TextNode(label, new PointF((float)labelX, (float)top), new TextStyle("legend-value"), Anchor.Start));
         }
 
         return new GroupNode(nodes)

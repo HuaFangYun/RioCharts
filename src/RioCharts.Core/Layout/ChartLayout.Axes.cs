@@ -15,6 +15,10 @@ internal static partial class ChartLayout
         public required AxisOptions Spec { get; init; }
         public required string Id { get; init; }
         public required bool Right { get; init; }
+
+        /// <summary>Font size of the axis' tick labels and title: <see cref="AxisOptions.LabelFontSize"/> or the base size.</summary>
+        public required double Font { get; init; }
+
         public List<Resolved> Series { get; } = [];
 
         /// <summary>A logarithmic axis (<see cref="ScaleType.Log"/>).</summary>
@@ -59,11 +63,11 @@ internal static partial class ChartLayout
         public ContinuousScale Scale { get; set; } = new(0, 1, 1, 0);
     }
 
-    private static List<YAxisLayout> ResolveAxes(ChartDefinition spec, List<string> warnings)
+    private static List<YAxisLayout> ResolveAxes(ChartDefinition spec, double baseFont, List<string> warnings)
     {
         var axes = new List<YAxisLayout>
         {
-            new() { Spec = spec.Y, Id = spec.Y.Id ?? "y", Right = spec.Y.Position == AxisPosition.Right },
+            new() { Spec = spec.Y, Id = spec.Y.Id ?? "y", Right = spec.Y.Position == AxisPosition.Right, Font = AxisFont(spec.Y, baseFont) },
         };
         for (var i = 0; i < spec.YAxes.Count; i++)
         {
@@ -75,7 +79,7 @@ internal static partial class ChartLayout
                 continue;
             }
 
-            axes.Add(new YAxisLayout { Spec = a, Id = id, Right = a.Position != AxisPosition.Left });
+            axes.Add(new YAxisLayout { Spec = a, Id = id, Right = a.Position != AxisPosition.Left, Font = AxisFont(a, baseFont) });
         }
 
         return axes;
@@ -352,7 +356,7 @@ internal static partial class ChartLayout
         axis.Ticks =NiceTicks.Ticks(axis.DomainMin, axis.DomainMax, step);
         var format = NumberFormatter.ForTicks(axis.Ticks, step, culture, axis.Format);
         axis.Labels = axis.Ticks.Select(format).ToList();
-        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, font)).DefaultIfEmpty(0).Max() : 0;
+        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font)).DefaultIfEmpty(0).Max() : 0;
     }
 
     /// <summary>
@@ -362,7 +366,7 @@ internal static partial class ChartLayout
     private static void ComputeLogTicks(YAxisLayout axis, CultureInfo culture, ITextMeasurer measure, double font, double plotHeight)
     {
         // Every power of ten is worth a label, and they read well closer together than linear ticks (28 px, not 42).
-        var target = Math.Clamp((int)(plotHeight / 28), 2, 12);
+        var target = Math.Clamp((int)(plotHeight / Math.Max(28, axis.Font * 1.8)), 2, 12);
         var (min, max) = (Math.Min(axis.ExtentMin, axis.ExtentMax), Math.Max(axis.ExtentMin, axis.ExtentMax));
         var (niceMin, niceMax) = NiceTicks.LogDomain(min, max);
         var fixedMin = axis.Spec.Min is > 0 and var lo ? lo : (double?)null;
@@ -386,7 +390,7 @@ internal static partial class ChartLayout
         axis.Ticks = NiceTicks.LogTicks(axis.DomainMin, axis.DomainMax, target);
         var format = NumberFormatter.ForLogTicks(culture, ValueFormat.Of(axis.Spec));
         axis.Labels = axis.Ticks.Select(format).ToList();
-        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, font)).DefaultIfEmpty(0).Max() : 0;
+        axis.LabelWidth = axis.Visible ? axis.Labels.Select(l => measure.Measure(l, axis.Font)).DefaultIfEmpty(0).Max() : 0;
     }
 
     /// <summary>
@@ -394,7 +398,7 @@ internal static partial class ChartLayout
     /// keeps the width of its labels (its title may run on over the plot); the outer ones also fit their title, capped at
     /// <paramref name="maxTitle"/> and shortened with "…" beyond it, so titles on the same side never overlap.
     /// </summary>
-    private static void SizeAxisColumns(List<YAxisLayout> axes, bool titles, double maxTitle, ITextMeasurer measure, double font)
+    private static void SizeAxisColumns(List<YAxisLayout> axes, bool titles, double maxTitle, ITextMeasurer measure)
     {
         for (var i = 0; i < axes.Count; i++)
         {
@@ -403,9 +407,9 @@ internal static partial class ChartLayout
             axis.ShownTitle = titles && !string.IsNullOrWhiteSpace(axis.Spec.Title) ? axis.Spec.Title : null;
             if (i > 0 && axis.ShownTitle is { } title)
             {
-                var shown = Shorten(title, Math.Max(axis.LabelWidth, maxTitle), measure, font);
+                var shown = Shorten(title, Math.Max(axis.LabelWidth, maxTitle), measure, axis.Font);
                 axis.ShownTitle = shown;
-                axis.ColumnWidth = Math.Max(axis.LabelWidth, measure.Measure(shown, font));
+                axis.ColumnWidth = Math.Max(axis.LabelWidth, measure.Measure(shown, axis.Font));
             }
         }
     }
@@ -492,7 +496,7 @@ internal static partial class ChartLayout
     }
 
     private static List<double> AddContinuousXLabels(ContinuousScale scale, XKind kind, AxisOptions axis, CultureInfo culture,
-        ITextMeasurer measure, double font, double plotBottom, double chartWidth, List<Node> output, TimeConversion? time = null)
+        ITextMeasurer measure, double font, double plotBottom, double chartWidth, List<Node> output, TextStyle style, TimeConversion? time = null)
     {
         var plotWidth = scale.RangeEnd - scale.RangeStart;
         List<double> ticks = [];
@@ -559,7 +563,7 @@ internal static partial class ChartLayout
                 continue; // no room at all
             }
 
-            output.Add(new TextNode(label.Text, new PointF((float)label.X, (float)(plotBottom + 6)), new TextStyle("axis-label"), label.Anchor)
+            output.Add(new TextNode(label.Text, new PointF((float)label.X, (float)(plotBottom + 6)), style, label.Anchor)
             {
                 Baseline = Baseline.Top,
             });
@@ -666,13 +670,13 @@ internal static partial class ChartLayout
         return new CategoryLabelPlan(angle, every, texts, 4 + lineHeight * cos + longest * sin + 2, lineHeight, full);
     }
 
-    private static void AddCategoryLabels(CategoryLabelPlan plan, BandScale band, double plotBottom, List<Node> output)
+    private static void AddCategoryLabels(CategoryLabelPlan plan, BandScale band, double plotBottom, List<Node> output, TextStyle style)
     {
         if (plan.Angle == 0)
         {
             for (var i = 0; i < plan.Texts.Count; i += plan.Every)
             {
-                output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)(plotBottom + 6)), new TextStyle("axis-label"), Anchor.Middle)
+                output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)(plotBottom + 6)), style, Anchor.Middle)
                 {
                     Baseline = Baseline.Top,
                     Title = FullLabel(plan.Texts[i], plan.Full[i]),
@@ -686,7 +690,7 @@ internal static partial class ChartLayout
         var y = plotBottom + 4 + plan.LineHeight / 2 * Math.Cos(plan.Angle * Math.PI / 180);
         for (var i = 0; i < plan.Texts.Count; i += plan.Every)
         {
-            output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)y), new TextStyle("axis-label"), Anchor.End)
+            output.Add(new TextNode(plan.Texts[i], new PointF((float)band.Center(i), (float)y), style, Anchor.End)
             {
                 Rotation = (float)-plan.Angle,
                 Title = FullLabel(plan.Texts[i], plan.Full[i]),
