@@ -637,6 +637,14 @@ public sealed record Annotation
     [Description("CSS color. Null uses the muted annotation color.")]
     public string? Color { get; init; }
 
+    /// <summary>Line: Solid, Dashed or Dotted. Null (the default): dashed.</summary>
+    [Description("Line: solid, dashed or dotted. Default dashed.")]
+    public LineDash? Dash { get; init; }
+
+    /// <summary>Line: width in pixels (0.5 to 8). Null (the default): 1.25.</summary>
+    [Description("Line: width in pixels (0.5 to 8). Default 1.25.")]
+    public double? StrokeWidth { get; init; }
+
     /// <summary>Whether the axis range grows to include the annotation. Default: true for lines, false for bands.</summary>
     [Description("Whether the axis range grows to include the annotation. Default: true for lines, false for bands.")]
     public bool? ExpandsDomain { get; init; }

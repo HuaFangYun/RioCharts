@@ -1668,3 +1668,12 @@ and a definition can name the kind of font for server-side export:
   Axis weights reach the same chart types as the axis sizes; an axis title is drawn at least 500 (its default) or
   the labels' weight. Measuring has no weight, so a `WeightedMeasurer` widens text by 2.7 % per 100 above 400
   (about 8 % at bold, close to Segoe UI, Roboto and Arial bold), for labels, row labels, y titles and the legend.
+
+## Reference line styles (#134)
+
+- `Annotation.Dash` (`LineDash?`, null: dashed) and `Annotation.StrokeWidth` (null: 1.25 px, kept within 0.5 to 8
+  with a warning) for lines; `ReferenceLine` has both as parameters. Bands, points and callouts have no line to style.
+- The default line stays "4 3" at 1.25 px; another width scales it (3.2 and 2.4 widths). Dotted uses the series'
+  `DashArray`. A plain line (no color, dashed, 1.25 px) keeps the shared `annotation-line` style.
+- `AnnotationStyles` makes the line, band and label styles for every layout. Horizontal bars and range bars used the
+  shared styles before and ignored `Color`; they now use it too.

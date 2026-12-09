@@ -135,6 +135,18 @@ public class SnapshotTests
             ],
         }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110), ["b"] = Categories(Quarters, 130, 105, 80, 125) }),
 
+        ["reference-line-styles"] = new(new ChartDefinition
+        {
+            Horizontal = true,
+            Series = [new SeriesOptions { Id = "a", Name = "Orders", Type = SeriesType.Bar }],
+            Annotations =
+            [
+                new Annotation { Value = 90, Label = "Average" },
+                new Annotation { Value = 120, Label = "Goal", Color = "#dc2626", Dash = LineDash.Solid, StrokeWidth = 2 },
+                new Annotation { Value = 60, Label = "Floor", Color = "#2563eb", Dash = LineDash.Dotted, StrokeWidth = 2.5 },
+            ],
+        }, new() { ["a"] = Categories(Quarters, 120, 95, 60, 110) }),
+
         ["bars-stacked-negative"] = new(new ChartDefinition
         {
             Series =

@@ -58,10 +58,64 @@ internal static partial class ChartLayout
         };
     }
 
+
+    /// <summary>Default width of a reference line in pixels, and the widest <see cref="Annotation.StrokeWidth"/> drawn.</summary>
+    private const double AnnotationWidth = 1.25, MaxAnnotationWidth = 8;
+
+    /// <summary>The width a reference line is drawn at: its own (within 0.5 to 8 px) or 1.25 px.</summary>
+    private static double LineWidthOf(Annotation a) =>
+        a.StrokeWidth is { } w && double.IsFinite(w) && w > 0 ? Math.Clamp(w, 0.5, MaxAnnotationWidth) : AnnotationWidth;
+
+    /// <summary>Warns about line widths that are not used as given.</summary>
+    private static void CheckAnnotationStyles(ChartDefinition spec, List<string> warnings)
+    {
+        for (var i = 0; i < spec.Annotations.Count; i++)
+        {
+            if (spec.Annotations[i].StrokeWidth is not { } w)
+            {
+                continue;
+            }
+
+            if (!double.IsFinite(w) || w <= 0)
+            {
+                warnings.Add($"annotations[{i}].strokeWidth: must be a number above 0; {AnnotationWidth.ToString(CultureInfo.InvariantCulture)} px is used.");
+            }
+            else if (w is < 0.5 or > MaxAnnotationWidth)
+            {
+                warnings.Add(string.Create(CultureInfo.InvariantCulture,
+                    $"annotations[{i}].strokeWidth: {w} px is outside 0.5 to {MaxAnnotationWidth} px; {Math.Clamp(w, 0.5, MaxAnnotationWidth)} px is used."));
+            }
+        }
+    }
+
+    /// <summary>
+    /// The line, band and label styles of an annotation: the shared ones, or its own for a color, dash or line width.
+    /// The default line is dashed "4 3" at 1.25 px; dashes and dots grow with the width.
+    /// </summary>
+    private static (StyleRef Line, StyleRef Band, TextStyle Label) AnnotationStyles(Annotation a, int index, StyleTable styles, double small)
+    {
+        var color = a.Color;
+        var width = LineWidthOf(a);
+        var plainLine = color is null && a.Dash is null or LineDash.Dashed && width == AnnotationWidth;
+        var dash = a.Dash switch
+        {
+            LineDash.Solid => null,
+            LineDash.Dotted => SeriesBuildContext.DashArray(LineDash.Dotted, width),
+            _ => string.Create(CultureInfo.InvariantCulture, $"{Math.Round(3.2 * width, 2)} {Math.Round(2.4 * width, 2)}"),
+        };
+        var line = plainLine ? new StyleRef("annotation-line")
+            : styles.Add($"annotation-{index}-line", new Style { Stroke = color ?? ThemeTokens.Annotation, StrokeWidth = (float)width, DashArray = dash });
+        var band = color is null ? new StyleRef("annotation-band")
+            : styles.Add($"annotation-{index}-band", new Style { Fill = color, FillOpacity = 0.12f });
+        var label = color is null ? new TextStyle("annotation-label")
+            : styles.Add($"annotation-{index}-label", new TextStyleDef { FontSize = (float)small, Fill = color });
+        return (line, band, label);
+    }
     private static List<ResolvedAnnotation> ResolveAnnotations(ChartDefinition spec, List<YAxisLayout> axes, XKind xKind, IReadOnlyList<string> categories,
         List<string> warnings, TimeConversion? time = null)
     {
         var result = new List<ResolvedAnnotation>();
+        CheckAnnotationStyles(spec, warnings);
 
         // With a display zone, times are instants like the data.
         double ToValue(object? v, XKind k) => time is not null && k == XKind.Time ? time.ToInstant(v) : AxisValue.ToDouble(v, k, categories);
@@ -158,10 +212,7 @@ internal static partial class ChartLayout
             }
 
             var color = a.Spec.Color;
-            var lineStyle = color is null ? new StyleRef("annotation-line")
-                : styles.Add($"annotation-{a.Index}-line", new Style { Stroke = color, StrokeWidth = 1.25f, DashArray = "4 3" });
-            var labelStyle = color is null ? new TextStyle("annotation-label")
-                : styles.Add($"annotation-{a.Index}-label", new TextStyleDef { FontSize = (float)small, Fill = color });
+            var (lineStyle, bandStyle, labelStyle) = AnnotationStyles(a.Spec, a.Index, styles, small);
 
             double MapX(double v) => xKind == XKind.Category ? xBand!.Center((int)v) : xScale!.Map(v);
 
@@ -200,8 +251,6 @@ internal static partial class ChartLayout
 
                 if (a.IsBand)
                 {
-                    var bandStyle = color is null ? new StyleRef("annotation-band")
-                        : styles.Add($"annotation-{a.Index}-band", new Style { Fill = color, FillOpacity = 0.12f });
                     nodes.Add(new RectNode(new RectF((float)x1, (float)y1, (float)(x2 - x1), (float)(y2 - y1)), bandStyle) { Class = "rio-annotation-band" });
                 }
                 else

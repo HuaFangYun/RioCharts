@@ -3,6 +3,7 @@
 field annotations
 field annotations[].axis
 field annotations[].color
+field annotations[].dash
 field annotations[].draggable
 field annotations[].expandsDomain
 field annotations[].from
@@ -12,6 +13,7 @@ field annotations[].labelPosition
 field annotations[].layer
 field annotations[].offsetX
 field annotations[].offsetY
+field annotations[].strokeWidth
 field annotations[].to
 field annotations[].type
 field annotations[].value
@@ -301,6 +303,14 @@ seriesType worldmap -> map
 seriesType xy -> scatter
 word annotations.axis x
 word annotations.axis y
+word annotations.dash dash -> dashed
+word annotations.dash dashed -> dashed
+word annotations.dash dashes -> dashed
+word annotations.dash dot -> dotted
+word annotations.dash dots -> dotted
+word annotations.dash dotted -> dotted
+word annotations.dash none -> solid
+word annotations.dash solid -> solid
 word annotations.labelPosition end
 word annotations.labelPosition middle
 word annotations.labelPosition start
