@@ -111,8 +111,21 @@ export function init(container, dotnet) {
             state.touchRest = false;
         }
     };
-    state.onLeave = () => {
+    state.onCancel = e => {
+        state.onUp(e);
+        if (e.pointerType === 'touch') {
+            dismissTip(state); // the touch became a page scroll
+        }
+    };
+    state.onLeave = e => {
         state.hovering = false;
+        if (e.pointerType === 'touch' && !state.drag) {
+            // A lifted finger leaves the chart: the tooltip stays until the next tap moves it, or a tap outside
+            // the chart (or on an empty spot in it) closes it.
+            pinTip(state);
+            return;
+        }
+
         if (!state.drag) {
             hide(state);
             broadcastHover(state, null);
@@ -146,7 +159,7 @@ export function init(container, dotnet) {
         svg.addEventListener('pointermove', state.onMove);
         svg.addEventListener('pointerdown', state.onDown);
         svg.addEventListener('pointerup', state.onUp);
-        svg.addEventListener('pointercancel', state.onUp);
+        svg.addEventListener('pointercancel', state.onCancel);
         svg.addEventListener('pointerleave', state.onLeave);
         svg.addEventListener('click', state.onClick);
         svg.addEventListener('dblclick', state.onDblClick);
@@ -349,6 +362,7 @@ export function dispose(container) {
     const state = states.get(container);
     if (state) {
         canvasCharts.delete(state);
+        pinnedTips.delete(state);
         clearTimeout(state.timer);
         if (state.wheel) {
             clearTimeout(state.wheel.timer);
@@ -364,7 +378,7 @@ export function dispose(container) {
             svg.removeEventListener('pointermove', state.onMove);
             svg.removeEventListener('pointerdown', state.onDown);
             svg.removeEventListener('pointerup', state.onUp);
-            svg.removeEventListener('pointercancel', state.onUp);
+            svg.removeEventListener('pointercancel', state.onCancel);
             svg.removeEventListener('pointerleave', state.onLeave);
             svg.removeEventListener('click', state.onClick);
             svg.removeEventListener('dblclick', state.onDblClick);
@@ -1427,6 +1441,33 @@ function clearHover(state) {
     if (state.hover) {
         state.hover.replaceChildren();
     }
+}
+
+// Touch: charts whose tooltip stays after the finger lifted. One listener on the page closes them on a tap outside.
+const pinnedTips = new Set();
+let outsideTapListener = false;
+
+function pinTip(state) {
+    pinnedTips.add(state);
+    if (!outsideTapListener) {
+        outsideTapListener = true;
+        document.addEventListener('pointerdown', e => {
+            for (const s of [...pinnedTips]) {
+                if (!s.container.contains(e.target)) {
+                    dismissTip(s);
+                }
+            }
+        }, true);
+    }
+}
+
+function dismissTip(state) {
+    pinnedTips.delete(state);
+    cancelAnimationFrame(state.frame); // a tooltip still waiting for its frame
+    state.frame = 0;
+    hide(state);
+    broadcastHover(state, null);
+    showShown(state);
 }
 
 function hide(state) {
