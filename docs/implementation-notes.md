@@ -21,6 +21,18 @@ Where the code differs from, or fills in details of, [Design.md](../Design.md).
   character. `WidthTableTextMeasurer` sums them (no kerning). Before that (prerendering), or
   without JS, `ApproximateTextMeasurer` is used and the SVG scales with its viewBox until the real
   width is known.
+- **First draw waits for the width.** An interactive chart without `Width` that wasn't prerendered
+  draws an empty SVG (its height, label and description, no scene) until the JS module's `init`
+  answers, then draws once at the measured width (#139). Drawn at the fallback width (640) first,
+  the browser would fit that drawing into the box, centered, and then replace it: it looked like
+  the chart expanding into place. The canvas layer isn't painted meanwhile either. If `init` fails
+  or the container has no width (hidden), the chart draws at the fallback width. A prerendered
+  chart still draws at once: its prerendered drawing is on screen, and a blank render between it
+  and the real one would flicker. The render mode can't tell whether a chart was prerendered (on
+  the interactive side it reports `Prerender = true` also for `prerender: false`), so prerendering
+  persists a flag in `PersistentComponentState` (`PrerenderFlag`, `PersistAsJson<bool>`), read
+  once per circuit or WebAssembly app. A circuit that mixes prerendered and other charts counts
+  as prerendered.
 - **Styles.** Scene styles are a `StyleTable` of paint and text styles. Colors are CSS colors or
   theme tokens (`--rio-series-1`); the SVG renderer writes tokens as
   `var(--rio-series-1, var(--_rio-series-1))`, with the defaults defined in `RioChart.razor.css`.
