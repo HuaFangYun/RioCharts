@@ -28,6 +28,53 @@
         Assert.NotEmpty(cut.FindAll("path"));
     }
 
+    [Fact]
+    public void Draws_nothing_until_the_width_is_measured()
+    {
+        // Drawn at the fallback width first, the browser would scale the chart into its box and then replace it (#139).
+        var init = Module.Setup<System.Text.Json.JsonElement>("init", _ => true); // not answered yet
+
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Height="240" Title="Temperature">
+            <LineSeries Items="London" Name="London" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        var svg = cut.Find("svg.rio-chart-svg");
+        Assert.Equal("240", svg.GetAttribute("height")); // the box keeps its height
+        Assert.Equal("Temperature", svg.GetAttribute("aria-label"));
+        Assert.Empty(cut.FindAll("svg.rio-chart-svg .rio-series"));
+
+        init.SetResult(System.Text.Json.JsonSerializer.SerializeToElement(new { width = 500, widths = (double[]?)null, timeZone = "Europe/Stockholm" }));
+
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series")));
+        Assert.Equal("0 0 500 240", cut.Find("svg.rio-chart-svg").GetAttribute("viewBox"));
+    }
+
+    [Fact]
+    public void Draws_at_the_fallback_width_when_the_container_has_none()
+    {
+        // A chart in a hidden container (a closed tab) still draws, and lays out again when it gets a width.
+        Init.SetResult(System.Text.Json.JsonSerializer.SerializeToElement(new { width = 0, widths = (double[]?)null, timeZone = "Europe/Stockholm" }));
+
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Height="240">
+            <LineSeries Items="London" Name="London" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series"));
+        Assert.Equal("0 0 640 240", cut.Find("svg.rio-chart-svg").GetAttribute("viewBox"));
+    }
+
+    [Fact]
+    public void A_fixed_width_draws_at_once()
+    {
+        Module.Setup<System.Text.Json.JsonElement>("init", _ => true); // never answers
+
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Height="240" Width="400">
+            <LineSeries Items="London" Name="London" XValue="r => r.Time" YValue="r => r.Value" />
+        </RioChart>);
+
+        Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series"));
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

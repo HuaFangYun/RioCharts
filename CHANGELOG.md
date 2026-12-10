@@ -9,6 +9,10 @@ the public API or saved chart definitions; breaking changes from earlier preview
 
 - On touch screens the tooltip disappeared as soon as the finger lifted (most of the time). It now stays until the next
   tap moves it, or a tap on an empty spot or outside the chart, or a scroll, closes it (#140).
+- An interactive chart that isn't prerendered no longer appears squeezed and then jumps to its width: it was first drawn
+  at 640 px and scaled into its box until the browser had measured it, which looked like an animation even with
+  `ChartAnimation.None`. It now draws nothing (keeping its height) until it is measured, then draws once. Prerendered
+  charts and charts with a fixed `Width` draw at once, as before (#139).
 
 ## 1.0.175 (2026-12-09)
 

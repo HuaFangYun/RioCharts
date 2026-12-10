@@ -354,6 +354,25 @@ public partial class RioChart<TItem> : IChartContext
     /// </summary>
     private bool EntryMotion => Animation == ChartAnimation.Entry && (RendererInfo.IsInteractive || AssignedRenderMode is null);
 
+    /// <summary>
+    /// An interactive chart draws nothing until the JS module has measured its width: drawn at the fallback width first,
+    /// the browser would scale that drawing into the box and then replace it, which looks like the chart jumping into
+    /// place (#139). Not when the chart was prerendered: the prerendered drawing is already on screen at the fallback
+    /// width, and a blank render in between would flicker. Not with a fixed Width, which needs no measuring.
+    /// </summary>
+    private bool AwaitingWidth => Live && Width is null && !_initialized && !Prerendered;
+
+    /// <summary>Set once the JS module's init has answered (or failed): from then on the chart always draws.</summary>
+    private bool _initialized;
+
+    /// <summary>
+    /// Prerendered (or being prerendered). The render mode can't tell on the interactive side, so prerendering
+    /// leaves a flag in the persisted component state (<see cref="PrerenderFlag"/>). Set on the first parameters.
+    /// </summary>
+    private bool Prerendered => _prerendered == true;
+
+    private bool? _prerendered;
+
     /// <summary>Compact from the parameter or the definition.</summary>
     private bool IsCompact => Compact || Definition?.Compact == true;
 
@@ -584,6 +603,20 @@ public partial class RioChart<TItem> : IChartContext
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
+        if (_prerendered is null)
+        {
+            var state = Services.GetService(typeof(PersistentComponentState)) as PersistentComponentState;
+            if (!RendererInfo.IsInteractive && AssignedRenderMode is { } mode)
+            {
+                PrerenderFlag.MarkPrerendered(state, mode); // prerendering: the interactive charts will know
+                _prerendered = true;
+            }
+            else
+            {
+                _prerendered = RendererInfo.IsInteractive && PrerenderFlag.WasPrerendered(state);
+            }
+        }
+
         if (!ReferenceEquals(HiddenSeries, _lastHiddenParameter))
         {
             _lastHiddenParameter = HiddenSeries;
@@ -916,7 +949,9 @@ public partial class RioChart<TItem> : IChartContext
                     await ReleaseJsAsync();
                     return;
                 }
-                var changed = false;
+                // Drawn for the first time now, even when the container has no width yet (hidden, e.g. in a closed tab).
+                var changed = AwaitingWidth;
+                _initialized = true;
                 if (info.Widths is { Length: > 0 } widths)
                 {
                     _measurer = new WidthTableTextMeasurer(widths);
@@ -949,12 +984,24 @@ public partial class RioChart<TItem> : IChartContext
         catch (JSDisconnectedException)
         {
         }
-        catch (TaskCanceledException)
-        {
-        }
         catch (JSException)
         {
             // No JS (e.g. static rendering): keep the approximate layout, no tooltips.
+            DrawWithoutMeasuring();
+        }
+        catch (TaskCanceledException)
+        {
+            DrawWithoutMeasuring();
+        }
+    }
+
+    /// <summary>The JS module didn't answer: draw at the fallback width rather than stay blank.</summary>
+    private void DrawWithoutMeasuring()
+    {
+        if (!_initialized && !_disposed)
+        {
+            _initialized = true;
+            Invalidate();
         }
     }
 
@@ -966,9 +1013,9 @@ public partial class RioChart<TItem> : IChartContext
 #pragma warning disable BL0016
     private async Task SyncInteractionAsync()
     {
-        if (_module is not { } module || _layout is null)
+        if (_module is not { } module || _layout is null || AwaitingWidth)
         {
-            return;
+            return; // while awaiting the width, a canvas would paint the layout the SVG leaves out
         }
 
         var keys = KeyboardEnabled(_layout);

@@ -1,0 +1,44 @@
+@inherits BunitContext
+
+@code {
+
+    // Persisted state must be added before anything is resolved (ChartTestBase resolves services in its
+    // constructor), so this class sets up its own context. The JS module's init never answers here.
+    private readonly Bunit.TestDoubles.BunitPersistentComponentState _state;
+
+    public PrerenderedTests()
+    {
+        _state = AddBunitPersistentComponentState();
+        SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", isInteractive: true));
+        JSInterop.Mode = JSRuntimeMode.Strict;
+        var module = JSInterop.SetupModule(ChartTestBase.ModulePath);
+        module.Setup<System.Text.Json.JsonElement>("init", _ => true);
+        foreach (var name in new[] { "update", "dispose" })
+        {
+            module.SetupVoid(name, _ => true).SetVoidResult();
+        }
+    }
+
+    private sealed record Reading(DateTime Time, double Value);
+
+    private static readonly Reading[] London = [new(new DateTime(2026, 11, 16), 19.5), new(new DateTime(2026, 11, 16, 1, 0, 0), 20.1)];
+
+    [Fact]
+    public void A_chart_that_was_not_prerendered_waits_for_its_width()
+    {
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Items="London"><LineSeries Name="A" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>);
+
+        Assert.Empty(cut.FindAll("svg.rio-chart-svg .rio-series"));
+    }
+
+    [Fact]
+    public void A_prerendered_chart_draws_at_once()
+    {
+        // The prerendered drawing is on screen: a blank render before the measured one would flicker.
+        _state.Persist("RioCharts.Prerendered", true);
+
+        var cut = Render<RioChart<Reading>>(@<RioChart TItem="Reading" Items="London"><LineSeries Name="A" XValue="r => r.Time" YValue="r => r.Value" /></RioChart>);
+
+        Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series"));
+    }
+}
