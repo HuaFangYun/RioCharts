@@ -29,7 +29,7 @@
     }
 
     [Fact]
-    public void Draws_nothing_until_the_width_is_measured()
+    public async Task Draws_nothing_until_the_width_is_measured()
     {
         // Drawn at the fallback width first, the browser would scale the chart into its box and then replace it (#139).
         var init = Module.Setup<System.Text.Json.JsonElement>("init", _ => true); // not answered yet
@@ -45,7 +45,8 @@
 
         init.SetResult(System.Text.Json.JsonSerializer.SerializeToElement(new { width = 500, widths = (double[]?)null, timeZone = "Europe/Stockholm" }));
 
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series")));
+        // Awaited, not blocked on: a blocked test thread can starve the renderer's continuation on a small CI runner.
+        await cut.WaitForAssertionAsync(() => Assert.NotEmpty(cut.FindAll("svg.rio-chart-svg .rio-series")));
         Assert.Equal("0 0 500 240", cut.Find("svg.rio-chart-svg").GetAttribute("viewBox"));
     }
 
