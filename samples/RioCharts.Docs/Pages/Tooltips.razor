@@ -9,6 +9,10 @@
     the browser once per layout and the tooltip follows the pointer there without calling .NET (unless the chart has a tooltip template), so charts stay
     responsive on Blazor Server too.
 </p>
+<p>
+    On touch screens a tap shows the tooltip, and it stays after the finger lifts: another tap moves it, a tap on an empty
+    spot or outside the chart closes it.
+</p>
 
 <Example Title="Shared tooltip" Code="@SharedCode">
     <Description>

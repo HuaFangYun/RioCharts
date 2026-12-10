@@ -174,6 +174,10 @@ Where the code differs from, or fills in details of, [Design.md](../Design.md).
   above each other only pan). The preview stretches the series along x (strokes stretch too) and
   commits when a finger lifts; the finger left on the chart shows no tooltip until it lifts. One
   finger still shows the tooltip, and vertical swipes scroll the page (`touch-action: pan-y`).
+  The tooltip stays after the finger lifts: the browser sends `pointerleave` for a lifted touch, so
+  a touch leave doesn't hide it (as a mouse leave does). The next tap moves it; a tap on an empty
+  spot, a tap outside the chart (one capturing `pointerdown` listener on the document) or a swipe
+  that scrolls the page (`pointercancel`) closes it.
 - **Y fits the visible data** (only points inside the range count), and line series draw the
   visible points plus one on each side, downsampled within that window.
 - **Linked charts:** charts with the same `Group` find each other in the JS module. Hover shows the

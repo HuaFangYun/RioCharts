@@ -3,6 +3,13 @@
 All notable changes are listed here. From 1.0, updates within 1.x never break code that uses
 the public API or saved chart definitions; breaking changes from earlier previews are called out under **Breaking**.
 
+## Unreleased
+
+### Fixed
+
+- On touch screens the tooltip disappeared as soon as the finger lifted (most of the time). It now stays until the next
+  tap moves it, or a tap on an empty spot or outside the chart, or a scroll, closes it (#140).
+
 ## 1.0.175 (2026-12-09)
 
 ### Added
